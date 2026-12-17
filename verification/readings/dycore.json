@@ -1,0 +1,190 @@
+{
+  "predictor": {
+    "reads": {
+      "prog.vn": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1417",
+      "prog.w": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2236",
+      "prog.rho": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:640",
+      "prog.exner": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:525",
+      "prog.theta_v": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:676",
+      "diag.exner_pr": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:526",
+      "diag.vt": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:973",
+      "diag.rho_ic": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2260",
+      "diag.theta_v_ic": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2260",
+      "diag.w_concorr_c": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2242",
+      "diag.ddt_vn_apc_pc": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1418",
+      "diag.ddt_w_adv_pc": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2237",
+      "diag.ddt_vn_phy": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1420",
+      "diag.ddt_exner_phy": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2361",
+      "diag.max_vcfl_dyn": "src/atm_dyn_iconam/mo_velocity_advection.f90:865"
+    },
+    "writes": {
+      "prog.vn": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1417",
+      "prog.w": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2399",
+      "prog.rho": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2460",
+      "prog.exner": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2469",
+      "prog.theta_v": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2477",
+      "diag.exner_pr": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:529",
+      "diag.vt": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1741",
+      "diag.vn_ie": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1892",
+      "diag.rho_ic": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:640",
+      "diag.theta_v_ic": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:675",
+      "diag.w_concorr_c": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2101",
+      "diag.mass_fl_e": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1813",
+      "diag.exner_dyn_incr": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2584",
+      "diag.ddt_vn_apc_pc": "src/atm_dyn_iconam/mo_velocity_advection.f90:704",
+      "diag.ddt_vn_cor_pc": "src/atm_dyn_iconam/mo_velocity_advection.f90:724",
+      "diag.ddt_w_adv_pc": "src/atm_dyn_iconam/mo_velocity_advection.f90:594",
+      "diag.max_vcfl_dyn": "src/atm_dyn_iconam/mo_velocity_advection.f90:868"
+    },
+    "halos": [
+      {
+        "place": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1680",
+        "fields": [
+          "prog.vn"
+        ]
+      },
+      {
+        "place": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2791",
+        "fields": [
+          "prog.w"
+        ]
+      },
+      {
+        "place": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2797",
+        "fields": [
+          "prog.w"
+        ]
+      }
+    ],
+    "unsure": {
+      "diag.rho_ic": "Counted as read only because levels 1 and nlevp1 are not written in the solver without vertical nesting but enter the density update (line 2463), so they keep their initial value; level nlevp1 is multiplied by the surface w.",
+      "diag.theta_v_ic": "Counted as read only because level 1 is never written without vertical nesting but still enters z_alpha and z_exner_expl, where it is multiplied by a zero flux.",
+      "diag.w_concorr_c": "Counted as read only because levels 2 to nflatlev are never recomputed but are used in z_contr_w_fl_l; all other levels are overwritten first.",
+      "diag.max_vcfl_dyn": "A scalar component of the diag type, not an array, so it may not count as a field."
+    }
+  },
+  "corrector": {
+    "reads": {
+      "prog.vn": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1377",
+      "prog.w": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2214",
+      "prog.rho": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:716",
+      "prog.exner": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2255",
+      "prog.theta_v": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:718",
+      "diag.exner_pr": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2355",
+      "diag.vt": "src/atm_dyn_iconam/mo_velocity_advection.f90:708",
+      "diag.vn_ie": "src/atm_dyn_iconam/mo_velocity_advection.f90:712",
+      "diag.rho_ic": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2260",
+      "diag.theta_v_ic": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2359",
+      "diag.w_concorr_c": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:710",
+      "diag.ddt_vn_apc_pc": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1369",
+      "diag.ddt_vn_cor_pc": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1381",
+      "diag.ddt_w_adv_pc": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2215",
+      "diag.ddt_vn_phy": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1375",
+      "diag.ddt_exner_phy": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2361",
+      "diag.exner_dyn_incr": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2595",
+      "diag.ddt_vn_adv": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1385",
+      "diag.ddt_vn_cor": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1389",
+      "diag.ddt_vn_pgr": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1395",
+      "diag.ddt_vn_phd": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1399",
+      "diag.ddt_vn_dyn": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1403",
+      "diag.ddt_vn_dmp": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1474",
+      "diag.ddt_vn_ray": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1589",
+      "diag.max_vcfl_dyn": "src/atm_dyn_iconam/mo_velocity_advection.f90:865",
+      "transport.vn_traj": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1859",
+      "transport.mass_flx_me": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1860",
+      "transport.mass_flx_ic": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2553",
+      "transport.vol_flx_ic": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2554"
+    },
+    "writes": {
+      "prog.vn": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1377",
+      "prog.w": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2399",
+      "prog.rho": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2460",
+      "prog.exner": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2469",
+      "prog.theta_v": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2477",
+      "diag.vt": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1770",
+      "diag.rho_ic": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:731",
+      "diag.theta_v_ic": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:749",
+      "diag.w_concorr_c": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2101",
+      "diag.mass_fl_e": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1813",
+      "diag.exner_dyn_incr": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2594",
+      "diag.ddt_vn_apc_pc": "src/atm_dyn_iconam/mo_velocity_advection.f90:704",
+      "diag.ddt_vn_cor_pc": "src/atm_dyn_iconam/mo_velocity_advection.f90:724",
+      "diag.ddt_w_adv_pc": "src/atm_dyn_iconam/mo_velocity_advection.f90:594",
+      "diag.ddt_vn_adv": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1385",
+      "diag.ddt_vn_cor": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1389",
+      "diag.ddt_vn_pgr": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1395",
+      "diag.ddt_vn_phd": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1399",
+      "diag.ddt_vn_dyn": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1403",
+      "diag.ddt_vn_dmp": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1474",
+      "diag.ddt_vn_ray": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1589",
+      "diag.max_vcfl_dyn": "src/atm_dyn_iconam/mo_velocity_advection.f90:868",
+      "transport.vn_traj": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1859",
+      "transport.mass_flx_me": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1860",
+      "transport.mass_flx_ic": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2553",
+      "transport.vol_flx_ic": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2554"
+    },
+    "halos": [
+      {
+        "place": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1682",
+        "fields": [
+          "prog.vn"
+        ]
+      },
+      {
+        "place": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2800",
+        "fields": [
+          "prog.rho",
+          "prog.exner",
+          "prog.w"
+        ]
+      }
+    ],
+    "unsure": {
+      "diag.rho_ic": "Counted as read only because levels 1 and nlevp1 are not written in the solver without vertical nesting but enter the density update (line 2463), so they keep their initial value; level nlevp1 is multiplied by the surface w.",
+      "diag.theta_v_ic": "Counted as read because level nlevp1 from the predictor (and the never written level 1) enters z_exner_expl, where it is multiplied by a zero flux.",
+      "diag.max_vcfl_dyn": "A scalar component of the diag type, not an array, so it may not count as a field."
+    }
+  },
+  "solve_nh": {
+    "reads": {
+      "prog.rho": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2916",
+      "prog.theta_v": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2916",
+      "prog.exner": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2917"
+    },
+    "writes": {
+      "prog.theta_v": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2916"
+    },
+    "halos": [],
+    "unsure": {}
+  },
+  "descriptions": {
+    "prog.vn": "Wind component normal to cell edges, on full levels. Stepped with advection, Coriolis, pressure gradient, physics forcing and damping.",
+    "prog.w": "Vertical wind at cell centers on half levels. Solved implicitly in the vertical to handle sound waves.",
+    "prog.rho": "Air density at cell centers on full levels, updated from the divergence of horizontal and vertical mass fluxes.",
+    "prog.exner": "Exner pressure at cell centers on full levels, updated together with w in the implicit vertical solver.",
+    "prog.theta_v": "Virtual potential temperature at cell centers on full levels, diagnosed from the new density and Exner pressure.",
+    "diag.exner_pr": "Exner pressure minus its reference profile, at cells on full levels. Kept for the time extrapolation in the next step.",
+    "diag.vt": "Wind component tangential to cell edges, on full levels, reconstructed from vn at the four neighboring edges.",
+    "diag.vn_ie": "Edge-normal wind interpolated to half levels. Used for the advection of w and the vertical advection of vn.",
+    "diag.rho_ic": "Density at cell centers interpolated to half levels, used for vertical mass fluxes.",
+    "diag.theta_v_ic": "Virtual potential temperature at cell centers interpolated to half levels, used in the vertical pressure gradient and heat flux.",
+    "diag.w_concorr_c": "Vertical wind due to flow along sloping model levels, at cells on half levels. Subtracted from w; also sets w at the surface.",
+    "diag.mass_fl_e": "Horizontal mass flux through cell edges on full levels: edge density times averaged vn times layer thickness.",
+    "diag.exner_dyn_incr": "Exner pressure change due to dynamics alone over all substeps, at cells. Holds the starting Exner pressure until the last substep.",
+    "diag.ddt_vn_apc_pc": "Tendency of vn from advection plus Coriolis force, at edges on full levels. Two time levels are kept and averaged in the corrector.",
+    "diag.ddt_vn_cor_pc": "Coriolis part of the vn tendency, at edges on full levels, per time level. Only computed for the wind tendency diagnostics.",
+    "diag.ddt_w_adv_pc": "Tendency of w from advection, at cells on half levels. Two time levels are kept and averaged in the corrector.",
+    "diag.max_vcfl_dyn": "Largest vertical CFL number seen in the dynamics (a scalar), used to adapt the number of substeps.",
+    "diag.ddt_vn_adv": "Tendency of vn from advection, averaged over the dynamics substeps. Diagnostic at edges on full levels.",
+    "diag.ddt_vn_cor": "Tendency of vn from the Coriolis force, averaged over the dynamics substeps. Diagnostic at edges on full levels.",
+    "diag.ddt_vn_pgr": "Tendency of vn from the pressure gradient, averaged over the dynamics substeps. Diagnostic at edges on full levels.",
+    "diag.ddt_vn_phd": "Tendency of vn from physics forcing applied inside the dynamics, averaged over the substeps. Diagnostic at edges.",
+    "diag.ddt_vn_dyn": "Total tendency of vn in the dynamics, the sum of all contributions, averaged over the substeps. Diagnostic at edges.",
+    "diag.ddt_vn_dmp": "Tendency of vn from divergence damping, averaged over the dynamics substeps. Diagnostic at edges on full levels.",
+    "diag.ddt_vn_ray": "Tendency of vn from classic Rayleigh damping near the model top, averaged over the substeps. Diagnostic at edges.",
+    "transport.vn_traj": "Edge-normal wind averaged over the dynamics substeps, used for backward trajectories in tracer transport.",
+    "transport.mass_flx_me": "Horizontal mass flux at edges on full levels, averaged over the dynamics substeps, for tracer transport.",
+    "transport.mass_flx_ic": "Vertical mass flux at cells on half levels, averaged over the dynamics substeps, for tracer transport.",
+    "transport.vol_flx_ic": "Vertical volume flux at cells on half levels (mass flux divided by density), averaged over the dynamics substeps."
+  }
+}

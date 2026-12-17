@@ -1,0 +1,302 @@
+{
+  "dyn2phy": {
+    "reads": {
+      "diag.temp": "src/atm_phy_aes/mo_interface_iconam_aes.f90:279",
+      "prog.w": "src/atm_phy_aes/mo_interface_iconam_aes.f90:296",
+      "prog.tracer[all]": "src/atm_phy_aes/mo_interface_iconam_aes.f90:336",
+      "diag.ddt_tracer_adv": "src/atm_phy_aes/mo_interface_iconam_aes.f90:329",
+      "diag.pres": "src/atm_phy_aes/mo_interface_iconam_aes.f90:322",
+      "prog.vn": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:146"
+    },
+    "writes": {
+      "phys.ta": "src/atm_phy_aes/mo_interface_iconam_aes.f90:279",
+      "phys.wa": "src/atm_phy_aes/mo_interface_iconam_aes.f90:296",
+      "phys.qtrc_phy[all]": "src/atm_phy_aes/mo_interface_iconam_aes.f90:336",
+      "tend.ua_phy": "src/atm_phy_aes/mo_interface_iconam_aes.f90:282",
+      "tend.va_phy": "src/atm_phy_aes/mo_interface_iconam_aes.f90:283",
+      "tend.ta_phy": "src/atm_phy_aes/mo_interface_iconam_aes.f90:284",
+      "tend.wa_phy": "src/atm_phy_aes/mo_interface_iconam_aes.f90:299",
+      "tend.qtrc_phy[all]": "src/atm_phy_aes/mo_interface_iconam_aes.f90:339",
+      "prog.tracer[all]": "src/atm_phy_aes/mo_interface_iconam_aes.f90:330",
+      "diag.ddt_tracer_adv": "src/atm_phy_aes/mo_interface_iconam_aes.f90:329",
+      "diag.u": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:145",
+      "diag.v": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:155"
+    },
+    "halos": [
+      {
+        "place": "src/atm_phy_aes/mo_interface_iconam_aes.f90:356",
+        "fields": [
+          "prog.vn"
+        ]
+      },
+      {
+        "place": "src/atm_phy_aes/mo_interface_iconam_aes.f90:371",
+        "fields": [
+          "prog.rho",
+          "diag.u",
+          "diag.v",
+          "phys.wa"
+        ]
+      }
+    ],
+    "unsure": {}
+  },
+  "phy2dyn": {
+    "reads": {
+      "tend.ua_phy": "src/atm_phy_aes/mo_interface_iconam_aes.f90:438",
+      "tend.va_phy": "src/atm_phy_aes/mo_interface_iconam_aes.f90:439",
+      "tend.wa_phy": "src/atm_phy_aes/mo_interface_iconam_aes.f90:480",
+      "tend.ta_phy": "src/atm_phy_aes/mo_interface_iconam_aes.f90:542",
+      "tend.qtrc_phy[all]": "src/atm_phy_aes/mo_interface_iconam_aes.f90:506",
+      "prog.vn": "src/atm_phy_aes/mo_interface_iconam_aes.f90:449",
+      "prog.w": "src/atm_phy_aes/mo_interface_iconam_aes.f90:480",
+      "prog.tracer[all]": "src/atm_phy_aes/mo_interface_iconam_aes.f90:506",
+      "prog.exner": "src/atm_phy_aes/mo_interface_iconam_aes.f90:549",
+      "prog.rho": "src/atm_phy_aes/mo_interface_iconam_aes.f90:552",
+      "diag.temp": "src/atm_phy_aes/mo_interface_iconam_aes.f90:542",
+      "diag.exner_pr": "src/atm_phy_aes/mo_interface_iconam_aes.f90:555",
+      "diag.pres": "src/atm_phy_aes/mo_interface_iconam_aes.f90:518"
+    },
+    "writes": {
+      "prog.vn": "src/atm_phy_aes/mo_interface_iconam_aes.f90:449",
+      "diag.ddt_vn_phy": "src/atm_phy_aes/mo_interface_iconam_aes.f90:452",
+      "prog.w": "src/atm_phy_aes/mo_interface_iconam_aes.f90:480",
+      "prog.tracer[all]": "src/atm_phy_aes/mo_interface_iconam_aes.f90:506",
+      "tend.qtrc_phy[all]": "src/atm_phy_aes/mo_interface_iconam_aes.f90:525",
+      "diag.temp": "src/atm_phy_aes/mo_interface_iconam_aes.f90:542",
+      "diag.tempv": "src/atm_phy_aes/mo_interface_iconam_aes.f90:545",
+      "prog.exner": "src/atm_phy_aes/mo_interface_iconam_aes.f90:552",
+      "diag.exner_pr": "src/atm_phy_aes/mo_interface_iconam_aes.f90:555",
+      "prog.theta_v": "src/atm_phy_aes/mo_interface_iconam_aes.f90:557",
+      "diag.ddt_exner_phy": "src/atm_phy_aes/mo_interface_iconam_aes.f90:560",
+      "diag.exner_dyn_incr": "src/atm_phy_aes/mo_interface_iconam_aes.f90:563"
+    },
+    "halos": [
+      {
+        "place": "src/atm_phy_aes/mo_interface_iconam_aes.f90:421",
+        "fields": [
+          "tend.ua_phy",
+          "tend.va_phy"
+        ]
+      },
+      {
+        "place": "src/atm_phy_aes/mo_interface_iconam_aes.f90:580",
+        "fields": [
+          "prog.vn"
+        ]
+      },
+      {
+        "place": "src/atm_phy_aes/mo_interface_iconam_aes.f90:582",
+        "fields": [
+          "prog.w",
+          "prog.rho",
+          "prog.exner",
+          "prog.theta_v",
+          "diag.exner_pr",
+          "prog.tracer[all]"
+        ]
+      }
+    ],
+    "unsure": {}
+  },
+  "phys_setup": {
+    "reads": {
+      "phys.seaice": "src/atm_phy_aes/mo_aes_phy_diag.f90:73",
+      "phys.lake_ice_frc": "src/atm_phy_aes/mo_aes_phy_diag.f90:74",
+      "phys.ts_tile": "src/atm_phy_aes/mo_aes_phy_diag.f90:81"
+    },
+    "writes": {
+      "phys.q_phy": "src/atm_phy_aes/mo_aes_phy_diag.f90:273",
+      "phys.q_phy_vi": "src/atm_phy_aes/mo_aes_phy_diag.f90:282",
+      "phys.ts_tile": "src/atm_phy_aes/mo_aes_phy_diag.f90:84",
+      "phys.frac_tile": "src/atm_phy_aes/mo_aes_phy_diag.f90:109"
+    },
+    "halos": [],
+    "unsure": {}
+  },
+  "mig": {
+    "reads": {
+      "phys.ta": "src/atm_phy_aes/mo_cloud_mig/mo_cloud_mig.f90:124",
+      "phys.qtrc_phy[qv]": "src/atm_phy_aes/mo_cloud_mig/mo_cloud_mig.f90:125",
+      "phys.qtrc_phy[qc]": "src/atm_phy_aes/mo_cloud_mig/mo_cloud_mig.f90:126",
+      "phys.qtrc_phy[qi]": "src/atm_phy_aes/mo_cloud_mig/mo_cloud_mig.f90:127",
+      "phys.qtrc_phy[qr]": "src/atm_phy_aes/mo_cloud_mig/mo_cloud_mig.f90:128",
+      "phys.qtrc_phy[qs]": "src/atm_phy_aes/mo_cloud_mig/mo_cloud_mig.f90:129",
+      "phys.qtrc_phy[qg]": "src/atm_phy_aes/mo_cloud_mig/mo_cloud_mig.f90:130",
+      "prog.rho": "src/atm_phy_aes/mo_cloud_mig/mo_aes_graupel.f90:232",
+      "diag.pres": "src/atm_phy_aes/mo_cloud_mig/mo_aes_graupel.f90:872",
+      "tend.ta_phy": "src/atm_phy_aes/mo_interface_cloud_mig.f90:216",
+      "tend.qtrc_phy[qv]": "src/atm_phy_aes/mo_interface_cloud_mig.f90:217",
+      "tend.qtrc_phy[qc]": "src/atm_phy_aes/mo_interface_cloud_mig.f90:218",
+      "tend.qtrc_phy[qi]": "src/atm_phy_aes/mo_interface_cloud_mig.f90:219",
+      "tend.qtrc_phy[qr]": "src/atm_phy_aes/mo_interface_cloud_mig.f90:220",
+      "tend.qtrc_phy[qs]": "src/atm_phy_aes/mo_interface_cloud_mig.f90:221",
+      "tend.qtrc_phy[qg]": "src/atm_phy_aes/mo_interface_cloud_mig.f90:222",
+      "cloud_mig_output.tend_ta_mig": "src/atm_phy_aes/mo_interface_cloud_mig.f90:196",
+      "cloud_mig_output.tend_qv_mig": "src/atm_phy_aes/mo_interface_cloud_mig.f90:197",
+      "cloud_mig_output.tend_qc_mig": "src/atm_phy_aes/mo_interface_cloud_mig.f90:198",
+      "cloud_mig_output.tend_qi_mig": "src/atm_phy_aes/mo_interface_cloud_mig.f90:199",
+      "cloud_mig_output.tend_qr_mig": "src/atm_phy_aes/mo_interface_cloud_mig.f90:200",
+      "cloud_mig_output.tend_qs_mig": "src/atm_phy_aes/mo_interface_cloud_mig.f90:201",
+      "cloud_mig_output.tend_qg_mig": "src/atm_phy_aes/mo_interface_cloud_mig.f90:202"
+    },
+    "writes": {
+      "phys.ufcs": "src/atm_phy_aes/mo_interface_cloud_mig.f90:166",
+      "phys.rsfl": "src/atm_phy_aes/mo_interface_cloud_mig.f90:167",
+      "phys.ssfl": "src/atm_phy_aes/mo_interface_cloud_mig.f90:168",
+      "phys.pr": "src/atm_phy_aes/mo_interface_cloud_mig.f90:171",
+      "tend.ta_phy": "src/atm_phy_aes/mo_interface_cloud_mig.f90:216",
+      "phys.ta": "src/atm_phy_aes/mo_interface_cloud_mig.f90:237",
+      "tend.qtrc_phy[qv]": "src/atm_phy_aes/mo_interface_cloud_mig.f90:217",
+      "tend.qtrc_phy[qc]": "src/atm_phy_aes/mo_interface_cloud_mig.f90:218",
+      "tend.qtrc_phy[qi]": "src/atm_phy_aes/mo_interface_cloud_mig.f90:219",
+      "tend.qtrc_phy[qr]": "src/atm_phy_aes/mo_interface_cloud_mig.f90:220",
+      "tend.qtrc_phy[qs]": "src/atm_phy_aes/mo_interface_cloud_mig.f90:221",
+      "tend.qtrc_phy[qg]": "src/atm_phy_aes/mo_interface_cloud_mig.f90:222",
+      "phys.qtrc_phy[qv]": "src/atm_phy_aes/mo_interface_cloud_mig.f90:238",
+      "phys.qtrc_phy[qc]": "src/atm_phy_aes/mo_interface_cloud_mig.f90:239",
+      "phys.qtrc_phy[qi]": "src/atm_phy_aes/mo_interface_cloud_mig.f90:240",
+      "phys.qtrc_phy[qr]": "src/atm_phy_aes/mo_interface_cloud_mig.f90:241",
+      "phys.qtrc_phy[qs]": "src/atm_phy_aes/mo_interface_cloud_mig.f90:242",
+      "phys.qtrc_phy[qg]": "src/atm_phy_aes/mo_interface_cloud_mig.f90:243",
+      "cloud_mig_output.tend_ta_mig": "src/atm_phy_aes/mo_interface_cloud_mig.f90:178",
+      "cloud_mig_output.tend_qv_mig": "src/atm_phy_aes/mo_interface_cloud_mig.f90:179",
+      "cloud_mig_output.tend_qc_mig": "src/atm_phy_aes/mo_interface_cloud_mig.f90:180",
+      "cloud_mig_output.tend_qi_mig": "src/atm_phy_aes/mo_interface_cloud_mig.f90:181",
+      "cloud_mig_output.tend_qr_mig": "src/atm_phy_aes/mo_interface_cloud_mig.f90:182",
+      "cloud_mig_output.tend_qs_mig": "src/atm_phy_aes/mo_interface_cloud_mig.f90:183",
+      "cloud_mig_output.tend_qg_mig": "src/atm_phy_aes/mo_interface_cloud_mig.f90:184",
+      "cloud_mig_output.pr_rain": "src/atm_phy_aes/mo_interface_cloud_mig.f90:186",
+      "cloud_mig_output.pr_ice": "src/atm_phy_aes/mo_interface_cloud_mig.f90:187",
+      "cloud_mig_output.pr_snow": "src/atm_phy_aes/mo_interface_cloud_mig.f90:188",
+      "cloud_mig_output.pr_grpl": "src/atm_phy_aes/mo_interface_cloud_mig.f90:189",
+      "cloud_mig_output.pr_eflx": "src/atm_phy_aes/mo_interface_cloud_mig.f90:190",
+      "cloud_mig_input.jcs": "src/atm_phy_aes/mo_interface_cloud_mig.f90:112",
+      "cloud_mig_input.jce": "src/atm_phy_aes/mo_interface_cloud_mig.f90:113",
+      "cloud_mig_input.pdtime": "src/atm_phy_aes/mo_interface_cloud_mig.f90:114",
+      "cloud_mig_input.dz": "src/atm_phy_aes/mo_interface_cloud_mig.f90:118",
+      "cloud_mig_input.rho": "src/atm_phy_aes/mo_interface_cloud_mig.f90:119",
+      "cloud_mig_input.pf": "src/atm_phy_aes/mo_interface_cloud_mig.f90:120",
+      "cloud_mig_input.ta": "src/atm_phy_aes/mo_interface_cloud_mig.f90:121",
+      "cloud_mig_input.qv": "src/atm_phy_aes/mo_interface_cloud_mig.f90:122",
+      "cloud_mig_input.qc": "src/atm_phy_aes/mo_interface_cloud_mig.f90:123",
+      "cloud_mig_input.qi": "src/atm_phy_aes/mo_interface_cloud_mig.f90:124",
+      "cloud_mig_input.qr": "src/atm_phy_aes/mo_interface_cloud_mig.f90:125",
+      "cloud_mig_input.qs": "src/atm_phy_aes/mo_interface_cloud_mig.f90:126",
+      "cloud_mig_input.qg": "src/atm_phy_aes/mo_interface_cloud_mig.f90:127"
+    },
+    "halos": [],
+    "unsure": {
+      "cloud_mig_input.jcs": "A registered output variable, but it only stores a loop index or the time step; may not count as a field.",
+      "cloud_mig_input.jce": "A registered output variable, but it only stores a loop index or the time step; may not count as a field.",
+      "cloud_mig_input.pdtime": "A registered output variable, but it only stores a loop index or the time step; may not count as a field.",
+      "cloud_mig_input.dz": "A registered output variable, but only a copy of the static layer thickness."
+    }
+  },
+  "cvair": {
+    "reads": {
+      "phys.qtrc_phy[qc]": "src/atm_phy_aes/mo_aes_phy_diag.f90:232",
+      "phys.qtrc_phy[qr]": "src/atm_phy_aes/mo_aes_phy_diag.f90:232",
+      "phys.qtrc_phy[qi]": "src/atm_phy_aes/mo_aes_phy_diag.f90:233",
+      "phys.qtrc_phy[qs]": "src/atm_phy_aes/mo_aes_phy_diag.f90:233",
+      "phys.qtrc_phy[qg]": "src/atm_phy_aes/mo_aes_phy_diag.f90:233",
+      "phys.qtrc_phy[qv]": "src/atm_phy_aes/mo_aes_phy_diag.f90:234",
+      "diag.airmass_new": "src/atm_phy_aes/mo_aes_phy_diag.f90:237"
+    },
+    "writes": {
+      "phys.cvair": "src/atm_phy_aes/mo_aes_phy_diag.f90:237"
+    },
+    "halos": [],
+    "unsure": {}
+  },
+  "cloud_cover": {
+    "reads": {
+      "phys.qtrc_phy[qc]": "src/atm_phy_aes/mo_diagnose_cov.f90:66",
+      "phys.qtrc_phy[qi]": "src/atm_phy_aes/mo_diagnose_cov.f90:66",
+      "phys.ta": "src/diagnostics/mo_tropopause.f90:151",
+      "diag.pres": "src/diagnostics/mo_tropopause.f90:136"
+    },
+    "writes": {
+      "phys.aclc": "src/atm_phy_aes/mo_diagnose_cov.f90:68",
+      "phys.aclcov": "src/atm_phy_aes/mo_diagnose_cov.f90:82",
+      "phys.ptp": "src/diagnostics/mo_tropopause.f90:214"
+    },
+    "halos": [],
+    "unsure": {
+      "phys.ptp": "Where no tropopause is found the old value is kept, but the code never uses it in a computation, so it is listed as a write only."
+    }
+  },
+  "descriptions": {
+    "phys.ta": "Air temperature updated from scheme to scheme during physics; cells, full levels. Scratch copy in the old theta_v memory.",
+    "phys.wa": "Copy of the vertical wind for use in physics; cells, half levels. Held in the memory of the old w.",
+    "phys.qtrc_phy[all]": "Tracer mass fractions updated from scheme to scheme during physics; cells, full levels. Held in the old tracer memory.",
+    "tend.ua_phy": "Zonal wind tendency summed over the physics schemes; cells, full levels. Projected onto edges to update vn.",
+    "tend.va_phy": "Meridional wind tendency summed over the physics schemes; cells, full levels. Projected onto edges to update vn.",
+    "tend.wa_phy": "Vertical wind tendency from physics; cells, half levels. Added to w after physics.",
+    "tend.ta_phy": "Temperature tendency at constant volume, summed over the physics schemes; cells, full levels.",
+    "tend.qtrc_phy[all]": "Tracer mass fraction tendencies summed over the physics schemes; cells, full levels. Applied to the tracers after physics.",
+    "prog.tracer[all]": "Tracer mass fractions in air; cells, full levels. Transported, then updated with the physics tendencies.",
+    "diag.ddt_tracer_adv": "Tracer tendency from advection; cells, full levels. Corrected here when negative tracer values are clipped.",
+    "diag.u": "Zonal wind at cells, full levels. Interpolated from vn with radial basis functions.",
+    "diag.v": "Meridional wind at cells, full levels. Interpolated from vn with radial basis functions.",
+    "prog.vn": "Wind normal to the cell edges; edges, full levels.",
+    "prog.w": "Vertical wind; cells, half levels.",
+    "prog.exner": "Exner pressure; cells, full levels. Recomputed after physics from density and virtual temperature.",
+    "prog.theta_v": "Virtual potential temperature; cells, full levels. Recomputed after physics from tempv and Exner pressure.",
+    "diag.temp": "Air temperature; cells, full levels. Updated with the total physics tendency.",
+    "diag.tempv": "Virtual temperature, including vapour and condensate loading; cells, full levels.",
+    "diag.exner_pr": "Exner pressure perturbation saved for the dynamics; cells. The physics change is added to avoid unphysical sound waves.",
+    "diag.ddt_vn_phy": "Forcing of vn passed to the dynamical core; edges, full levels. Set to zero so physics is not applied twice.",
+    "diag.ddt_exner_phy": "Exner pressure forcing passed to the dynamical core; cells. Set to zero so physics is not applied twice.",
+    "diag.exner_dyn_incr": "Exner pressure increment from the dynamics, accumulated over substeps; cells. Reset to zero for the next step.",
+    "phys.q_phy": "Heating of each layer by all physics [W/m2]; cells, full levels. Reset at the start of physics.",
+    "phys.q_phy_vi": "Vertically integrated heating by all physics [W/m2]; cells. Reset at the start of physics.",
+    "phys.ts_tile": "Surface temperature of each tile: water, ice, land. Missing values are replaced when a water or ice tile reappears.",
+    "phys.frac_tile": "Cell area fraction of each surface tile: open water, ice-covered water and land without lakes.",
+    "phys.ufcs": "Energy flux at the surface carried by precipitation [W/m2]; cells.",
+    "phys.rsfl": "Surface rain rate from microphysics [kg/m2/s]; cells.",
+    "phys.ssfl": "Surface rate of frozen precipitation: ice, snow and graupel [kg/m2/s]; cells.",
+    "phys.pr": "Total surface precipitation rate, rain plus frozen [kg/m2/s]; cells.",
+    "phys.cvair": "Heat capacity at constant volume of the moist air in a layer, per unit area (includes air mass); cells, full levels.",
+    "phys.aclc": "Cloud cover of each cell, 0 or 1: 1 where cloud water plus ice exceeds a threshold; full levels.",
+    "phys.aclcov": "Total cloud cover of the column, 0 or 1: the maximum of the cloud cover over the levels.",
+    "phys.ptp": "Air pressure at the tropopause by the WMO lapse rate criterion; cells. Keeps its old value where none is found.",
+    "phys.qtrc_phy[qv]": "Mass fraction of water vapour in air, updated from scheme to scheme during physics; cells, full levels.",
+    "tend.qtrc_phy[qv]": "Tendency of the water vapour mass fraction, summed over the physics schemes; cells, full levels.",
+    "cloud_mig_output.tend_qv_mig": "Tendency of the water vapour mass fraction from graupel microphysics. Kept for output and for reuse when the scheme is not called.",
+    "cloud_mig_input.qv": "Copy for output of the water vapour mass fraction given to the graupel microphysics.",
+    "phys.qtrc_phy[qc]": "Mass fraction of cloud water in air, updated from scheme to scheme during physics; cells, full levels.",
+    "tend.qtrc_phy[qc]": "Tendency of the cloud water mass fraction, summed over the physics schemes; cells, full levels.",
+    "cloud_mig_output.tend_qc_mig": "Tendency of the cloud water mass fraction from graupel microphysics. Kept for output and for reuse when the scheme is not called.",
+    "cloud_mig_input.qc": "Copy for output of the cloud water mass fraction given to the graupel microphysics.",
+    "phys.qtrc_phy[qi]": "Mass fraction of cloud ice in air, updated from scheme to scheme during physics; cells, full levels.",
+    "tend.qtrc_phy[qi]": "Tendency of the cloud ice mass fraction, summed over the physics schemes; cells, full levels.",
+    "cloud_mig_output.tend_qi_mig": "Tendency of the cloud ice mass fraction from graupel microphysics. Kept for output and for reuse when the scheme is not called.",
+    "cloud_mig_input.qi": "Copy for output of the cloud ice mass fraction given to the graupel microphysics.",
+    "phys.qtrc_phy[qr]": "Mass fraction of rain in air, updated from scheme to scheme during physics; cells, full levels.",
+    "tend.qtrc_phy[qr]": "Tendency of the rain mass fraction, summed over the physics schemes; cells, full levels.",
+    "cloud_mig_output.tend_qr_mig": "Tendency of the rain mass fraction from graupel microphysics. Kept for output and for reuse when the scheme is not called.",
+    "cloud_mig_input.qr": "Copy for output of the rain mass fraction given to the graupel microphysics.",
+    "phys.qtrc_phy[qs]": "Mass fraction of snow in air, updated from scheme to scheme during physics; cells, full levels.",
+    "tend.qtrc_phy[qs]": "Tendency of the snow mass fraction, summed over the physics schemes; cells, full levels.",
+    "cloud_mig_output.tend_qs_mig": "Tendency of the snow mass fraction from graupel microphysics. Kept for output and for reuse when the scheme is not called.",
+    "cloud_mig_input.qs": "Copy for output of the snow mass fraction given to the graupel microphysics.",
+    "phys.qtrc_phy[qg]": "Mass fraction of graupel in air, updated from scheme to scheme during physics; cells, full levels.",
+    "tend.qtrc_phy[qg]": "Tendency of the graupel mass fraction, summed over the physics schemes; cells, full levels.",
+    "cloud_mig_output.tend_qg_mig": "Tendency of the graupel mass fraction from graupel microphysics. Kept for output and for reuse when the scheme is not called.",
+    "cloud_mig_input.qg": "Copy for output of the graupel mass fraction given to the graupel microphysics.",
+    "cloud_mig_output.tend_ta_mig": "Temperature tendency from graupel microphysics. Kept for output and for reuse when the scheme is not called.",
+    "cloud_mig_output.pr_rain": "Surface precipitation rate of rain from graupel microphysics [kg/m2/s], kept for output.",
+    "cloud_mig_output.pr_ice": "Surface precipitation rate of cloud ice from graupel microphysics [kg/m2/s], kept for output.",
+    "cloud_mig_output.pr_snow": "Surface precipitation rate of snow from graupel microphysics [kg/m2/s], kept for output.",
+    "cloud_mig_output.pr_grpl": "Surface precipitation rate of graupel from graupel microphysics [kg/m2/s], kept for output.",
+    "cloud_mig_output.pr_eflx": "Energy flux at the surface from precipitation in the graupel microphysics [W/m2], kept for output.",
+    "cloud_mig_input.dz": "Copy for output of the layer thickness given to the graupel microphysics; cells, full levels.",
+    "cloud_mig_input.rho": "Copy for output of the air density given to the graupel microphysics; cells, full levels.",
+    "cloud_mig_input.pf": "Copy for output of the air pressure given to the graupel microphysics; cells, full levels.",
+    "cloud_mig_input.ta": "Copy for output of the air temperature given to the graupel microphysics; cells, full levels.",
+    "cloud_mig_input.jcs": "First cell index of the block, stored for output of the microphysics input.",
+    "cloud_mig_input.jce": "Last cell index of the block, stored for output of the microphysics input.",
+    "cloud_mig_input.pdtime": "Physics time step [s], stored for output of the microphysics input."
+  }
+}

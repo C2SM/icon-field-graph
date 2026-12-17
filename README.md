@@ -1,0 +1,66 @@
+# ICON field graph
+
+Which process of an ICON time step writes a field, which ones read it, and in
+what order. Covers the atmosphere with AES physics: fields that change during
+time stepping and diagnostics computed for output.
+
+Browse it at <https://c2sm.github.io/icon-field-graph/>, or open
+`docs/index.html`, which is one file and works offline. `docs/graph.json` has the
+same data.
+
+## Rebuild
+
+```sh
+git clone --depth 1 --branch icon-2026.10-public \
+  https://gitlab.dkrz.de/icon/icon-model.git .cache/icon-model
+git -C .cache/icon-model submodule update --init --depth 1 \
+  externals/jsbach externals/iconmath externals/rte-rrtmgp
+uv run icon-field-graph build .cache/icon-model
+```
+
+Needs `gfortran` for the preprocessor. Any other ICON checkout works too, pass
+`--tag` if the links should point to another release.
+
+The build prints what changed since the last one, and corrections that no longer
+match the code.
+
+## Change the graph
+
+| File                       | Content                                                 |
+| -------------------------- | ------------------------------------------------------- |
+| `config/icon.yaml`         | Processes, configuration switches, helpers with effects |
+| `config/corrections.yaml`  | Edges to add or remove by hand, with the reason         |
+| `config/descriptions.yaml` | One or two lines per field                              |
+
+## How it works
+
+The build follows one time step through the Fortran code, starting at
+`perform_nh_timeloop`. It binds arguments, pointers and type-bound procedures,
+skips branches that the configuration switches off, and records each access to a
+field.
+
+A read means that a process needs the value from before it started. Reading back
+something the process has just computed does not count. All optional diagnostics
+count as switched on.
+
+Edges are `extracted`, `manual` (from `corrections.yaml`) or `uncertain` (drawn
+dashed).
+
+## Checks
+
+`verification/readings` has a second list of all reads, writes and halo
+exchanges, made by agents that read the code without seeing the extraction.
+`verification/settled.yaml` explains the remaining differences.
+
+```sh
+uv run icon-field-graph compare
+uv run pytest
+```
+
+## Limits
+
+- Only the regular time step, not the first one, and only one domain.
+- JSBACH is one process. Only the fields it exchanges are included.
+- Loop bounds are not analysed. If a process overwrites only some levels of a
+  field and then reads others, the read can be missing.
+- Time averages and interpolation to pressure or height levels are left out.

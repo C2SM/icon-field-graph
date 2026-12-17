@@ -1,0 +1,338 @@
+# What to trace in the ICON source, and how to read it.
+# Corrections to the extracted graph belong in corrections.yaml, not here.
+
+source:
+  tag: icon-2026.10-public
+  # Where links to the source point. The iconmath repository is not public, so it has none
+  links:
+    src/: https://gitlab.dkrz.de/icon/icon-model/-/blob/{tag}/src/
+  directories: [src, externals/iconmath/src, externals/jsbach/src]
+  # Preprocessor switches of an atmosphere-only AES + JSBACH build
+  defines:
+    - __NO_NWP__
+    - __NO_ICON_COMIN__
+    - __NO_ICON_OCEAN__
+    - __NO_ICON_UPATMO__
+    # Use the Fortran call path for the microphysics
+    - __NO_RAGNAROK__
+    - NOMPI
+
+entry: {module: mo_nh_stepping, routine: perform_nh_timeloop, process: other}
+
+# Values of switches, everything not listed is followed both ways
+assume:
+  iforcing: iaes
+  n_dom: 1
+  itime_scheme: 4
+  ldynamics: true
+  linit_dyn: false
+  ltransport: true
+  ltestcase: false
+  ltestcase_update: false
+  lart: false
+  lmoist_thdyn: false
+  ltimer: false
+  l_limited_area: false
+  ldeepatmo: false
+  init_mode: 1
+  is_iau_active: false
+  is_coupled_to_ocean: false
+  is_coupled_to_cleo: false
+  is_coupled_to_output: false
+  lnest_active: false
+  lvert_nest: false
+  l_open_ubc: false
+  p_test_run: false
+  dt_zero: 0
+  jg: 1
+  aes_phy_tc%dt_mig: 1
+  aes_phy_tc%dt_two: 0
+  aes_phy_tc%dt_rad: 1
+  aes_phy_tc%dt_vdf: 1
+  aes_phy_tc%dt_car: 0
+  aes_phy_tc%dt_art: 0
+  aes_vdf_config%use_tmx: true
+  aes_vdf_config%turb: 2
+  aes_phy_config%ljsb: true
+  atm_energy_config%l_atm_energy: true
+  diffusion_config%lhdiff_q: false
+  p_patch%id: 1
+  p_patch%n_childdom: 0
+  # Only the regular time step, not the first one
+  vdf_dom%is_initial_time: false
+  vdf_dom%atmo%is_initial_time: false
+  vdf_dom%sfc%is_initial_time: false
+  p_patch%ldom_active: true
+
+# Tracer index name -> species
+species: {iqv: qv, iqc: qc, iqi: qi, iqr: qr, iqs: qs, iqg: qg, ico2: co2}
+
+# Components whose index selects a different quantity
+keyed_components: [states, new_states, tendencies]
+
+# Components that stand for a list of objects
+dispatch: {processes: [atmo, sfc]}
+
+# Loops over algorithm stages, traced once per stage
+unroll:
+  solve_nh.istep: {1: predictor, 2: corrector}
+
+# Calls that are not followed. Second part: model components and services out of scope
+ignore_calls: >-
+  timer_.*|message.*|warning|finish|get_indices_[cev]|print_.*|icon_call_callback|deallocate.*|
+  getptstring.*|acc_.*|beginaggregate|endaggregate|create_graphs|reset|replay|begin_capture|
+  end_capture|datetimetostring|eventtostring|work_mpi_barrier|serialize_.*|swap|update|
+  write_.*|restart.*|add_rss_usage|dbg_print|distribute|
+  init_slowphysics|update_statistics|update_opt_acc|calc_mean_opt_acc|meteogram_.*|
+  supervise_total_integrals_nh|jsbach_.*_timestep|aerosol_2d_.*|compute_iau_wgt|
+  pp_task_(ipzlev.*|lonlat|sync|edge2cell)|
+  compute_field_(rel_hum.*|sdi|lpi|ceiling|visibility|inversion_height|hbas_sc|htop_sc|twater|
+  q_sedim|dbz.*|dmean_2mom|smi|wshear|lapserate|mconv|srh)|
+  jsbach_get_var|setup_aerosol_advection|process_sst_and_seaice|set_sst_and_seaice|
+  latbc.*|recv_latbc.*|prep_bdy_nudging|prep_rho_bdy_nudging|density_boundary_nudging|
+  nest_boundary_nudging|limarea_nudging.*|global_nudging|nudging_interface|calculate_maxwinds|mtime_ctrl_physics
+
+# Helpers described by their effect instead of being traced.
+# Keys are positions or keyword patterns, the last match wins.
+# Values are read, write, halo, a sum of them, or `alias N` for a pointer to argument N
+effects:
+  init: {0: write}
+  init_zero_contiguous_dp: {0: write}
+  negative2zero: {0: read+write}
+  copy: {0: read, 1: write}
+  insert_dimension: {0: alias 1}
+  aggregate: {1: read, 4: read, 5: write}
+  sync_patch_array: {2: halo}
+  sync_patch_array_4de1: {3: halo}
+  cumulative_sync_patch_array: {2: halo}
+  sync_patch_array_mult: {"f[34]din.*": halo, 4: halo, 5: halo, 6: halo, 7: halo, 8: halo}
+  # Outputs of the optional-argument interface, all other arguments are inputs
+  jsbach_interface:
+    ".*": read
+    "t_srf.*|q_snocpymlt|qsat_srf|alb_.*|kh|km|interp_fac_.*|co2_flux": write
+
+# Memory whose fields make up the graph, `name` starts their ids
+states:
+  prog: {path: [p_nh_state, prog], module: mo_nonhydro_state, variable: p_prog}
+  diag: {path: [p_nh_state, diag], module: mo_nonhydro_state, variable: p_diag}
+  transport: {path: [prep_adv], module: mo_prepadv_state, variable: prep_adv}
+  phys: {path: [prm_field], module: mo_aes_phy_memory, variable: field}
+  tend: {path: [prm_tend], module: mo_aes_phy_memory, variable: tend, prefix: tend_}
+  mig: {path: [cloud_mig_output], module: mo_cloud_mig_memory, variable: cloud_mig_output}
+  energy: {path: [atm_energy], module: mo_atm_energy_memory, variable: atm_energy}
+  # Not in a variable list, bound by name in init_tmx
+  tmx_atmo: {path: [vdf_dom, atmo]}
+  tmx_sfc: {path: [vdf_dom, sfc]}
+
+# AES fields that reuse dynamics memory for a different quantity during the physics
+scratch:
+  phys.ta: {outside: diag.temp, shares: "theta_v of the old time level"}
+  phys.wa: {shares: "w of the old time level"}
+  phys.qtrc_phy: {shares: "tracers of the old time level"}
+
+tmx_bindings:
+  module: mo_interface_aes_tmx
+  routine: init_tmx
+  # Names under which tmx looks up the scratch fields
+  names: {theta_v: phys.ta, w: phys.wa, tracer: phys.qtrc_phy}
+
+# Arrays split into one field per species
+split_species: [prog.tracer, phys.qtrc_phy, tend.qtrc_phy, tend.qtrc_vdf]
+species_of:
+  - {pattern: 'tmx_atmo\..*\[tracer_idx\]', species: [qv, qc, qi]}
+
+# Prescribed data that passes through a process. Not a field of the graph, only a note
+prescribed:
+  radiation:
+    pattern: 'phys\.(o3|aer_.*)'
+
+# `enter` lists routines (or module.routine, or patterns), `calls` lists caller>callee pairs,
+# `after` switches inside a routine once the named call is done.
+# `repeats` says whether a process that runs several times is listed at its first or last visit
+processes:
+  - id: other
+    name: Time loop
+    group: other
+    hidden: true
+
+  - id: energy
+    name: Energy budget
+    group: diagnostics
+    summary: Energy densities, their integrals, and the tendency of each step of the model
+    cadence: before and after dynamics, and after each physics scheme
+    repeats: last
+    enter: [atm_energy_.*]
+
+  - id: diag_state
+    name: Diagnose T, p, u, v
+    group: dynamics
+    summary: Temperature and pressure from the prognostic state, cell-centre winds from vn
+    cadence: start of step, after dynamics, after physics
+    repeats: first
+    calls: ["integrate_nh>diagnose_pres_temp", "integrate_nh>rbf_vec_interpol_cell", "integrate_nh>sync_patch_array"]
+
+  - id: airmass
+    name: Air mass and substepping
+    group: dynamics
+    summary: Air mass before and after the dynamics, reset of the collected wind tendencies
+    cadence: every time step
+    enter: [perform_dyn_substepping, init_ddt_vn_diagnostics, set_ndyn_substeps]
+
+  - id: solve_nh
+    name: Dynamical core
+    group: dynamics
+    summary: Nonhydrostatic solver, predictor and corrector
+    cadence: every dynamics substep
+    enter: [mo_solve_nonhydro.solve_nh]
+  - id: predictor
+    name: Predictor
+    group: dynamics
+    parent: solve_nh
+    cadence: every dynamics substep
+  - id: corrector
+    name: Corrector
+    group: dynamics
+    parent: solve_nh
+    cadence: every dynamics substep
+
+  - id: diffusion
+    name: Horizontal diffusion
+    group: dynamics
+    summary: Horizontal diffusion of vn, w and theta_v
+    cadence: every time step
+    enter: [mo_nh_diffusion.diffusion]
+
+  - id: advection
+    name: Tracer advection
+    group: dynamics
+    summary: Horizontal and vertical transport of all tracers
+    cadence: every time step
+    enter: [step_advection]
+
+  - id: dyn2phy
+    name: Dynamics to physics
+    group: coupling
+    summary: Copies the state the physics works on and resets the physics tendencies
+    cadence: every time step
+    enter: [interface_iconam_aes]
+
+  - id: boundary
+    name: Boundary conditions
+    group: coupling
+    hidden: true
+    enter: [aes_phy_bcs]
+
+  - id: phys_setup
+    name: Physics setup
+    group: physics
+    summary: Surface type fractions, reset of the column heating
+    cadence: every time step
+    enter: [aes_phy_main, mo_aes_phy_diag.initialize, surface_fractions]
+
+  - id: mig
+    name: Microphysics (graupel)
+    group: physics
+    summary: One-moment cloud microphysics with rain, snow, ice and graupel
+    cadence: every dt_mig
+    enter: [interface_cloud_mig]
+
+  - id: cvair
+    name: Heat capacity
+    group: physics
+    summary: Isochoric heat capacity of the moist air column
+    cadence: every time step
+    enter: [get_cvair]
+
+  - id: radiation
+    name: Radiation fluxes (RTE+RRTMGP)
+    group: physics
+    summary: Long- and shortwave fluxes
+    cadence: every dt_rad
+    enter: [interface_aes_rad, droplet_number]
+
+  - id: radheat
+    name: Radiative heating
+    group: physics
+    summary: Scales the fluxes to the current sun and surface, and heats the air
+    cadence: every time step
+    enter: [interface_aes_rht]
+
+  - id: tmx
+    name: Turbulent mixing (tmx)
+    group: physics
+    summary: Smagorinsky turbulence, vertical and horizontal mixing
+    cadence: every dt_vdf
+    enter: [interface_aes_tmx]
+  - id: tmx_coefficients
+    name: Exchange coefficients
+    group: physics
+    parent: tmx
+    cadence: every dt_vdf
+    enter: [mo_vdf.compute_diagnostics, mo_vdf_atmo.compute_diagnostics]
+  - id: tmx_diffusion
+    name: Mixing of heat, tracers and momentum
+    group: physics
+    parent: tmx
+    cadence: every dt_vdf
+    enter: [mo_vdf.compute]
+  - id: tmx_screen
+    name: 2 m and 10 m diagnostics
+    group: physics
+    parent: tmx
+    cadence: every dt_vdf
+    enter: [mo_vdf.update_diagnostics, mo_vdf_atmo.update_diagnostics]
+
+  - id: surface
+    name: Surface scheme
+    group: physics
+    summary: Surface fluxes and temperature of the ocean, sea ice and land tiles
+    cadence: every dt_vdf
+    enter: [mo_vdf_sfc.compute_diagnostics, mo_vdf_sfc.compute, mo_vdf_sfc.update_diagnostics]
+
+  - id: jsbach
+    name: Land model (JSBACH)
+    group: physics
+    summary: Land surface, shown as one box with the fields it exchanges with the atmosphere
+    cadence: every dt_vdf
+    enter: [update_land]
+
+  - id: cloud_cover
+    name: Cloud cover and tropopause
+    group: diagnostics
+    cadence: every time step
+    enter: [diagnose_cov, interface_aes_wmo]
+
+  - id: phy2dyn
+    name: Physics to dynamics
+    group: coupling
+    summary: Adds the collected physics tendencies to the prognostic state
+    cadence: every time step
+    after: [{routine: interface_iconam_aes, call: aes_phy_main}]
+
+  - id: column
+    name: Column integrals
+    group: diagnostics
+    summary: Vertical integrals of water, energy and their transport
+    cadence: before and after the physics
+    repeats: last
+    enter: [diagnose_(uvd|uvp|qvi|tcw|clwvi|qall|ivt|ivt_div|mse|mse_transport)]
+
+  - id: global_means
+    name: Global means
+    group: diagnostics
+    cadence: every time step
+    enter: [aes_global_diagnostics]
+
+  - id: output_dyn
+    name: Dynamics output diagnostics
+    group: diagnostics
+    summary: Winds, divergence, vorticity, temperature and pressure at the end of the step
+    cadence: every time step
+    enter: [diag_for_output_dyn]
+
+  - id: output_optional
+    name: Optional output diagnostics
+    group: diagnostics
+    summary: Sea level pressure, omega and potential vorticity
+    cadence: at output steps, if requested
+    enter: [pp_scheduler_process]

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ICON field graph</title>
+<style>
+:root {
+  color-scheme: light;
+  --surface: #ffffff; --raised: #f7f7f5; --line: #dcdcd8; --ink: #191919; --muted: #666666;
+  --dynamics: #257de0; --physics: #f47230; --diagnostics: #00b894; --coupling: #8a8a86;
+  --select: #e8f1fd;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface: #191919; --raised: #222222; --line: #3a3a3a; --ink: #efefef; --muted: #9c9c9c;
+    --dynamics: #338ced; --physics: #e76624; --diagnostics: #00a888; --coupling: #85857f;
+    --select: #1d3149;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.45 system-ui, sans-serif; background: var(--surface); color: var(--ink); height: 100vh; display: grid; grid-template: auto 1fr / 300px 1fr; }
+header { grid-column: 1 / 3; display: flex; gap: 20px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+h1 { font-size: 16px; margin: 0; white-space: nowrap; }
+h1 a { color: inherit; text-decoration: none; }
+h2 { font-size: 22px; margin: 0; overflow-wrap: anywhere; }
+h3 { font-size: 14px; margin: 24px 0 6px; }
+button { font: inherit; color: inherit; background: none; border: 1px solid var(--line); border-radius: 5px; padding: 3px 9px; cursor: pointer; }
+button:hover { background: var(--raised); }
+:focus-visible { outline: 2px solid var(--dynamics); outline-offset: 1px; }
+a { color: var(--dynamics); }
+code, .code { font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; }
+.muted { color: var(--muted); }
+#search { position: relative; flex: 1; max-width: 620px; }
+#query { width: 100%; font: inherit; padding: 7px 10px; color: inherit; background: var(--raised); border: 1px solid var(--line); border-radius: 6px; }
+#hits { position: absolute; z-index: 2; top: calc(100% + 4px); left: 0; right: 0; max-height: 70vh; overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 6px 24px #0003; }
+#hits[hidden] { display: none; }
+.hit { display: grid; grid-template-columns: 64px 1fr; gap: 2px 10px; padding: 6px 10px; cursor: pointer; }
+.hit[aria-selected=true], .hit:hover { background: var(--select); }
+.hit small { color: var(--muted); grid-column: 2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+nav { overflow: auto; border-right: 1px solid var(--line); padding: 10px 8px 30px; }
+nav p { margin: 0 8px 8px; font-size: 12.5px; }
+.step { display: flex; align-items: center; gap: 4px; border-radius: 5px; }
+.step.current { background: var(--select); }
+.step button { border: 0; border-radius: 5px; }
+.step .open { flex: 1; text-align: left; display: flex; align-items: center; gap: 8px; padding: 4px 6px; }
+.step.part { margin-left: 20px; }
+.step .zoom { width: 26px; padding: 2px; color: var(--muted); }
+.number { width: 18px; text-align: right; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.mark { flex: none; width: 10px; height: 10px; border-radius: 3px; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+main { overflow: auto; padding: 20px 26px 60px; }
+main > * { max-width: 1080px; }
+.kind { font-size: 12.5px; color: var(--muted); }
+.lead { margin: 6px 0 12px; font-size: 15px; }
+.facts { display: flex; flex-wrap: wrap; gap: 2px 22px; margin: 0 0 12px; font-size: 13px; }
+.facts dt { color: var(--muted); display: inline; } .facts dd { display: inline; margin: 0 0 0 5px; }
+.graph { overflow-x: auto; margin: 10px 0; }
+svg text { font: 12.5px system-ui, sans-serif; fill: var(--ink); }
+svg .sub { fill: var(--muted); font-size: 11px; }
+svg .node { cursor: pointer; } svg .node rect, svg .node path { fill: var(--surface); stroke: var(--line); stroke-width: 1.2; }
+svg .node:hover rect, svg .node:hover path { fill: var(--select); }
+svg .self rect { fill: var(--raised); stroke: var(--ink); } svg .self text { font-weight: 600; }
+svg .edge { fill: none; stroke: var(--muted); stroke-width: 1.2; opacity: .6; }
+svg .edge.uncertain { stroke-dasharray: 5 4; } svg .edge.lit { opacity: 1; stroke-width: 2; stroke: var(--ink); }
+svg .edge.halo { stroke-dasharray: 1 3; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th { text-align: left; font-weight: 500; color: var(--muted); } td:first-child, th { white-space: nowrap; } th, td { padding: 4px 14px 4px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+td button { border: 0; padding: 0; color: var(--dynamics); text-align: left; } td button:hover { text-decoration: underline; background: none; }
+.lit-row { background: var(--select); }
+@media (max-width: 800px) { body { grid-template: auto auto 1fr / 1fr; height: auto; } header { grid-column: 1; flex-wrap: wrap; } nav { border-right: 0; border-bottom: 1px solid var(--line); max-height: 40vh; } }
+</style>
+</head>
+<body>
+<header>
+  <h1><a href="#">ICON field graph</a></h1>
+  <div id="search">
+    <input id="query" type="search" placeholder="Search fields, processes and halo exchanges  ( / )" autocomplete="off" role="combobox" aria-controls="hits" aria-expanded="false" aria-label="Search">
+    <div id="hits" role="listbox" hidden></div>
+  </div>
+</header>
+<nav id="chain" aria-label="Processes in time step order"></nav>
+<main id="view"></main>
+<script type="application/json" id="data">__GRAPH__</script>
+<script>
+"use strict";
+const G = JSON.parse(document.getElementById("data").textContent);
+const order = new Map(G.processes.map((p, i) => [p.id, i]));
+const processes = new Map(G.processes.map(p => [p.id, p]));
+const halos = new Map(G.halos.map(h => [h.id, h]));
+const zoomable = new Set([...G.processes.filter(p => p.parent).map(p => p.parent), ...G.halos.map(h => processes.get(h.process).parent ?? h.process)]);
+const zoomed = new Set();
+const GROUPS = { dynamics: "Dynamics", physics: "Physics", diagnostics: "Diagnostics", coupling: "Coupling" };
+const MAX_ROWS = 40;
+const unfolded = new Set();
+
+const schemeOf = id => processes.get(id).parent ?? id;
+const escape = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const unique = list => [...new Set(list)];
+// The node that stands for a process at the current zoom level
+const shown = id => zoomed.has(schemeOf(id)) ? id : schemeOf(id);
+const fieldName = id => { const f = G.fields[id]; return f.label; };
+const STATES = { prog: "prognostic", diag: "dynamics diagnostic", phys: "physics", tend: "tendency", energy: "energy budget", transport: "transport", tmx_atmo: "tmx, atmosphere", tmx_sfc: "tmx, surface", mig: "graupel", jsbach: "land model" };
+const LEVELS = { reference: "full levels", reference_half: "half levels", reference_half_hhl: "half levels", surface: "surface" };
+const stateName = id => STATES[G.fields[id].state] ?? G.fields[id].state;
+
+function link(place) {
+  const prefix = Object.keys(G.links).find(p => place.startsWith(p));
+  const [path, line] = place.split(":");
+  if (!prefix) return `<span class="code" title="${escape(place)}, no public source">${escape(path.split("/").pop())}:${line}</span>`;
+  return `<a class="code" target="_blank" rel="noopener" href="${escape(G.links[prefix] + path.slice(prefix.length))}#L${line}" title="${escape(place)}">${escape(path.split("/").pop())}:${line}</a>`;
+}
+const hash = (type, id) => `#${type}=${encodeURIComponent(id)}`;
+const go = (type, id) => { location.hash = hash(type, id); };
+const mark = group => `<i class="mark" style="background:var(--${group})"></i>`;
+
+// Merge the edges of hidden parts into their scheme
+function visibleEdges(filter) {
+  const merged = new Map();
+  for (const e of G.edges.filter(filter)) {
+    const process = shown(e.process);
+    if (e.inner && !zoomed.has(schemeOf(e.process))) continue;
+    const key = `${process}|${e.field}|${e.kind}`;
+    const m = merged.get(key);
+    if (!m) merged.set(key, { ...e, process, times: [...e.times], places: [...e.places] });
+    else {
+      m.times = unique([...m.times, ...e.times]);
+      m.places.push(...e.places);
+      if (e.status !== "uncertain") m.status = e.status;
+      m.note = unique([m.note, e.note].filter(Boolean)).join(". ");
+    }
+  }
+  return [...merged.values()].sort((a, b) => order.get(a.process) - order.get(b.process));
+}
+
+// Three columns: left nodes, the selected node, right nodes
+function drawGraph(left, self, right, below) {
+  const W = 1000, BOX = 290, ROW = 30, H = 24;
+  const rows = Math.max(left.length, right.length, 2);
+  const height = rows * ROW + 26;
+  const middle = (Math.max(left.length, right.length, 2) * ROW) / 2 + 22;
+  const column = (nodes, x) => nodes.map((n, i) => ({ ...n, x, y: 22 + (i + .5) * ROW + (Math.max(left.length, right.length, 2) - nodes.length) * ROW / 2 }));
+  const L = column(left, 0), R = column(right, W - BOX), cx = (W - BOX) / 2;
+  const box = (n, cls = "") => `<g class="node ${cls}" ${n.type ? `data-type="${n.type}" data-id="${escape(n.id)}" tabindex="0" role="link"` : ""} data-key="${escape(n.key ?? "")}">
+    <title>${escape(n.title ?? n.label)}</title>
+    <rect x="${n.x + 1}" y="${n.y - H / 2}" width="${BOX - 2}" height="${H}" rx="${n.type === "field" || n.field ? 12 : 4}"/>
+    ${n.group ? `<rect x="${n.x + 8}" y="${n.y - 5}" width="10" height="10" rx="3" style="fill:var(--${n.group});stroke:none"/>` : ""}
+    <text x="${n.x + (n.group ? 25 : 12)}" y="${n.y + 4.5}">${escape(clip(n.label, n.sub ? 27 : 38))}</text>
+    <text class="sub" x="${n.x + BOX - 10}" y="${n.y + 4}" text-anchor="end">${escape(n.sub ?? "")}</text></g>`;
+  const curve = (x1, y1, x2, y2, n) => `<path class="edge ${n.status}" data-key="${escape(n.key)}" marker-end="url(#arrow)" d="M${x1},${y1} C${(x1 + x2) / 2},${y1} ${(x1 + x2) / 2},${y2} ${x2 - 2},${y2}"/>`;
+  const grouped = [];
+  for (const h of below) {
+    const same = grouped.find(g => g.label === h.label);
+    if (same) same.count++; else grouped.push({ ...h, count: 1 });
+  }
+  const diamonds = grouped.map((h, i) => {
+    const y = middle + 46 + i * 34;
+    return `<path class="edge halo" d="M${cx + 20},${middle + 12} V${y}"/><g class="node" data-type="halo" data-id="${escape(h.id)}" tabindex="0" role="link"><title>${escape(h.title)}</title>
+      <path d="M${cx + 20},${y - 9} l9,9 l-9,9 l-9,-9 z"/><text x="${cx + 36}" y="${y + 4.5}">${escape(clip(h.label, 38))}${h.count > 1 ? ` (${h.count}×)` : ""}</text></g>`;
+  }).join("");
+  const total = Math.max(height, middle + 30 + grouped.length * 34 + 10);
+  return `<div class="graph"><svg viewBox="0 0 ${W} ${total}" width="${W}" height="${total}" role="img" aria-label="${escape(self.label)} with its ${escape(self.left)} and ${escape(self.right)}">
+    <defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--muted)"/></marker></defs>
+    <text class="sub" x="4" y="12">${escape(self.left)} (${left.length})</text><text class="sub" x="${W - 4}" y="12" text-anchor="end">${escape(self.right)} (${right.length})</text>
+    ${L.map(n => curve(BOX, n.y, cx, middle, n)).join("")}${R.map(n => curve(cx + BOX, middle, W - BOX, n.y, n)).join("")}
+    ${L.map(n => box(n)).join("")}${R.map(n => box(n)).join("")}${box({ ...self, x: cx, y: middle }, "self")}${diamonds}</svg></div>`;
+}
+const clip = (s, n) => s.length > n ? s.slice(0, n - 1) + "…" : s;
+
+function edgeTable(edges, subject) {
+  if (!edges.length) return "";
+  const name = e => subject === "field"
+    ? `<span class="muted">${order.get(e.process) + 1}.</span> <button data-type="process" data-id="${escape(e.process)}">${escape(processes.get(e.process).name)}</button>`
+    : `<button data-type="field" data-id="${escape(e.field)}">${escape(fieldName(e.field))}</button> <span class="muted">${escape(stateName(e.field))}</span>`;
+  const how = { read: "reads", write: "writes" };
+  return `<table><thead><tr><th>${subject === "field" ? "Process" : "Field"}</th><th></th><th>Time level</th><th>Where</th><th>Note</th></tr></thead><tbody>
+    ${edges.map(e => `<tr data-key="${escape(e.process + e.field + e.kind)}"><td>${name(e)}</td><td>${how[e.kind]}</td><td>${e.times.join(", ")}</td>
+      <td>${e.places.slice(0, 4).map(p => link(p.place)).join(" &nbsp;")}${e.places.length > 4 ? ` <span class="muted">+${e.places.length - 4}</span>` : ""}</td>
+      <td class="muted">${escape([e.status === "extracted" ? "" : e.status === "manual" ? "added by hand" : "uncertain", e.note ?? ""].filter(Boolean).join(": "))}</td></tr>`).join("")}</tbody></table>`;
+}
+
+function fact(name, value) { return value ? `<div><dt>${name}</dt><dd>${value}</dd></div>` : ""; }
+
+function showField(id) {
+  const f = G.fields[id];
+  if (f.internal_to) zoomed.add(f.internal_to);
+  const edges = visibleEdges(e => e.field === id);
+  const node = e => ({ type: "process", id: e.process, label: `${order.get(e.process) + 1}. ${processes.get(e.process).name}`, group: processes.get(e.process).group, sub: e.times.join(", "), status: e.status, key: e.process + e.field + e.kind, title: processes.get(e.process).summary });
+  const exchanges = G.halos.filter(h => h.fields.some(x => x.field === id));
+  const readers = edges.filter(e => e.kind === "read"), writers = edges.filter(e => e.kind === "write");
+  const inside = G.edges.filter(e => e.field === id && shown(e.process) !== e.process).map(e => schemeOf(e.process));
+  view.innerHTML = `<div class="kind">Field, ${escape(stateName(id))}${f.internal_to ? `, only used inside ${escape(processes.get(f.internal_to).name)}` : ""}</div>
+    <h2>${escape(f.label)}</h2><p class="lead">${escape(f.description || (f.long_name ? `${f.long_name} (long name in the code)` : "No description yet."))}</p>
+    <dl class="facts">${fact("Units", escape(f.units))}${fact("Grid", escape([f.grid, LEVELS[f.levels] ?? f.levels].filter(Boolean).join(", ")))}
+      ${fact("Also called", f.aliases.map(a => `<code>${escape(a)}</code>`).join(", "))}${fact("Standard name", f.standard_name && `<code>${escape(f.standard_name)}</code>`)}
+      ${fact("Shares memory with", escape(f.shares_memory_with))}${fact("Registered at", f.place && link(f.place))}</dl>
+    ${zoomButtons(unique(inside), "Show the parts of")}
+    ${drawGraph(writers.map(node), { label: f.label, field: true, left: "written by", right: "read by" }, readers.map(node),
+      exchanges.map(h => ({ id: h.id, label: `halo exchange in ${processes.get(h.process).name}`, title: h.place })))}
+    ${readers.length ? "" : `<p class="muted">No process of the time step reads it${f.place ? ", it is there for output" : ""}.</p>`}
+    <h3>In time step order</h3>${edgeTable(edges.sort((a, b) => order.get(a.process) - order.get(b.process) || (a.kind > b.kind ? 1 : -1)), "field")}
+    ${f.note ? `<p>${escape(f.note)}</p>` : ""}${haloTable(exchanges, id)}`;
+}
+
+function zoomButtons(schemes, text) {
+  return schemes.map(s => `<button data-zoom="${s}">${text} ${escape(processes.get(s).name)}</button>`).join(" ");
+}
+
+function haloTable(list, field, current) {
+  if (!list.length) return "";
+  return `<h3>Halo exchanges</h3><table><thead><tr><th>Process</th><th>Fields</th><th>Where</th></tr></thead><tbody>${list.map(h => `<tr class="${h.id === current ? "lit-row" : ""}"><td><button data-type="process" data-id="${h.process}">${escape(processes.get(h.process).name)}</button></td>
+    <td>${h.fields.map(x => `${x.field === field ? escape(fieldName(x.field)) : `<button data-type="field" data-id="${escape(x.field)}">${escape(fieldName(x.field))}</button>`}${x.time ? ` <span class="muted">${x.time}</span>` : ""}`).join(", ")}</td><td>${link(h.place)} <span class="muted">${escape(h.routine)}</span></td></tr>`).join("")}</tbody></table>`;
+}
+
+function showProcess(id, halo) {
+  const p = processes.get(id);
+  if (p.parent || halo) zoomed.add(schemeOf(id));
+  const open = zoomed.has(schemeOf(id));
+  const mine = e => e.process === id || (!p.parent && processes.get(e.process).parent === id);
+  // The scheme as a whole, also when its parts are shown
+  const merged = new Map();
+  for (const e of G.edges.filter(mine)) {
+    if (!p.parent && e.inner) continue;
+    if (!open && G.fields[e.field].internal_to) continue;
+    const key = e.field + e.kind, m = merged.get(key);
+    if (!m) merged.set(key, { ...e, process: id, times: [...e.times], places: [...e.places] });
+    else { m.times = unique([...m.times, ...e.times]); m.places.push(...e.places); if (e.status !== "uncertain") m.status = e.status; }
+  }
+  const edges = [...merged.values()].sort((a, b) => a.field < b.field ? -1 : 1);
+  const hiddenFields = unique(G.edges.filter(mine).map(e => e.field)).filter(f => G.fields[f].internal_to && !open).length;
+  const node = e => ({ type: "field", id: e.field, label: fieldName(e.field), sub: [stateName(e.field), ...e.times].join(", "), status: e.status, key: id + e.field + e.kind, title: `${e.field}\n${G.fields[e.field].description}` });
+  const reads = edges.filter(e => e.kind === "read"), writes = edges.filter(e => e.kind === "write");
+  const fold = list => unfolded.has(id) ? list : list.slice(0, MAX_ROWS);
+  const folded = Math.max(reads.length, writes.length) > MAX_ROWS && !unfolded.has(id);
+  const exchanges = G.halos.filter(mine);
+  const parts = G.processes.filter(q => q.parent === id);
+  view.innerHTML = `<div class="kind">Process ${order.get(id) + 1} of ${G.processes.length}, ${GROUPS[p.group]}${p.parent ? `, part of ${escape(processes.get(p.parent).name)}` : ""}</div>
+    <h2>${escape(p.name)}</h2><p class="lead">${escape(p.summary)}</p>
+    <dl class="facts">${fact("Runs", escape(p.cadence))}${fact("Prescribed input, not in the graph", escape(p.prescribed_inputs.join(", ")))}
+      ${open && parts.length ? fact("Parts", parts.map(q => `<a href="${hash("process", q.id)}">${escape(q.name)}</a>`).join(", ")) : ""}</dl>
+    ${!open && zoomable.has(id) ? `<p><button data-zoom="${id}">Show the inside</button> <span class="muted">${[parts.length && `${parts.length} parts`, exchanges.length && `${exchanges.length} halo exchanges`, hiddenFields && `${hiddenFields} internal fields`].filter(Boolean).join(", ")}</span></p>` : ""}
+    ${drawGraph(fold(reads).map(node), { label: p.name, group: p.group, left: "reads", right: "writes" }, fold(writes).map(node),
+      open ? exchanges.map(h => ({ id: h.id, label: `halo: ${h.fields.map(x => fieldName(x.field)).join(", ")}`, title: h.place })) : [])}
+    ${folded ? `<p><button data-unfold="${id}">Show all ${reads.length} reads and ${writes.length} writes</button></p>` : ""}
+    <h3>Fields</h3>${edgeTable(edges, "process")}${open ? haloTable(exchanges, null, halo) : ""}`;
+  if (halo) view.querySelector(".lit-row")?.scrollIntoView({ block: "center" });
+}
+
+function showHome() {
+  view.innerHTML = `<h2>What writes a field, what reads it, and when</h2>
+    <p class="lead">Fields that change during an ICON time step, for the atmosphere with AES physics. Search for a field, or pick a process on the left. They are listed in the order in which a time step runs them.</p>
+    <div class="legend">${Object.entries(GROUPS).map(([g, n]) => `<span>${mark(g)}${n}</span>`).join("")}<span>▢ process</span><span>⬭ field</span><span>◇ halo exchange</span><span>- - - uncertain</span><span>↻ runs several times per step</span></div>
+    <p>${Object.keys(G.fields).length} fields, ${G.processes.length} processes, ${G.halos.length} halo exchanges and ${G.edges.length} reads and writes, extracted from <code>${escape(G.release)}</code>.</p>
+    <p class="muted">Not included: NWP physics, ocean, nesting, time averages, interpolation to pressure or height levels, static fields and prescribed boundary data.
+    JSBACH is one process, shown with the fields it exchanges with the atmosphere. A read means that a process needs the value from before it started.</p>
+    <h3>Most used fields</h3><table><tbody>${Object.keys(G.fields).map(f => [f, unique(G.edges.filter(e => e.field === f).map(e => schemeOf(e.process))).length]).sort((a, b) => b[1] - a[1]).slice(0, 15)
+      .map(([f, n]) => `<tr><td><button data-type="field" data-id="${escape(f)}">${escape(fieldName(f))}</button> <span class="muted">${escape(stateName(f))}</span></td><td>${n} processes</td><td>${escape(G.fields[f].description)}</td></tr>`).join("")}</tbody></table>`;
+}
+
+function drawChain(current) {
+  chain.innerHTML = `<p class="muted">One time step, top to bottom</p>` + G.processes.filter(p => !p.parent || zoomed.has(p.parent)).map(p => `<div class="step ${p.parent ? "part" : ""} ${p.id === current ? "current" : ""}">
+    <button class="open" data-type="process" data-id="${p.id}" title="${escape(p.cadence)}"><span class="number">${order.get(p.id) + 1}</span>${mark(p.group)}<span>${escape(p.name)}</span>${p.repeats ? `<span class="muted" title="Runs several times: ${escape(p.cadence)}">↻</span>` : ""}</button>
+    ${zoomable.has(p.id) ? `<button class="zoom" data-zoom="${p.id}" aria-label="${zoomed.has(p.id) ? "Hide" : "Show"} the inside of ${escape(p.name)}">${zoomed.has(p.id) ? "−" : "+"}</button>` : ""}</div>`).join("");
+}
+
+function render() {
+  const [type, raw] = location.hash.slice(1).split("=");
+  const id = decodeURIComponent(raw ?? "");
+  let current = null;
+  if (type === "field" && G.fields[id]) showField(id);
+  else if (type === "process" && processes.has(id)) { current = id; showProcess(id); }
+  else if (type === "halo" && halos.has(id)) { current = halos.get(id).process; showProcess(current, id); }
+  else showHome();
+  drawChain(current);
+}
+
+const index = [
+  ...Object.entries(G.fields).map(([id, f]) => ({ type: "field", id, name: f.label, extra: stateName(id), names: [f.label, id, ...f.aliases], text: f.description || f.long_name, more: `${f.long_name} ${f.standard_name}` })),
+  ...G.processes.map(p => ({ type: "process", id: p.id, name: p.name, extra: p.parent ? `part of ${processes.get(p.parent).name}` : "", names: [p.name, p.id], text: p.summary, more: "" })),
+  ...G.halos.map(h => ({ type: "halo", id: h.id, name: h.fields.map(x => fieldName(x.field)).join(", "), extra: processes.get(h.process).name, names: h.fields.flatMap(x => [fieldName(x.field), x.field]), text: h.place, more: `halo exchange ${h.routine}` })),
+].map(i => ({ ...i, names: i.names.map(n => n.toLowerCase()), all: [...i.names, i.text, i.more, i.extra].join(" ").toLowerCase() }));
+const PENALTY = { field: 0, process: 0, halo: .5 };
+
+function find(text) {
+  const words = text.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  const score = i => {
+    if (!words.every(w => i.all.includes(w))) return 9;
+    const whole = words.join(" ");
+    const best = i.names[0] === whole ? 0 : i.names.includes(whole) ? 1 : i.names.some(n => n.startsWith(whole)) ? 2 : words.every(w => i.names.some(n => n.includes(w))) ? 3 : 4;
+    return best + PENALTY[i.type];
+  };
+  return index.map(i => [score(i), i]).filter(([s]) => s < 9).sort((a, b) => a[0] - b[0] || a[1].name.length - b[1].name.length).map(([, i]) => i);
+}
+
+const query = document.getElementById("query"), hits = document.getElementById("hits"), view = document.getElementById("view"), chain = document.getElementById("chain");
+let active = 0;
+function search() {
+  const found = find(query.value);
+  active = 0;
+  hits.hidden = !query.value.trim();
+  query.setAttribute("aria-expanded", !hits.hidden);
+  hits.innerHTML = found.slice(0, 60).map((i, n) => `<div class="hit" role="option" aria-selected="${n === 0}" data-type="${i.type}" data-id="${escape(i.id)}"><span class="muted">${i.type}</span><span>${escape(i.name)} <span class="muted">${escape(i.extra)}</span></span><small>${escape(i.text)}</small></div>`).join("")
+    + (found.length > 60 ? `<div class="hit"><span></span><span class="muted">${found.length - 60} more</span></div>` : found.length ? "" : `<div class="hit"><span></span><span class="muted">Nothing found</span></div>`);
+}
+query.addEventListener("input", search);
+query.addEventListener("focus", search);
+query.addEventListener("keydown", e => {
+  const options = [...hits.querySelectorAll("[data-type]")];
+  if (e.key === "Escape") { hits.hidden = true; query.blur(); }
+  if (e.key === "Enter" && options[active]) options[active].click();
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault();
+    options[active]?.setAttribute("aria-selected", false);
+    active = Math.max(0, Math.min(options.length - 1, active + (e.key === "ArrowDown" ? 1 : -1)));
+    options[active]?.setAttribute("aria-selected", true);
+    options[active]?.scrollIntoView({ block: "nearest" });
+  }
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "/" && document.activeElement !== query) { e.preventDefault(); query.focus(); query.select(); }
+  if (e.key === "Enter" && e.target.matches?.("svg .node")) e.target.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+});
+document.addEventListener("click", e => {
+  const target = e.target.closest("[data-type], [data-zoom], [data-unfold]");
+  if (!e.target.closest("#search") || target) hits.hidden = true;
+  if (!target) return;
+  if (target.dataset.type) {
+    if (target.closest("#search")) query.blur();
+    const next = hash(target.dataset.type, target.dataset.id);
+    if (next === location.hash) render(); else location.hash = next;
+    view.scrollTop = 0;
+    return;
+  }
+  if (target.dataset.unfold) unfolded.add(target.dataset.unfold);
+  else if (!zoomed.delete(target.dataset.zoom)) zoomed.add(target.dataset.zoom);
+  render();
+});
+// Light up the edge and the table row that belong to a node
+for (const type of ["mouseover", "mouseout"]) view.addEventListener(type, e => {
+  const key = e.target.closest("[data-key]")?.dataset.key;
+  if (!key) return;
+  view.querySelectorAll("[data-key]").forEach(n => { if (n.dataset.key === key) n.classList.toggle(n.tagName === "TR" ? "lit-row" : "lit", type === "mouseover"); });
+});
+window.addEventListener("hashchange", render);
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,361 @@
+{
+  "airmass": {
+    "reads": {
+      "prog.rho": "src/atm_dyn_iconam/mo_nh_diagnose_pres_temp.f90:461",
+      "prog.vn": "src/atm_dyn_iconam/mo_nh_supervise.f90:918",
+      "prog.w": "src/atm_dyn_iconam/mo_nh_supervise.f90:733",
+      "diag.max_hcfl_dyn": "src/atm_dyn_iconam/mo_cfl_monitoring.f90:97",
+      "diag.max_vcfl_dyn": "src/atm_dyn_iconam/mo_cfl_monitoring.f90:96"
+    },
+    "writes": {
+      "diag.airmass_now": "src/atm_dyn_iconam/mo_nh_diagnose_pres_temp.f90:461",
+      "diag.airmass_new": "src/atm_dyn_iconam/mo_nh_diagnose_pres_temp.f90:461",
+      "diag.max_hcfl_dyn": "src/atm_dyn_iconam/mo_nh_supervise.f90:930",
+      "diag.max_vcfl_dyn": "src/atm_dyn_iconam/mo_cfl_monitoring.f90:101",
+      "diag.ddt_vn_dyn": "src/atm_dyn_iconam/mo_nh_stepping.f90:3901",
+      "diag.ddt_vn_dmp": "src/atm_dyn_iconam/mo_nh_stepping.f90:3902",
+      "diag.ddt_vn_hdf": "src/atm_dyn_iconam/mo_nh_stepping.f90:3903",
+      "diag.ddt_vn_adv": "src/atm_dyn_iconam/mo_nh_stepping.f90:3904",
+      "diag.ddt_vn_cor": "src/atm_dyn_iconam/mo_nh_stepping.f90:3905",
+      "diag.ddt_vn_pgr": "src/atm_dyn_iconam/mo_nh_stepping.f90:3906",
+      "diag.ddt_vn_phd": "src/atm_dyn_iconam/mo_nh_stepping.f90:3907",
+      "diag.ddt_vn_iau": "src/atm_dyn_iconam/mo_nh_stepping.f90:3908",
+      "diag.ddt_vn_ray": "src/atm_dyn_iconam/mo_nh_stepping.f90:3909",
+      "diag.ddt_vn_grf": "src/atm_dyn_iconam/mo_nh_stepping.f90:3910"
+    },
+    "halos": [],
+    "unsure": {
+      "prog.w": "Read only to print the maximum winds (print_maxwinds), depending on msg_level; it does not affect any field.",
+      "diag.max_hcfl_dyn": "Read counts only because compute_hcfl is under IF (nlev_hcfl(jg) > 0) without ELSE; with nlev_hcfl > 0 set_ndyn_substeps reads the value just computed."
+    }
+  },
+  "diag_state": {
+    "reads": {
+      "prog.theta_v": "src/atm_dyn_iconam/mo_nh_diagnose_pres_temp.f90:344",
+      "prog.exner": "src/atm_dyn_iconam/mo_nh_diagnose_pres_temp.f90:344",
+      "prog.tracer[qv]": "src/atm_dyn_iconam/mo_nh_diagnose_pres_temp.f90:346",
+      "prog.tracer[qc]": "src/atm_dyn_iconam/mo_nh_diagnose_pres_temp.f90:403",
+      "prog.tracer[qi]": "src/atm_dyn_iconam/mo_nh_diagnose_pres_temp.f90:403",
+      "prog.tracer[qr]": "src/atm_dyn_iconam/mo_nh_diagnose_pres_temp.f90:403",
+      "prog.tracer[qs]": "src/atm_dyn_iconam/mo_nh_diagnose_pres_temp.f90:403",
+      "prog.tracer[qg]": "src/atm_dyn_iconam/mo_nh_diagnose_pres_temp.f90:403",
+      "prog.vn": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:146"
+    },
+    "writes": {
+      "diag.tempv": "src/atm_dyn_iconam/mo_nh_diagnose_pres_temp.f90:344",
+      "diag.temp": "src/atm_dyn_iconam/mo_nh_diagnose_pres_temp.f90:345",
+      "diag.pres_sfc": "src/atm_dyn_iconam/mo_nh_diagnose_pres_temp.f90:257",
+      "diag.pres_ifc": "src/atm_dyn_iconam/mo_nh_diagnose_pres_temp.f90:279",
+      "diag.pres": "src/atm_dyn_iconam/mo_nh_diagnose_pres_temp.f90:283",
+      "diag.dpres_mc": "src/atm_dyn_iconam/mo_nh_diagnose_pres_temp.f90:287",
+      "diag.u": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:145",
+      "diag.v": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:155"
+    },
+    "halos": [
+      {
+        "place": "src/atm_dyn_iconam/mo_nh_stepping.f90:2265",
+        "fields": [
+          "prog.vn"
+        ]
+      },
+      {
+        "place": "src/atm_dyn_iconam/mo_nh_stepping.f90:2499",
+        "fields": [
+          "prog.vn"
+        ]
+      },
+      {
+        "place": "src/atm_dyn_iconam/mo_nh_stepping.f90:2628",
+        "fields": [
+          "prog.vn"
+        ]
+      }
+    ],
+    "unsure": {}
+  },
+  "diffusion": {
+    "reads": {
+      "prog.vn": "src/atm_dyn_iconam/mo_nh_diffusion.f90:1016",
+      "prog.w": "src/atm_dyn_iconam/mo_nh_diffusion.f90:1158",
+      "prog.theta_v": "src/atm_dyn_iconam/mo_nh_diffusion.f90:1423",
+      "prog.exner": "src/atm_dyn_iconam/mo_nh_diffusion.f90:1563",
+      "diag.vt": "src/atm_dyn_iconam/mo_nh_diffusion.f90:523",
+      "diag.theta_v_ic": "src/atm_dyn_iconam/mo_nh_diffusion.f90:620",
+      "diag.ddt_vn_hdf": "src/atm_dyn_iconam/mo_nh_diffusion.f90:1020",
+      "diag.ddt_vn_dyn": "src/atm_dyn_iconam/mo_nh_diffusion.f90:1024",
+      "diag.kh_smag_e": "src/atm_dyn_iconam/mo_nh_diffusion.f90:1235"
+    },
+    "writes": {
+      "prog.vn": "src/atm_dyn_iconam/mo_nh_diffusion.f90:1016",
+      "prog.w": "src/atm_dyn_iconam/mo_nh_diffusion.f90:1219",
+      "prog.theta_v": "src/atm_dyn_iconam/mo_nh_diffusion.f90:1560",
+      "prog.exner": "src/atm_dyn_iconam/mo_nh_diffusion.f90:1563",
+      "diag.ddt_vn_hdf": "src/atm_dyn_iconam/mo_nh_diffusion.f90:1020",
+      "diag.ddt_vn_dyn": "src/atm_dyn_iconam/mo_nh_diffusion.f90:1024",
+      "diag.kh_smag_e": "src/atm_dyn_iconam/mo_nh_diffusion.f90:438",
+      "diag.div_ic": "src/atm_dyn_iconam/mo_nh_diffusion.f90:842",
+      "diag.hdef_ic": "src/atm_dyn_iconam/mo_nh_diffusion.f90:845",
+      "diag.dwdx": "src/atm_dyn_iconam/mo_nh_diffusion.f90:1176",
+      "diag.dwdy": "src/atm_dyn_iconam/mo_nh_diffusion.f90:1181"
+    },
+    "halos": [
+      {
+        "place": "src/atm_dyn_iconam/mo_nh_diffusion.f90:501",
+        "fields": [
+          "diag.theta_v_ic"
+        ]
+      },
+      {
+        "place": "src/atm_dyn_iconam/mo_nh_diffusion.f90:1264",
+        "fields": [
+          "prog.vn"
+        ]
+      }
+    ],
+    "unsure": {
+      "diag.kh_smag_e": "Old value is read only if hdiff_order = 4 is combined with lhdiff_smag_w = .TRUE.; for the default hdiff_order = 5 it is fully recomputed first, so it is a pure write."
+    }
+  },
+  "advection": {
+    "reads": {
+      "prog.tracer[all]": "src/advection/mo_advection_vflux.f90:936",
+      "transport.mass_flx_me": "src/advection/mo_advection_hflux.f90:905",
+      "transport.vn_traj": "src/advection/mo_advection_traj.f90:275",
+      "transport.mass_flx_ic": "src/advection/mo_advection_vflux.f90:944",
+      "transport.q_ubc": "src/advection/mo_advection_vflux.f90:636",
+      "diag.airmass_now": "src/advection/mo_advection_stepping.f90:306",
+      "diag.airmass_new": "src/advection/mo_advection_stepping.f90:381"
+    },
+    "writes": {
+      "prog.tracer[all]": "src/advection/mo_advection_stepping.f90:771",
+      "diag.hfl_tracer": "src/advection/mo_advection_hflux.f90:902",
+      "diag.vfl_tracer": "src/advection/mo_advection_vflux.f90:944",
+      "diag.ddt_tracer_adv": "src/advection/mo_advection_stepping.f90:592"
+    },
+    "halos": [
+      {
+        "place": "src/advection/mo_advection_stepping.f90:229",
+        "fields": [
+          "transport.mass_flx_ic"
+        ]
+      },
+      {
+        "place": "src/advection/mo_advection_stepping.f90:527",
+        "fields": [
+          "prog.tracer[all]"
+        ]
+      },
+      {
+        "place": "src/advection/mo_advection_stepping.f90:606",
+        "fields": [
+          "diag.ddt_tracer_adv"
+        ]
+      }
+    ],
+    "unsure": {
+      "transport.q_ubc": "Always copied to a local array, but the copy affects the flux only for iubc_adv = iparent_flx, i.e. with vertical nesting."
+    }
+  },
+  "output_dyn": {
+    "reads": {
+      "prog.theta_v": "src/atm_dyn_iconam/mo_nh_diagnose_pres_temp.f90:344",
+      "prog.exner": "src/atm_dyn_iconam/mo_nh_diagnose_pres_temp.f90:344",
+      "prog.tracer[qv]": "src/atm_dyn_iconam/mo_nh_diagnose_pres_temp.f90:346",
+      "prog.tracer[qc]": "src/atm_dyn_iconam/mo_nh_diagnose_pres_temp.f90:403",
+      "prog.tracer[qi]": "src/atm_dyn_iconam/mo_nh_diagnose_pres_temp.f90:403",
+      "prog.tracer[qr]": "src/atm_dyn_iconam/mo_nh_diagnose_pres_temp.f90:403",
+      "prog.tracer[qs]": "src/atm_dyn_iconam/mo_nh_diagnose_pres_temp.f90:403",
+      "prog.tracer[qg]": "src/atm_dyn_iconam/mo_nh_diagnose_pres_temp.f90:403",
+      "prog.vn": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:146",
+      "diag.ddt_vn_dyn": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:146",
+      "diag.ddt_vn_dmp": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:146",
+      "diag.ddt_vn_hdf": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:146",
+      "diag.ddt_vn_adv": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:146",
+      "diag.ddt_vn_cor": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:146",
+      "diag.ddt_vn_pgr": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:146",
+      "diag.ddt_vn_phd": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:146",
+      "diag.ddt_vn_iau": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:146",
+      "diag.ddt_vn_ray": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:146",
+      "diag.ddt_vn_grf": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:146"
+    },
+    "writes": {
+      "diag.tempv": "src/atm_dyn_iconam/mo_nh_diagnose_pres_temp.f90:344",
+      "diag.temp": "src/atm_dyn_iconam/mo_nh_diagnose_pres_temp.f90:345",
+      "diag.pres_sfc": "src/atm_dyn_iconam/mo_nh_diagnose_pres_temp.f90:257",
+      "diag.pres_ifc": "src/atm_dyn_iconam/mo_nh_diagnose_pres_temp.f90:279",
+      "diag.pres": "src/atm_dyn_iconam/mo_nh_diagnose_pres_temp.f90:283",
+      "diag.dpres_mc": "src/atm_dyn_iconam/mo_nh_diagnose_pres_temp.f90:287",
+      "diag.u": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:145",
+      "diag.v": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:155",
+      "diag.div": "externals/iconmath/src/horizontal/mo_lib_divrot.F90:2208",
+      "diag.omega_z": "externals/iconmath/src/horizontal/mo_lib_divrot.F90:2342",
+      "diag.vor": "externals/iconmath/src/interpolation/mo_lib_interpolation_scalar.F90:1502",
+      "diag.ddt_ua_dyn": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:145",
+      "diag.ddt_va_dyn": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:155",
+      "diag.ddt_ua_dmp": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:145",
+      "diag.ddt_va_dmp": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:155",
+      "diag.ddt_ua_hdf": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:145",
+      "diag.ddt_va_hdf": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:155",
+      "diag.ddt_ua_adv": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:145",
+      "diag.ddt_va_adv": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:155",
+      "diag.ddt_ua_cor": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:145",
+      "diag.ddt_va_cor": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:155",
+      "diag.ddt_ua_pgr": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:145",
+      "diag.ddt_va_pgr": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:155",
+      "diag.ddt_ua_phd": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:145",
+      "diag.ddt_va_phd": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:155",
+      "diag.ddt_ua_iau": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:145",
+      "diag.ddt_va_iau": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:155",
+      "diag.ddt_ua_ray": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:145",
+      "diag.ddt_va_ray": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:155",
+      "diag.ddt_ua_grf": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:145",
+      "diag.ddt_va_grf": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:155"
+    },
+    "halos": [
+      {
+        "place": "src/atm_dyn_iconam/mo_nh_stepping.f90:3499",
+        "fields": [
+          "diag.ddt_vn_dyn"
+        ]
+      },
+      {
+        "place": "src/atm_dyn_iconam/mo_nh_stepping.f90:3508",
+        "fields": [
+          "diag.ddt_vn_dmp"
+        ]
+      },
+      {
+        "place": "src/atm_dyn_iconam/mo_nh_stepping.f90:3517",
+        "fields": [
+          "diag.ddt_vn_hdf"
+        ]
+      },
+      {
+        "place": "src/atm_dyn_iconam/mo_nh_stepping.f90:3526",
+        "fields": [
+          "diag.ddt_vn_adv"
+        ]
+      },
+      {
+        "place": "src/atm_dyn_iconam/mo_nh_stepping.f90:3535",
+        "fields": [
+          "diag.ddt_vn_cor"
+        ]
+      },
+      {
+        "place": "src/atm_dyn_iconam/mo_nh_stepping.f90:3544",
+        "fields": [
+          "diag.ddt_vn_pgr"
+        ]
+      },
+      {
+        "place": "src/atm_dyn_iconam/mo_nh_stepping.f90:3553",
+        "fields": [
+          "diag.ddt_vn_phd"
+        ]
+      },
+      {
+        "place": "src/atm_dyn_iconam/mo_nh_stepping.f90:3562",
+        "fields": [
+          "diag.ddt_vn_iau"
+        ]
+      },
+      {
+        "place": "src/atm_dyn_iconam/mo_nh_stepping.f90:3571",
+        "fields": [
+          "diag.ddt_vn_ray"
+        ]
+      },
+      {
+        "place": "src/atm_dyn_iconam/mo_nh_stepping.f90:3580",
+        "fields": [
+          "diag.ddt_vn_grf"
+        ]
+      }
+    ],
+    "unsure": {}
+  },
+  "output_optional": {
+    "reads": {
+      "diag.pres": "src/atm_phy_nwp/mo_nh_diagnose_pmsl.f90:465",
+      "diag.tempv": "src/atm_phy_nwp/mo_nh_diagnose_pmsl.f90:396",
+      "diag.pres_sfc": "src/atm_phy_nwp/mo_nh_diagnose_pmsl.f90:303",
+      "diag.temp": "src/atm_phy_nwp/mo_nh_diagnose_pmsl.f90:269",
+      "prog.w": "src/atm_phy_nwp/mo_opt_nwp_diagnostics.f90:359",
+      "prog.rho": "src/atm_phy_nwp/mo_opt_nwp_diagnostics.f90:361",
+      "prog.exner": "src/atm_phy_nwp/mo_opt_nwp_diagnostics.f90:556",
+      "prog.vn": "src/atm_phy_nwp/mo_opt_nwp_diagnostics.f90:630",
+      "diag.omega_z": "src/atm_phy_nwp/mo_opt_nwp_diagnostics.f90:585"
+    },
+    "writes": {
+      "diag.pres_msl": "src/atm_dyn_iconam/mo_pp_tasks.f90:1214",
+      "diag.omega": "src/atm_phy_nwp/mo_opt_nwp_diagnostics.f90:361",
+      "phys.pv": "src/atm_phy_nwp/mo_opt_nwp_diagnostics.f90:685"
+    },
+    "halos": [],
+    "unsure": {}
+  },
+  "descriptions": {
+    "diag.airmass_now": "Air mass per unit area in each layer (rho times layer thickness) before the dynamics substeps; cells, full levels. Used in tracer transport.",
+    "diag.airmass_new": "Air mass per unit area in each layer (rho times layer thickness) after the dynamics substeps; cells, full levels. Used in tracer transport.",
+    "diag.max_hcfl_dyn": "Largest horizontal CFL number in the dynamics (scalar, upper nlev_hcfl levels). Used to adapt the number of dynamics substeps.",
+    "diag.max_vcfl_dyn": "Largest vertical CFL number in the dynamics (scalar). Used to adapt the number of dynamics substeps, then reset to zero.",
+    "diag.temp": "Air temperature at cells on full levels, from virtual temperature, water vapour and condensate.",
+    "diag.tempv": "Virtual temperature at cells on full levels, computed as theta_v times Exner pressure.",
+    "diag.pres_sfc": "Surface pressure at cells, integrated hydrostatically down from the third-lowest level to avoid sound-wave noise.",
+    "diag.pres_ifc": "Pressure at cells on half levels, from hydrostatic integration upward from the surface.",
+    "diag.pres": "Pressure at cells on full levels, the geometric mean of the two adjacent half-level pressures.",
+    "diag.dpres_mc": "Pressure thickness of each layer at cells, the difference between lower and upper half-level pressure.",
+    "diag.u": "Zonal wind at cells on full levels, reconstructed from the edge-normal wind vn with radial basis functions.",
+    "diag.v": "Meridional wind at cells on full levels, reconstructed from the edge-normal wind vn with radial basis functions.",
+    "prog.vn": "Wind component normal to the cell edges, at edges on full levels. Prognostic variable.",
+    "prog.w": "Vertical wind at cells on half levels. Prognostic, but diagnostic at the surface.",
+    "prog.theta_v": "Virtual potential temperature at cells on full levels. Prognostic variable.",
+    "prog.exner": "Exner pressure at cells on full levels. Diffusion adjusts it to match the change of theta_v.",
+    "diag.kh_smag_e": "Smagorinsky coefficient for horizontal diffusion, scaled with the time step; edges, full levels.",
+    "diag.div_ic": "Horizontal wind divergence at cells, interpolated to half levels. Input for the turbulence scheme.",
+    "diag.hdef_ic": "Square of the horizontal wind deformation at cells on half levels. Input for the turbulence scheme.",
+    "diag.dwdx": "Zonal gradient of vertical wind at cells on half levels. Computed in diffusion if itype_sher = 2.",
+    "diag.dwdy": "Meridional gradient of vertical wind at cells on half levels. Computed in diffusion if itype_sher = 2.",
+    "prog.tracer[all]": "Mass fractions of all tracers (water vapour, hydrometeors, others) in kg/kg; cells, full levels.",
+    "diag.hfl_tracer": "Horizontal mass flux of each tracer through the cell edges, on full levels. Its divergence updates the tracers.",
+    "diag.vfl_tracer": "Vertical mass flux of each tracer at cells on half levels. Its divergence updates the tracers.",
+    "diag.ddt_tracer_adv": "Tendency of each advected tracer from transport: new minus old value over the time step; cells, full levels.",
+    "diag.div": "Horizontal divergence of vn at cells on full levels, averaged with the neighbour cells. Computed for output.",
+    "diag.omega_z": "Relative vertical vorticity at vertices on full levels, from the circulation of vn around each vertex.",
+    "diag.vor": "Relative vertical vorticity at cells on full levels, interpolated from the vertex values omega_z.",
+    "diag.pres_msl": "Pressure reduced to mean sea level at cells, smoothed with the neighbour cells. Optional output.",
+    "diag.omega": "Vertical velocity in pressure coordinates (dp/dt), computed as -rho*g*w at cells on full levels. Optional output.",
+    "phys.pv": "Ertel potential vorticity, computed at edges, interpolated to cells and divided by density; full levels. Optional output.",
+    "diag.ddt_vn_dyn": "Tendency of the edge-normal wind vn from the whole dynamics (sum of all contributions), accumulated over the time step; edges, full levels.",
+    "diag.ddt_ua_dyn": "Zonal wind tendency from the whole dynamics (sum of all contributions); cells, full levels. Reconstructed from ddt_vn_dyn for output.",
+    "diag.ddt_va_dyn": "Meridional wind tendency from the whole dynamics (sum of all contributions); cells, full levels. Reconstructed from ddt_vn_dyn for output.",
+    "diag.ddt_vn_dmp": "Tendency of the edge-normal wind vn from divergence damping, accumulated over the time step; edges, full levels.",
+    "diag.ddt_ua_dmp": "Zonal wind tendency from divergence damping; cells, full levels. Reconstructed from ddt_vn_dmp for output.",
+    "diag.ddt_va_dmp": "Meridional wind tendency from divergence damping; cells, full levels. Reconstructed from ddt_vn_dmp for output.",
+    "diag.ddt_vn_hdf": "Tendency of the edge-normal wind vn from horizontal diffusion, accumulated over the time step; edges, full levels.",
+    "diag.ddt_ua_hdf": "Zonal wind tendency from horizontal diffusion; cells, full levels. Reconstructed from ddt_vn_hdf for output.",
+    "diag.ddt_va_hdf": "Meridional wind tendency from horizontal diffusion; cells, full levels. Reconstructed from ddt_vn_hdf for output.",
+    "diag.ddt_vn_adv": "Tendency of the edge-normal wind vn from advection, accumulated over the time step; edges, full levels.",
+    "diag.ddt_ua_adv": "Zonal wind tendency from advection; cells, full levels. Reconstructed from ddt_vn_adv for output.",
+    "diag.ddt_va_adv": "Meridional wind tendency from advection; cells, full levels. Reconstructed from ddt_vn_adv for output.",
+    "diag.ddt_vn_cor": "Tendency of the edge-normal wind vn from the Coriolis effect, accumulated over the time step; edges, full levels.",
+    "diag.ddt_ua_cor": "Zonal wind tendency from the Coriolis effect; cells, full levels. Reconstructed from ddt_vn_cor for output.",
+    "diag.ddt_va_cor": "Meridional wind tendency from the Coriolis effect; cells, full levels. Reconstructed from ddt_vn_cor for output.",
+    "diag.ddt_vn_pgr": "Tendency of the edge-normal wind vn from the pressure gradient, accumulated over the time step; edges, full levels.",
+    "diag.ddt_ua_pgr": "Zonal wind tendency from the pressure gradient; cells, full levels. Reconstructed from ddt_vn_pgr for output.",
+    "diag.ddt_va_pgr": "Meridional wind tendency from the pressure gradient; cells, full levels. Reconstructed from ddt_vn_pgr for output.",
+    "diag.ddt_vn_phd": "Tendency of the edge-normal wind vn from physics forcing applied in the dynamics, accumulated over the time step; edges, full levels.",
+    "diag.ddt_ua_phd": "Zonal wind tendency from physics forcing applied in the dynamics; cells, full levels. Reconstructed from ddt_vn_phd for output.",
+    "diag.ddt_va_phd": "Meridional wind tendency from physics forcing applied in the dynamics; cells, full levels. Reconstructed from ddt_vn_phd for output.",
+    "diag.ddt_vn_iau": "Tendency of the edge-normal wind vn from the incremental analysis update, accumulated over the time step; edges, full levels.",
+    "diag.ddt_ua_iau": "Zonal wind tendency from the incremental analysis update; cells, full levels. Reconstructed from ddt_vn_iau for output.",
+    "diag.ddt_va_iau": "Meridional wind tendency from the incremental analysis update; cells, full levels. Reconstructed from ddt_vn_iau for output.",
+    "diag.ddt_vn_ray": "Tendency of the edge-normal wind vn from Rayleigh damping, accumulated over the time step; edges, full levels.",
+    "diag.ddt_ua_ray": "Zonal wind tendency from Rayleigh damping; cells, full levels. Reconstructed from ddt_vn_ray for output.",
+    "diag.ddt_va_ray": "Meridional wind tendency from Rayleigh damping; cells, full levels. Reconstructed from ddt_vn_ray for output.",
+    "diag.ddt_vn_grf": "Tendency of the edge-normal wind vn from grid refinement (nest boundary), accumulated over the time step; edges, full levels.",
+    "diag.ddt_ua_grf": "Zonal wind tendency from grid refinement (nest boundary); cells, full levels. Reconstructed from ddt_vn_grf for output.",
+    "diag.ddt_va_grf": "Meridional wind tendency from grid refinement (nest boundary); cells, full levels. Reconstructed from ddt_vn_grf for output."
+  }
+}

@@ -1,0 +1,69 @@
+# Changes to the extracted graph. A rebuild reports entries that no longer match the code.
+# Fields may contain `*`, kinds are read, write or read+write.
+
+# The extraction keeps a read if it cannot prove that the process overwrote the whole field before.
+# These are cases where the code does
+remove_edges:
+  - {process: energy, field: 'energy.*', kind: read, reason: Each stage is recomputed before it is used}
+  - {process: diag_state, field: diag.pres_ifc, kind: read, reason: Integrated upward from the surface value set just before}
+  - {process: output_dyn, field: diag.pres_ifc, kind: read, reason: Integrated upward from the surface value set just before}
+  - {process: advection, field: diag.vfl_tracer, kind: read, reason: Flux computed in the same call}
+  - {process: advection, field: diag.hfl_tracer, kind: read, reason: Flux computed in the same call}
+  - {process: radiation, field: 'phys.qtrc_phy[qr]', kind: read, reason: Copied to a local array but never used}
+  - {process: radiation, field: 'phys.qtrc_phy[qs]', kind: read, reason: Copied to a local array but never used}
+  - {process: radiation, field: 'phys.qtrc_phy[qg]', kind: read, reason: Copied to a local array but never used}
+  - {process: radiation, field: phys.rlus, kind: read, reason: Copied to rlus_rt after it was computed}
+  - {process: surface, field: phys.lhflx_tile, kind: read, reason: Computed for the ice tile in compute_diagnostics}
+  - {process: surface, field: phys.shflx_tile, kind: read, reason: Computed for the ice tile in compute_diagnostics}
+  - {process: surface, field: phys.lwflxsfc_tile, kind: read, reason: Computed for the ice tile in compute_diagnostics}
+  - {process: surface, field: phys.swflxsfc_tile, kind: read, reason: Computed for the ice tile in compute_diagnostics}
+  - {process: surface, field: phys.fco2nat, kind: read, reason: Tile average computed just before}
+  - {process: surface, field: tmx_sfc.diagnostics.interp_fac_2m_tile, kind: read, reason: Used for ocean and ice only}
+  - {process: surface, field: tmx_sfc.diagnostics.qsat_tile, kind: read, reason: Used for ocean and ice only}
+  - {process: surface, field: 'tmx_sfc.new_states[qsat_idx]', kind: read, reason: Used for ocean and ice only}
+  - {process: tmx_diffusion, field: 'tmx_atmo.new_states[temp_idx]', kind: read, reason: Computed by energy_to_temp just before}
+  - {process: diag_state, field: 'prog.tracer[co2]', kind: read, reason: Not in the list of condensates}
+  - {process: output_dyn, field: 'prog.tracer[co2]', kind: read, reason: Not in the list of condensates}
+
+add_edges:
+  # The level below the surface is only set in the predictor
+  - process: corrector
+    field: diag.theta_v_ic
+    kind: read
+    place: src/atm_dyn_iconam/mo_solve_nonhydro.f90:2359
+    note: Only the lowest half level, left by the predictor
+  - process: tmx_diffusion
+    field: phys.qtrc_phy[co2]
+    kind: read
+    place: src/atm_phy_aes/tmx/mo_vdf.f90:811
+    note: Only vertical diffusion
+  # compute_field_rel_hum_wmo is also a generic output task, so it is not followed
+  - {process: global_means, field: phys.hur, kind: write, place: 'src/atm_phy_nwp/mo_util_phys.f90:409'}
+  - {process: global_means, field: diag.temp, kind: read, place: 'src/atm_phy_nwp/mo_util_phys.f90:405', note: For hur}
+  - {process: global_means, field: 'prog.tracer[qv]', kind: read, place: 'src/atm_phy_nwp/mo_util_phys.f90:406', note: For hur}
+  - {process: global_means, field: prog.exner, kind: read, place: 'src/atm_phy_nwp/mo_util_phys.f90:407', note: For hur}
+  # Output tasks get their fields through a run-time list
+  - {process: output_optional, field: diag.pres_msl, kind: write, place: 'src/atm_dyn_iconam/mo_pp_tasks.f90:1214'}
+  - {process: output_optional, field: diag.omega, kind: write, place: 'src/atm_phy_nwp/mo_opt_nwp_diagnostics.f90:361'}
+  - {process: output_optional, field: phys.pv, kind: write, place: 'src/atm_phy_nwp/mo_opt_nwp_diagnostics.f90:685'}
+  # Land model variables that tmx fetches by name, around jsbach_interface
+  - {process: jsbach, field: jsbach.seb_qsat_star, kind: write, place: 'src/atm_phy_aes/tmx/mo_tmx_surface.f90:717', note: Written inside JSBACH}
+  - {process: surface, field: jsbach.seb_qsat_star, kind: read, place: 'src/atm_phy_aes/tmx/mo_tmx_surface.f90:717', note: Through jsbach_get_var}
+  - {process: jsbach, field: jsbach.turb_rough_m, kind: write, place: 'src/atm_phy_aes/tmx/mo_tmx_surface.f90:626', note: Written inside JSBACH}
+  - {process: surface, field: jsbach.turb_rough_m, kind: read, place: 'src/atm_phy_aes/tmx/mo_tmx_surface.f90:626', note: Through jsbach_get_var}
+  - {process: jsbach, field: jsbach.turb_rough_h, kind: write, place: 'src/atm_phy_aes/tmx/mo_tmx_surface.f90:627', note: Written inside JSBACH}
+  - {process: surface, field: jsbach.turb_rough_h, kind: read, place: 'src/atm_phy_aes/tmx/mo_tmx_surface.f90:627', note: Through jsbach_get_var}
+  - {process: jsbach, field: jsbach.hydro_evapotrans, kind: write, place: 'src/atm_phy_aes/tmx/mo_tmx_surface.f90:852', note: Written inside JSBACH}
+  - {process: surface, field: jsbach.hydro_evapotrans, kind: read, place: 'src/atm_phy_aes/tmx/mo_tmx_surface.f90:852', note: Through jsbach_get_var}
+  - {process: jsbach, field: jsbach.seb_latent_hflx, kind: write, place: 'src/atm_phy_aes/tmx/mo_tmx_surface.f90:853', note: Written inside JSBACH}
+  - {process: surface, field: jsbach.seb_latent_hflx, kind: read, place: 'src/atm_phy_aes/tmx/mo_tmx_surface.f90:853', note: Through jsbach_get_var}
+  - {process: jsbach, field: jsbach.seb_sensible_hflx, kind: write, place: 'src/atm_phy_aes/tmx/mo_tmx_surface.f90:854', note: Written inside JSBACH}
+  - {process: surface, field: jsbach.seb_sensible_hflx, kind: read, place: 'src/atm_phy_aes/tmx/mo_tmx_surface.f90:854', note: Through jsbach_get_var}
+
+fields:
+  jsbach.seb_qsat_star: {units: kg kg-1, grid: cell}
+  jsbach.turb_rough_m: {units: m, grid: cell}
+  jsbach.turb_rough_h: {units: m, grid: cell}
+  jsbach.hydro_evapotrans: {units: kg m-2 s-1, grid: cell}
+  jsbach.seb_latent_hflx: {units: W m-2, grid: cell}
+  jsbach.seb_sensible_hflx: {units: W m-2, grid: cell}

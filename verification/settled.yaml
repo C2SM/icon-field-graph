@@ -1,0 +1,47 @@
+# Differences between the extraction and the manual readings that are fine, and why.
+# Entries are "kind field", `*` matches anything.
+
+dyn2phy:
+  read diag.pres: Debug print of negative tracers
+phy2dyn:
+  read diag.pres: Debug print of negative tracers
+phys_setup:
+  read phys.seaice: Prescribed, listed as input of the process
+  read phys.lake_ice_frc: Never updated
+mig:
+  write cloud_mig_input.*: Copies of the input for debugging, left out on purpose
+global_means:
+  read phys.fco2ant: Prescribed, listed as input of the process
+predictor:
+  read diag.rho_ic: Top and bottom level, which keep their initial value
+  read diag.theta_v_ic: Top level, which keeps its initial value
+  read diag.w_concorr_c: Levels above the terrain influence, which keep their initial value
+  write diag.ddt_w_adv_pc: Only in the first time step or for itime_scheme >= 6
+corrector:
+  read diag.rho_ic: Top and bottom level, which keep their initial value
+  write diag.vt: Only for itime_scheme >= 5, the graph assumes the default 4
+  write diag.w_concorr_c: Only for itime_scheme >= 5, the graph assumes the default 4
+airmass:
+  read prog.w: Only printed
+advection:
+  read transport.q_ubc: Zero without vertical nesting
+radiation:
+  read phys.cosmu0: Prescribed, listed as input of the process
+  read phys.emissivity: Set once at the start
+  write phys.o3: Prescribed, passed on for output
+  write phys.aer_*: Prescribed, passed on for output
+surface:
+  read phys.fco2ant: Prescribed, listed as input of the process
+  read phys.hi: Prescribed, listed as input of the process
+  read phys.ice_?: Zero without an ocean model
+  read phys.ocean_?: Zero without an ocean model
+jsbach:
+  read phys.cosmu0: Prescribed, listed as input of the process
+  write jsbach.*: Written inside the land model, which the readings treat as a box
+tmx_coefficients:
+  read tmx_atmo.diagnostics.louis_factor: Set once in the first time step
+  read tmx_atmo.diagnostics.mix_len_sq: Set once in the first time step
+  read tmx_atmo.inputs.fract_land: Set once in the first time step
+  write tmx_atmo.diagnostics.dv*: The nine components of vel_grad_e, one field here
+  write tmx_atmo.diagnostics.dw_*: The nine components of vel_grad_e, one field here
+  write tmx_atmo.diagnostics.vel_grad_e: The nine components of vel_grad_e, one field here

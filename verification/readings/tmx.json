@@ -1,0 +1,432 @@
+{
+  "tmx": {
+    "reads": {
+      "phys.qtrc_phy[co2]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:190",
+      "tmx_atmo.tendencies[temp_idx]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:278",
+      "tmx_atmo.tendencies[tracer_idx]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:284",
+      "tmx_atmo.tendencies[uwind_idx]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:310",
+      "tmx_atmo.tendencies[vwind_idx]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:311",
+      "tmx_atmo.tendencies[wwind_idx]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:316",
+      "tmx_sfc.tendencies[tsfc_idx]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:436",
+      "tend.ta_phy": "src/atm_phy_aes/mo_interface_aes_tmx.f90:278",
+      "phys.ta": "src/atm_phy_aes/mo_interface_aes_tmx.f90:280",
+      "tend.qtrc_phy[qv]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:284",
+      "tend.qtrc_phy[qc]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:290",
+      "tend.qtrc_phy[qi]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:296",
+      "tend.qtrc_phy[co2]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:304",
+      "phys.qtrc_phy[qv]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:286",
+      "phys.qtrc_phy[qc]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:292",
+      "phys.qtrc_phy[qi]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:298",
+      "tend.ua_phy": "src/atm_phy_aes/mo_interface_aes_tmx.f90:310",
+      "tend.va_phy": "src/atm_phy_aes/mo_interface_aes_tmx.f90:311",
+      "diag.u": "src/atm_phy_aes/mo_interface_aes_tmx.f90:313",
+      "diag.v": "src/atm_phy_aes/mo_interface_aes_tmx.f90:314",
+      "tend.wa_phy": "src/atm_phy_aes/mo_interface_aes_tmx.f90:316",
+      "phys.wa": "src/atm_phy_aes/mo_interface_aes_tmx.f90:318",
+      "phys.rlus": "src/atm_phy_aes/mo_interface_aes_tmx.f90:382",
+      "phys.rlus_rt": "src/atm_phy_aes/mo_interface_aes_tmx.f90:382",
+      "phys.cvair": "src/atm_phy_aes/mo_interface_aes_tmx.f90:392",
+      "phys.q_phy": "src/atm_phy_aes/mo_interface_aes_tmx.f90:400",
+      "phys.q_phy_vi": "src/atm_phy_aes/mo_interface_aes_tmx.f90:403",
+      "phys.frac_tile": "src/atm_phy_aes/mo_interface_aes_tmx.f90:435",
+      "phys.ts_tile": "src/atm_phy_aes/mo_interface_aes_tmx.f90:436"
+    },
+    "writes": {
+      "tmx_sfc.inputs.co2": "src/atm_phy_aes/mo_interface_aes_tmx.f90:244",
+      "tend.ta_phy": "src/atm_phy_aes/mo_interface_aes_tmx.f90:278",
+      "phys.ta": "src/atm_phy_aes/mo_interface_aes_tmx.f90:280",
+      "tend.qtrc_phy[qv]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:284",
+      "tend.qtrc_phy[qc]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:290",
+      "tend.qtrc_phy[qi]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:296",
+      "tend.qtrc_phy[co2]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:304",
+      "phys.qtrc_phy[qv]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:286",
+      "phys.qtrc_phy[qc]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:292",
+      "phys.qtrc_phy[qi]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:298",
+      "phys.qtrc_phy[co2]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:306",
+      "tend.ua_phy": "src/atm_phy_aes/mo_interface_aes_tmx.f90:310",
+      "tend.va_phy": "src/atm_phy_aes/mo_interface_aes_tmx.f90:311",
+      "diag.u": "src/atm_phy_aes/mo_interface_aes_tmx.f90:313",
+      "diag.v": "src/atm_phy_aes/mo_interface_aes_tmx.f90:314",
+      "tend.wa_phy": "src/atm_phy_aes/mo_interface_aes_tmx.f90:316",
+      "phys.wa": "src/atm_phy_aes/mo_interface_aes_tmx.f90:318",
+      "tend.ta_vdf": "src/atm_phy_aes/mo_interface_aes_tmx.f90:328",
+      "tend.ua_vdf": "src/atm_phy_aes/mo_interface_aes_tmx.f90:338",
+      "tend.va_vdf": "src/atm_phy_aes/mo_interface_aes_tmx.f90:348",
+      "tend.qtrc_vdf[qv]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:358",
+      "tend.qtrc_vdf[qc]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:359",
+      "tend.qtrc_vdf[qi]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:360",
+      "tend.qtrc_vdf[co2]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:361",
+      "tend.wa_vdf": "src/atm_phy_aes/mo_interface_aes_tmx.f90:373",
+      "phys.q_rlw_impl": "src/atm_phy_aes/mo_interface_aes_tmx.f90:388",
+      "tend.ta_rlw_impl": "src/atm_phy_aes/mo_interface_aes_tmx.f90:395",
+      "phys.q_phy": "src/atm_phy_aes/mo_interface_aes_tmx.f90:400",
+      "phys.q_phy_vi": "src/atm_phy_aes/mo_interface_aes_tmx.f90:403",
+      "phys.ts_tile": "src/atm_phy_aes/mo_interface_aes_tmx.f90:436"
+    },
+    "halos": [],
+    "unsure": {}
+  },
+  "tmx_coefficients": {
+    "reads": {
+      "phys.frac_tile": "src/atm_phy_aes/tmx/mo_vdf.f90:323",
+      "phys.ta": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:831",
+      "phys.tv": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1134",
+      "phys.pfull": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1134",
+      "phys.rho": "src/atm_dyn_iconam/mo_nh_vert_interp_les.f90:177",
+      "diag.u": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1177",
+      "diag.v": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1178",
+      "phys.wa": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1345",
+      "tmx_atmo.diagnostics.mix_len_sq": "src/atm_phy_aes/tmx/mo_tmx_smagorinsky.f90:272",
+      "tmx_atmo.diagnostics.louis_factor": "src/atm_phy_aes/tmx/mo_tmx_smagorinsky.f90:266",
+      "tmx_atmo.inputs.fract_land": "src/atm_phy_aes/tmx/mo_tmx_smagorinsky.f90:258",
+      "tmx_atmo.inputs.fract_ice": "src/atm_phy_aes/tmx/mo_tmx_smagorinsky.f90:259"
+    },
+    "writes": {
+      "tmx_atmo.inputs.fract_ice": "src/atm_phy_aes/tmx/mo_vdf.f90:323",
+      "tmx_atmo.diagnostics.ghf": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:902",
+      "phys.cptgz": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:831",
+      "tmx_atmo.diagnostics.theta_v": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1134",
+      "tmx_atmo.diagnostics.rho_ic": "src/atm_dyn_iconam/mo_nh_vert_interp_les.f90:177",
+      "tmx_atmo.diagnostics.bruvais": "src/atm_dyn_iconam/mo_nh_vert_interp_les.f90:367",
+      "tmx_atmo.diagnostics.vn": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1185",
+      "tmx_atmo.diagnostics.u_vert": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:391",
+      "tmx_atmo.diagnostics.v_vert": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:391",
+      "tmx_atmo.diagnostics.w_vert": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:384",
+      "tmx_atmo.diagnostics.w_ie": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:387",
+      "tmx_atmo.diagnostics.vn_ie": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1224",
+      "tmx_atmo.diagnostics.vt_ie": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:403",
+      "tmx_atmo.diagnostics.dvn_dn": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1363",
+      "tmx_atmo.diagnostics.dvn_dt": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1365",
+      "tmx_atmo.diagnostics.dvn_dz": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1369",
+      "tmx_atmo.diagnostics.dvt_dn": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1372",
+      "tmx_atmo.diagnostics.dvt_dt": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1375",
+      "tmx_atmo.diagnostics.dvt_dz": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1379",
+      "tmx_atmo.diagnostics.dw_dn": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1382",
+      "tmx_atmo.diagnostics.dw_dt": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1385",
+      "tmx_atmo.diagnostics.dw_dz": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1389",
+      "tmx_atmo.diagnostics.shear": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1464",
+      "tmx_atmo.diagnostics.div_stress": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1471",
+      "tmx_atmo.diagnostics.div_c": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1576",
+      "tmx_atmo.diagnostics.mech_prod": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1626",
+      "tmx_atmo.diagnostics.km_ic": "src/atm_phy_aes/tmx/mo_tmx_smagorinsky.f90:271",
+      "tmx_atmo.diagnostics.kh_ic": "src/atm_phy_aes/tmx/mo_tmx_smagorinsky.f90:275",
+      "tmx_atmo.diagnostics.km_c": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1683",
+      "tmx_atmo.diagnostics.km_iv": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1727",
+      "tmx_atmo.diagnostics.km_ie": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1767"
+    },
+    "halos": [
+      {
+        "place": "src/atm_phy_aes/tmx/mo_vdf.f90:325",
+        "fields": [
+          "tmx_atmo.inputs.fract_ice"
+        ]
+      },
+      {
+        "place": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:364",
+        "fields": [
+          "diag.u"
+        ]
+      },
+      {
+        "place": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:365",
+        "fields": [
+          "diag.v"
+        ]
+      },
+      {
+        "place": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:370",
+        "fields": [
+          "tmx_atmo.diagnostics.vn"
+        ]
+      },
+      {
+        "place": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:395",
+        "fields": [
+          "tmx_atmo.diagnostics.w_vert",
+          "tmx_atmo.diagnostics.u_vert",
+          "tmx_atmo.diagnostics.v_vert"
+        ]
+      },
+      {
+        "place": "src/atm_phy_aes/tmx/mo_tmx_smagorinsky.f90:293",
+        "fields": [
+          "tmx_atmo.diagnostics.kh_ic"
+        ]
+      },
+      {
+        "place": "src/atm_phy_aes/tmx/mo_tmx_smagorinsky.f90:294",
+        "fields": [
+          "tmx_atmo.diagnostics.km_ic"
+        ]
+      }
+    ],
+    "unsure": {
+      "tmx_atmo.inputs.fract_ice": "Only a read by the letter: copied in and read under the same switch (.NOT. use_louis_ice), so the old value matters only if there is no sea-ice tile.",
+      "tmx_atmo.inputs.fract_land": "Copy of the land tile fraction, written and halo-exchanged only at the initial time (mo_vdf.f90:312-317), so it may count as a static land mask.",
+      "tmx_atmo.diagnostics.mix_len_sq": "Written only at the initial time (Smagorinsky_init), so it is constant in time and may count as static.",
+      "tmx_atmo.diagnostics.louis_factor": "Written only at the initial time (Smagorinsky_init) from the cell area, so it is constant in time and may count as static.",
+      "tmx_atmo.diagnostics.dvn_dn": "Written through the pointer array diagnostics%vel_grad_e(i,j)%ptr, which is bound to this component in build_vdf_atmo_diags; could also be named vel_grad_e.",
+      "tmx_atmo.diagnostics.dvn_dt": "Written through the pointer array diagnostics%vel_grad_e(i,j)%ptr, which is bound to this component in build_vdf_atmo_diags; could also be named vel_grad_e.",
+      "tmx_atmo.diagnostics.dvn_dz": "Written through the pointer array diagnostics%vel_grad_e(i,j)%ptr, which is bound to this component in build_vdf_atmo_diags; could also be named vel_grad_e.",
+      "tmx_atmo.diagnostics.dvt_dn": "Written through the pointer array diagnostics%vel_grad_e(i,j)%ptr, which is bound to this component in build_vdf_atmo_diags; could also be named vel_grad_e.",
+      "tmx_atmo.diagnostics.dvt_dt": "Written through the pointer array diagnostics%vel_grad_e(i,j)%ptr, which is bound to this component in build_vdf_atmo_diags; could also be named vel_grad_e.",
+      "tmx_atmo.diagnostics.dvt_dz": "Written through the pointer array diagnostics%vel_grad_e(i,j)%ptr, which is bound to this component in build_vdf_atmo_diags; could also be named vel_grad_e.",
+      "tmx_atmo.diagnostics.dw_dn": "Written through the pointer array diagnostics%vel_grad_e(i,j)%ptr, which is bound to this component in build_vdf_atmo_diags; could also be named vel_grad_e.",
+      "tmx_atmo.diagnostics.dw_dt": "Written through the pointer array diagnostics%vel_grad_e(i,j)%ptr, which is bound to this component in build_vdf_atmo_diags; could also be named vel_grad_e.",
+      "tmx_atmo.diagnostics.dw_dz": "Written through the pointer array diagnostics%vel_grad_e(i,j)%ptr, which is bound to this component in build_vdf_atmo_diags; could also be named vel_grad_e."
+    }
+  },
+  "tmx_diffusion": {
+    "reads": {
+      "phys.mair": "src/atm_phy_aes/tmx/mo_vdf.f90:679",
+      "phys.rho": "src/atm_phy_aes/tmx/mo_vdf.f90:870",
+      "phys.evap": "src/atm_phy_aes/tmx/mo_vdf.f90:719",
+      "tmx_sfc.diagnostics.co2flx": "src/atm_phy_aes/tmx/mo_vdf.f90:731",
+      "phys.qtrc_phy[qv]": "src/atm_phy_aes/tmx/mo_vdf.f90:851",
+      "phys.qtrc_phy[qc]": "src/atm_phy_aes/tmx/mo_vdf.f90:851",
+      "phys.qtrc_phy[qi]": "src/atm_phy_aes/tmx/mo_vdf.f90:851",
+      "phys.qtrc_phy[co2]": "src/atm_phy_aes/tmx/mo_vdf.f90:811",
+      "phys.qtrc_phy[qr]": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:957",
+      "phys.qtrc_phy[qs]": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:958",
+      "phys.qtrc_phy[qg]": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:958",
+      "tmx_atmo.diagnostics.kh_ic": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1859",
+      "tmx_atmo.diagnostics.km_ie": "src/atm_phy_aes/tmx/mo_vdf.f90:849",
+      "phys.ta": "src/atm_phy_aes/tmx/mo_vdf.f90:1184",
+      "tmx_atmo.diagnostics.ghf": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:831",
+      "phys.shflx": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:778",
+      "phys.ufts": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:790",
+      "phys.ufvs": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:790",
+      "phys.wa": "src/atm_phy_aes/tmx/mo_vdf.f90:1453",
+      "tmx_atmo.diagnostics.u_vert": "src/atm_phy_aes/tmx/mo_vdf.f90:1360",
+      "tmx_atmo.diagnostics.v_vert": "src/atm_phy_aes/tmx/mo_vdf.f90:1361",
+      "tmx_atmo.diagnostics.vn": "src/atm_phy_aes/tmx/mo_vdf.f90:1384",
+      "tmx_atmo.diagnostics.km_c": "src/atm_phy_aes/tmx/mo_vdf.f90:1383",
+      "tmx_atmo.diagnostics.div_c": "src/atm_phy_aes/tmx/mo_vdf.f90:1385",
+      "tmx_atmo.diagnostics.km_iv": "src/atm_phy_aes/tmx/mo_vdf.f90:1407",
+      "phys.u_stress": "src/atm_phy_aes/tmx/mo_vdf.f90:1482",
+      "phys.v_stress": "src/atm_phy_aes/tmx/mo_vdf.f90:1483",
+      "diag.u": "src/atm_phy_aes/tmx/mo_vdf.f90:1575",
+      "diag.v": "src/atm_phy_aes/tmx/mo_vdf.f90:1576",
+      "tmx_atmo.diagnostics.rho_ic": "src/atm_phy_aes/tmx/mo_vdf.f90:1710",
+      "tmx_atmo.diagnostics.km_ic": "src/atm_phy_aes/tmx/mo_vdf.f90:1806",
+      "tmx_atmo.diagnostics.w_vert": "src/atm_phy_aes/tmx/mo_vdf.f90:1808",
+      "tmx_atmo.diagnostics.w_ie": "src/atm_phy_aes/tmx/mo_vdf.f90:1808",
+      "tmx_sfc.diagnostics.q_snocpymlt_lnd": "src/atm_phy_aes/tmx/mo_vdf.f90:2003",
+      "phys.cvair": "src/atm_phy_aes/tmx/mo_vdf.f90:2020"
+    },
+    "writes": {
+      "tmx_atmo.tendencies[tracer_idx]": "src/atm_phy_aes/tmx/mo_vdf.f90:871",
+      "tmx_atmo.new_states[tracer_idx]": "src/atm_phy_aes/tmx/mo_vdf.f90:884",
+      "tmx_atmo.new_states[temp_idx]": "src/atm_phy_aes/tmx/mo_vdf.f90:2021",
+      "tmx_atmo.tendencies[temp_idx]": "src/atm_phy_aes/tmx/mo_vdf.f90:2020",
+      "tmx_atmo.tendencies[uwind_idx]": "src/atm_phy_aes/tmx/mo_vdf.f90:1567",
+      "tmx_atmo.tendencies[vwind_idx]": "src/atm_phy_aes/tmx/mo_vdf.f90:1567",
+      "tmx_atmo.new_states[uwind_idx]": "src/atm_phy_aes/tmx/mo_vdf.f90:1575",
+      "tmx_atmo.new_states[vwind_idx]": "src/atm_phy_aes/tmx/mo_vdf.f90:1576",
+      "tmx_atmo.tendencies[wwind_idx]": "src/atm_phy_aes/tmx/mo_vdf.f90:1883",
+      "tmx_atmo.new_states[wwind_idx]": "src/atm_phy_aes/tmx/mo_vdf.f90:1900",
+      "phys.q_vdf": "src/atm_phy_aes/tmx/mo_vdf.f90:2019",
+      "tmx_atmo.diagnostics.dissip_ke": "src/atm_phy_aes/tmx/mo_vdf.f90:2015"
+    },
+    "halos": [
+      {
+        "place": "src/atm_phy_aes/tmx/mo_vdf.f90:831",
+        "fields": [
+          "phys.qtrc_phy[qv]",
+          "phys.qtrc_phy[qc]",
+          "phys.qtrc_phy[qi]"
+        ]
+      },
+      {
+        "place": "src/atm_phy_aes/tmx/mo_vdf.f90:1321",
+        "fields": [
+          "phys.rho"
+        ]
+      },
+      {
+        "place": "src/atm_phy_aes/tmx/mo_vdf.f90:1926",
+        "fields": [
+          "phys.u_stress",
+          "phys.v_stress"
+        ]
+      },
+      {
+        "place": "src/atm_phy_aes/tmx/mo_vdf.f90:1584",
+        "fields": [
+          "tmx_atmo.tendencies[uwind_idx]",
+          "tmx_atmo.tendencies[vwind_idx]"
+        ]
+      },
+      {
+        "place": "src/atm_phy_aes/tmx/mo_vdf.f90:1585",
+        "fields": [
+          "tmx_atmo.new_states[uwind_idx]",
+          "tmx_atmo.new_states[vwind_idx]"
+        ]
+      },
+      {
+        "place": "src/atm_phy_aes/tmx/mo_vdf.f90:1908",
+        "fields": [
+          "tmx_atmo.new_states[wwind_idx]"
+        ]
+      },
+      {
+        "place": "src/atm_phy_aes/tmx/mo_vdf.f90:2029",
+        "fields": [
+          "tmx_atmo.new_states[temp_idx]",
+          "tmx_atmo.tendencies[temp_idx]"
+        ]
+      }
+    ],
+    "unsure": {}
+  },
+  "tmx_screen": {
+    "reads": {
+      "tmx_atmo.new_states[temp_idx]": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:831",
+      "tmx_atmo.diagnostics.ghf": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:831",
+      "phys.rho": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1096",
+      "phys.qtrc_phy[qr]": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1088",
+      "phys.qtrc_phy[qs]": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1089",
+      "phys.qtrc_phy[qg]": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1089",
+      "phys.ta": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1092",
+      "phys.qtrc_phy[qv]": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1093",
+      "phys.qtrc_phy[qc]": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1088",
+      "phys.qtrc_phy[qi]": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1089",
+      "tmx_atmo.new_states[tracer_idx]": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1093",
+      "tmx_atmo.diagnostics.dissip_ke": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:601",
+      "tmx_atmo.new_states[uwind_idx]": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1058",
+      "tmx_atmo.new_states[vwind_idx]": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1059",
+      "tmx_sfc.diagnostics.interp_fac_10m_tile": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1058",
+      "tmx_sfc.diagnostics.interp_fac_2m_tile": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1103",
+      "tmx_sfc.diagnostics.interp_fac_tsfc_tile": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1103",
+      "tmx_sfc.new_states[tsfc_idx]": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1103",
+      "phys.pfull": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1162",
+      "phys.phalf": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1164",
+      "tmx_sfc.diagnostics.nvalid": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1056",
+      "tmx_sfc.diagnostics.indices": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1057",
+      "phys.frac_tile": "src/atm_phy_aes/tmx/mo_vdf_sfc.f90:1146",
+      "tmx_atmo.diagnostics.km_ic": "src/atm_phy_aes/tmx/mo_vdf.f90:542",
+      "tmx_atmo.diagnostics.kh_ic": "src/atm_phy_aes/tmx/mo_vdf.f90:543",
+      "tmx_sfc.diagnostics.km": "src/atm_phy_aes/tmx/mo_vdf.f90:558",
+      "tmx_sfc.diagnostics.kh": "src/atm_phy_aes/tmx/mo_vdf.f90:559"
+    },
+    "writes": {
+      "phys.cptgz": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:831",
+      "phys.cptgzvi": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:599",
+      "phys.kedisp": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:601",
+      "phys.utmxvi": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1090",
+      "tend.utmxvi": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:604",
+      "phys.uas_tile": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1058",
+      "phys.vas_tile": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1059",
+      "phys.sfcwind_tile": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1060",
+      "phys.tas_tile": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1103",
+      "phys.huss_tile": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1167",
+      "phys.tdps_tile": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1168",
+      "phys.uas": "src/atm_phy_aes/tmx/mo_vdf_sfc.f90:1146",
+      "phys.vas": "src/atm_phy_aes/tmx/mo_vdf_sfc.f90:1146",
+      "phys.sfcwind": "src/atm_phy_aes/tmx/mo_vdf_sfc.f90:1146",
+      "phys.tas": "src/atm_phy_aes/tmx/mo_vdf_sfc.f90:1146",
+      "phys.huss": "src/atm_phy_aes/tmx/mo_vdf_sfc.f90:1146",
+      "phys.tdps": "src/atm_phy_aes/tmx/mo_vdf_sfc.f90:1146",
+      "phys.cfm": "src/atm_phy_aes/tmx/mo_vdf.f90:542",
+      "phys.cfh": "src/atm_phy_aes/tmx/mo_vdf.f90:543"
+    },
+    "halos": [],
+    "unsure": {
+      "phys.tdps_tile": "Unlike the other tile fields it is not initialised first, only valid tile points are set; the tile mean uses just those, except that with a single tile the whole array is copied."
+    }
+  },
+  "descriptions": {
+    "tend.qtrc_phy[qv]": "Tendency of water vapour mass fraction summed over the physics; tmx adds its turbulent transport part.",
+    "phys.qtrc_phy[qv]": "Physics copy of the water vapour mass fraction on cells and full levels, updated after each process.",
+    "tend.qtrc_vdf[qv]": "Tendency of water vapour from turbulent mixing alone, kept for output.",
+    "tend.qtrc_phy[qc]": "Tendency of cloud water mass fraction summed over the physics; tmx adds its turbulent transport part.",
+    "phys.qtrc_phy[qc]": "Physics copy of the cloud water mass fraction on cells and full levels, updated after each process.",
+    "tend.qtrc_vdf[qc]": "Tendency of cloud water from turbulent mixing alone, kept for output.",
+    "tend.qtrc_phy[qi]": "Tendency of cloud ice mass fraction summed over the physics; tmx adds its turbulent transport part.",
+    "phys.qtrc_phy[qi]": "Physics copy of the cloud ice mass fraction on cells and full levels, updated after each process.",
+    "tend.qtrc_vdf[qi]": "Tendency of cloud ice from turbulent mixing alone, kept for output.",
+    "tend.qtrc_phy[co2]": "Tendency of CO2 mass fraction summed over the physics; tmx adds its turbulent transport part.",
+    "phys.qtrc_phy[co2]": "Physics copy of the CO2 mass fraction on cells and full levels, updated after each process.",
+    "tend.qtrc_vdf[co2]": "Tendency of CO2 from turbulent mixing alone, kept for output.",
+    "tmx_sfc.inputs.co2": "CO2 mass mixing ratio at the lowest level, handed to the surface scheme. Constant, prescribed or from the CO2 tracer.",
+    "tend.ta_phy": "Temperature tendency summed over the physics processes, later used to update the model state.",
+    "phys.ta": "Physics copy of air temperature on cells and full levels, updated after each process.",
+    "tend.ua_phy": "Zonal wind tendency summed over the physics, on cells and full levels.",
+    "tend.va_phy": "Meridional wind tendency summed over the physics, on cells and full levels.",
+    "tend.wa_phy": "Vertical wind tendency summed over the physics, on cells and half levels.",
+    "diag.u": "Zonal wind at cell centres on full levels; tmx updates it with the turbulent tendency.",
+    "diag.v": "Meridional wind at cell centres on full levels; tmx updates it with the turbulent tendency.",
+    "phys.wa": "Physics copy of vertical wind on cells and half levels, updated with the turbulent tendency.",
+    "tend.ta_vdf": "Temperature tendency from turbulent mixing alone, kept for output.",
+    "tend.ua_vdf": "Zonal wind tendency from turbulent mixing alone, kept for output.",
+    "tend.va_vdf": "Meridional wind tendency from turbulent mixing alone, kept for output.",
+    "tend.wa_vdf": "Vertical wind tendency from turbulent mixing alone, on half levels, kept for output.",
+    "phys.q_rlw_impl": "Heating from the change in upward surface longwave since the last radiation update: rlus minus rlus_rt.",
+    "tend.ta_rlw_impl": "Lowest-level temperature tendency from the surface longwave correction q_rlw_impl.",
+    "phys.q_phy": "Layer heating accumulated over the physics, for output. tmx adds the surface longwave correction in the lowest layer.",
+    "phys.q_phy_vi": "Column heating accumulated over the physics, for output. tmx adds the surface longwave correction.",
+    "phys.ts_tile": "Surface temperature per tile (water, ice, land). Set to the missing value where the tile has no area.",
+    "tmx_atmo.inputs.fract_ice": "Sea-ice tile fraction per cell. Where above 0.5 the classic stability formula can replace the Louis one.",
+    "tmx_atmo.diagnostics.ghf": "Height of full levels above the ground in metres, used for static energy.",
+    "phys.cptgz": "Dry static energy, cpd*T + g*z above ground, on cells and full levels. Recomputed with the new temperature after mixing.",
+    "tmx_atmo.diagnostics.theta_v": "Virtual potential temperature on cells and full levels, used for the Brunt-Vaisala frequency.",
+    "tmx_atmo.diagnostics.rho_ic": "Air density interpolated to half levels at cell centres.",
+    "tmx_atmo.diagnostics.bruvais": "Squared Brunt-Vaisala frequency on cells and half levels: the stability term of the eddy viscosity.",
+    "tmx_atmo.diagnostics.vn": "Edge-normal wind on full levels, interpolated from the cell-centre wind instead of taken from the dynamics.",
+    "tmx_atmo.diagnostics.u_vert": "Zonal wind at vertices on full levels, reconstructed from the edge-normal wind.",
+    "tmx_atmo.diagnostics.v_vert": "Meridional wind at vertices on full levels, reconstructed from the edge-normal wind.",
+    "tmx_atmo.diagnostics.w_vert": "Vertical wind interpolated to vertices on half levels.",
+    "tmx_atmo.diagnostics.w_ie": "Vertical wind interpolated to edges on half levels.",
+    "tmx_atmo.diagnostics.vn_ie": "Edge-normal wind interpolated to half levels, used for its vertical gradient.",
+    "tmx_atmo.diagnostics.vt_ie": "Tangential wind at edges on half levels, reconstructed from vn_ie.",
+    "tmx_atmo.diagnostics.shear": "Squared strain rate, 2|S|^2, at edges on full levels.",
+    "tmx_atmo.diagnostics.div_stress": "Trace of the strain-rate tensor (3D wind divergence) at edges on full levels.",
+    "tmx_atmo.diagnostics.div_c": "Trace of the strain-rate tensor averaged from edges to cells, full levels. Enters the diffusive momentum fluxes.",
+    "tmx_atmo.diagnostics.mech_prod": "Squared strain rate, 2|S|^2, interpolated to cells on half levels: the shear term of the eddy viscosity.",
+    "tmx_atmo.diagnostics.km_ic": "Eddy viscosity times air density on cells and half levels, from the Smagorinsky model.",
+    "tmx_atmo.diagnostics.kh_ic": "Eddy diffusivity for heat and tracers times air density on cells and half levels: km_ic over the Prandtl number.",
+    "tmx_atmo.diagnostics.km_c": "Eddy viscosity times density averaged to cells on full levels, at least km_min.",
+    "tmx_atmo.diagnostics.km_iv": "Eddy viscosity times density interpolated to vertices on half levels, at least km_min.",
+    "tmx_atmo.diagnostics.km_ie": "Eddy viscosity times density interpolated to edges on half levels, at least km_min.",
+    "tmx_atmo.tendencies[tracer_idx]": "Tendency of vapour, cloud water, cloud ice and CO2 from turbulent mixing. CO2 is mixed only vertically.",
+    "tmx_atmo.new_states[tracer_idx]": "Vapour, cloud water, cloud ice and CO2 after turbulent mixing.",
+    "tmx_atmo.tendencies[temp_idx]": "Temperature tendency from turbulent mixing, including dissipation heating and heat used to melt snow on the canopy.",
+    "tmx_atmo.new_states[temp_idx]": "Air temperature after turbulent mixing and dissipation heating.",
+    "tmx_atmo.tendencies[uwind_idx]": "Zonal wind tendency from turbulent mixing, at cells. Reconstructed from the tendency of the edge-normal wind.",
+    "tmx_atmo.tendencies[vwind_idx]": "Meridional wind tendency from turbulent mixing, at cells. Reconstructed from the tendency of the edge-normal wind.",
+    "tmx_atmo.new_states[uwind_idx]": "Zonal wind at cells after turbulent mixing.",
+    "tmx_atmo.new_states[vwind_idx]": "Meridional wind at cells after turbulent mixing.",
+    "tmx_atmo.tendencies[wwind_idx]": "Vertical wind tendency from turbulent mixing, on cells and half levels. Zero at the top and bottom.",
+    "tmx_atmo.new_states[wwind_idx]": "Vertical wind after turbulent mixing, on cells and half levels.",
+    "phys.q_vdf": "Layer heating in tmx: kinetic energy dissipation, minus the heat used to melt snow on the canopy in the lowest layer.",
+    "tmx_atmo.diagnostics.dissip_ke": "Kinetic energy lost by the horizontal wind through mixing, per layer. It is turned into heat.",
+    "phys.cptgzvi": "Dry static energy after mixing, weighted with air mass and summed over the column.",
+    "phys.kedisp": "Kinetic energy dissipation summed over the column.",
+    "phys.utmxvi": "Moist internal energy of the column after turbulent mixing.",
+    "tend.utmxvi": "Change of column moist internal energy by turbulent mixing, per second.",
+    "phys.cfm": "Exchange coefficient for momentum for output. Level k holds the value at its lower interface, the lowest level the surface value.",
+    "phys.cfh": "Exchange coefficient for heat for output. Level k holds the value at its lower interface, the lowest level the surface value.",
+    "tmx_atmo.diagnostics.dvn_dn": "Normal gradient of edge-normal wind at edges on full levels, one entry of the velocity gradient tensor.",
+    "tmx_atmo.diagnostics.dvn_dt": "Tangential gradient of edge-normal wind at edges on full levels, one entry of the velocity gradient tensor.",
+    "tmx_atmo.diagnostics.dvn_dz": "Vertical gradient of edge-normal wind at edges on full levels, one entry of the velocity gradient tensor.",
+    "tmx_atmo.diagnostics.dvt_dn": "Normal gradient of tangential wind at edges on full levels, one entry of the velocity gradient tensor.",
+    "tmx_atmo.diagnostics.dvt_dt": "Tangential gradient of tangential wind at edges on full levels, one entry of the velocity gradient tensor.",
+    "tmx_atmo.diagnostics.dvt_dz": "Vertical gradient of tangential wind at edges on full levels, one entry of the velocity gradient tensor.",
+    "tmx_atmo.diagnostics.dw_dn": "Normal gradient of vertical wind at edges on full levels, one entry of the velocity gradient tensor.",
+    "tmx_atmo.diagnostics.dw_dt": "Tangential gradient of vertical wind at edges on full levels, one entry of the velocity gradient tensor.",
+    "tmx_atmo.diagnostics.dw_dz": "Vertical gradient of vertical wind at edges on full levels, one entry of the velocity gradient tensor.",
+    "phys.uas": "10 m zonal wind, mean over the surface tiles weighted by tile fraction.",
+    "phys.vas": "10 m meridional wind, mean over the surface tiles weighted by tile fraction.",
+    "phys.sfcwind": "10 m wind speed, mean over the surface tiles weighted by tile fraction.",
+    "phys.tas": "2 m air temperature, mean over the surface tiles weighted by tile fraction.",
+    "phys.huss": "2 m specific humidity, mean over the surface tiles weighted by tile fraction.",
+    "phys.tdps": "2 m dew point temperature, mean over the surface tiles weighted by tile fraction.",
+    "phys.uas_tile": "10 m zonal wind per tile: lowest-level wind times an interpolation factor.",
+    "phys.vas_tile": "10 m meridional wind per tile: lowest-level wind times an interpolation factor.",
+    "phys.sfcwind_tile": "10 m wind speed per tile, from the 10 m wind components.",
+    "phys.tas_tile": "2 m air temperature per tile, interpolated between surface and lowest level.",
+    "phys.huss_tile": "2 m specific humidity per tile, assuming the relative humidity of the lowest level.",
+    "phys.tdps_tile": "2 m dew point temperature per tile, from 2 m temperature and humidity."
+  }
+}
