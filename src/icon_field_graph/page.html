@@ -46,6 +46,8 @@ nav p { margin: 0 8px 8px; font-size: 12.5px; }
 .step button { border: 0; border-radius: 5px; }
 .step .open { flex: 1; text-align: left; display: flex; align-items: center; gap: 8px; padding: 4px 6px; }
 .step.part { margin-left: 20px; }
+.step.exchange { margin-left: 20px; font-size: 12.5px; color: var(--muted); } .step.exchange.deep { margin-left: 40px; }
+.step.exchange .open { min-width: 0; padding: 2px 6px; } .step.exchange .open span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .step .zoom { width: 26px; padding: 2px; color: var(--muted); }
 .number { width: 18px; text-align: right; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .mark { flex: none; width: 10px; height: 10px; border-radius: 3px; }
@@ -67,8 +69,13 @@ svg .edge { fill: none; stroke: var(--muted); stroke-width: 1.2; opacity: .6; }
 svg .edge.uncertain { stroke-dasharray: 5 4; } svg .edge.lit { opacity: 1; stroke-width: 2; stroke: var(--ink); }
 svg .edge.halo { stroke-dasharray: 1 3; }
 table { border-collapse: collapse; width: 100%; font-size: 13px; }
-th { text-align: left; font-weight: 500; color: var(--muted); } td:first-child, th { white-space: nowrap; } th, td { padding: 4px 14px 4px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { text-align: left; font-weight: 500; color: var(--muted); } td:first-child, th, .fit { white-space: nowrap; } th, td { padding: 4px 14px 4px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 td button { border: 0; padding: 0; color: var(--dynamics); text-align: left; } td button:hover { text-decoration: underline; background: none; }
+th { position: relative; }
+.grip { position: absolute; top: 0; bottom: 0; right: 2px; width: 11px; cursor: col-resize; touch-action: none; }
+.grip::after { content: ""; position: absolute; top: 5px; bottom: 5px; left: 5px; border-left: 1px solid var(--line); }
+.grip:hover::after, .grip:active::after { border-left: 2px solid var(--dynamics); }
+table.sized { table-layout: fixed; } table.sized td { white-space: normal; overflow-wrap: anywhere; } table.sized th { overflow: hidden; }
 .lit-row { background: var(--select); }
 @media (max-width: 800px) { body { grid-template: auto auto 1fr / 1fr; height: auto; } header { grid-column: 1; flex-wrap: wrap; } nav { border-right: 0; border-bottom: 1px solid var(--line); max-height: 40vh; } }
 </style>
@@ -90,13 +97,16 @@ const G = JSON.parse(document.getElementById("data").textContent);
 const order = new Map(G.processes.map((p, i) => [p.id, i]));
 const processes = new Map(G.processes.map(p => [p.id, p]));
 const halos = new Map(G.halos.map(h => [h.id, h]));
-const zoomable = new Set([...G.processes.filter(p => p.parent).map(p => p.parent), ...G.halos.map(h => processes.get(h.process).parent ?? h.process)]);
+const schemeOf = id => processes.get(id).parent ?? id;
+// Schemes with something to list in the process chain, and those that also have internal fields
+const expandable = new Set([...G.processes.filter(p => p.parent).map(p => p.parent), ...G.halos.map(h => schemeOf(h.process))]);
+const zoomable = new Set([...expandable, ...Object.values(G.fields).map(f => f.internal_to).filter(Boolean)]);
 const zoomed = new Set();
 const GROUPS = { dynamics: "Dynamics", physics: "Physics", diagnostics: "Diagnostics", coupling: "Coupling" };
 const MAX_ROWS = 40;
-const unfolded = new Set();
+// What the page shows. Together with `zoomed` it is kept in the URL, so that a link reproduces the page
+let shows = { type: null, id: null, all: false, query: "" };
 
-const schemeOf = id => processes.get(id).parent ?? id;
 const escape = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const unique = list => [...new Set(list)];
 // The node that stands for a process at the current zoom level
@@ -112,8 +122,7 @@ function link(place) {
   if (!prefix) return `<span class="code" title="${escape(place)}, no public source">${escape(path.split("/").pop())}:${line}</span>`;
   return `<a class="code" target="_blank" rel="noopener" href="${escape(G.links[prefix] + path.slice(prefix.length))}#L${line}" title="${escape(place)}">${escape(path.split("/").pop())}:${line}</a>`;
 }
-const hash = (type, id) => `#${type}=${encodeURIComponent(id)}`;
-const go = (type, id) => { location.hash = hash(type, id); };
+const hash = (type, id, all, text) => "#" + [type && `${type}=${encodeURIComponent(id)}`, zoomed.size && `open=${[...zoomed].join(",")}`, all && "all=1", text && `q=${encodeURIComponent(text)}`].filter(Boolean).join("&");
 const mark = group => `<i class="mark" style="background:var(--${group})"></i>`;
 
 // Merge the edges of hidden parts into their scheme
@@ -135,6 +144,17 @@ function visibleEdges(filter) {
   return [...merged.values()].sort((a, b) => order.get(a.process) - order.get(b.process));
 }
 
+const haloLabel = h => h.fields.map(x => fieldName(x.field)).join(", ");
+function groupByLabel(list) {
+  const groups = new Map();
+  for (const h of list) {
+    const same = groups.get(h.label);
+    if (same) same.ids.push(h.id); else groups.set(h.label, { ...h, ids: [h.id] });
+  }
+  return [...groups.values()];
+}
+const times = group => group.ids.length > 1 ? ` (${group.ids.length}×)` : "";
+
 // Three columns: left nodes, the selected node, right nodes
 function drawGraph(left, self, right, below) {
   const W = 1000, BOX = 290, ROW = 30, H = 24;
@@ -150,15 +170,11 @@ function drawGraph(left, self, right, below) {
     <text x="${n.x + (n.group ? 25 : 12)}" y="${n.y + 4.5}">${escape(clip(n.label, n.sub ? 27 : 38))}</text>
     <text class="sub" x="${n.x + BOX - 10}" y="${n.y + 4}" text-anchor="end">${escape(n.sub ?? "")}</text></g>`;
   const curve = (x1, y1, x2, y2, n) => `<path class="edge ${n.status}" data-key="${escape(n.key)}" marker-end="url(#arrow)" d="M${x1},${y1} C${(x1 + x2) / 2},${y1} ${(x1 + x2) / 2},${y2} ${x2 - 2},${y2}"/>`;
-  const grouped = [];
-  for (const h of below) {
-    const same = grouped.find(g => g.label === h.label);
-    if (same) same.count++; else grouped.push({ ...h, count: 1 });
-  }
+  const grouped = groupByLabel(below);
   const diamonds = grouped.map((h, i) => {
     const y = middle + 46 + i * 34;
     return `<path class="edge halo" d="M${cx + 20},${middle + 12} V${y}"/><g class="node" data-type="halo" data-id="${escape(h.id)}" tabindex="0" role="link"><title>${escape(h.title)}</title>
-      <path d="M${cx + 20},${y - 9} l9,9 l-9,9 l-9,-9 z"/><text x="${cx + 36}" y="${y + 4.5}">${escape(clip(h.label, 38))}${h.count > 1 ? ` (${h.count}×)` : ""}</text></g>`;
+      <path d="M${cx + 20},${y - 9} l9,9 l-9,9 l-9,-9 z"/><text x="${cx + 36}" y="${y + 4.5}">${escape(clip(h.label, 38))}${times(h)}</text></g>`;
   }).join("");
   const total = Math.max(height, middle + 30 + grouped.length * 34 + 10);
   return `<div class="graph"><svg viewBox="0 0 ${W} ${total}" width="${W}" height="${total}" role="img" aria-label="${escape(self.label)} with its ${escape(self.left)} and ${escape(self.right)}">
@@ -175,9 +191,9 @@ function edgeTable(edges, subject) {
     ? `<span class="muted">${order.get(e.process) + 1}.</span> <button data-type="process" data-id="${escape(e.process)}">${escape(processes.get(e.process).name)}</button>`
     : `<button data-type="field" data-id="${escape(e.field)}">${escape(fieldName(e.field))}</button> <span class="muted">${escape(stateName(e.field))}</span>`;
   const how = { read: "reads", write: "writes" };
-  return `<table><thead><tr><th>${subject === "field" ? "Process" : "Field"}</th><th></th><th>Time level</th><th>Where</th><th>Note</th></tr></thead><tbody>
-    ${edges.map(e => `<tr data-key="${escape(e.process + e.field + e.kind)}"><td>${name(e)}</td><td>${how[e.kind]}</td><td>${e.times.join(", ")}</td>
-      <td>${e.places.slice(0, 4).map(p => link(p.place)).join(" &nbsp;")}${e.places.length > 4 ? ` <span class="muted">+${e.places.length - 4}</span>` : ""}</td>
+  return `<table data-table="${subject}"><thead><tr><th>${subject === "field" ? "Process" : "Field"}</th><th>Access</th><th>Time level</th><th>Where</th><th>Note</th></tr></thead><tbody>
+    ${edges.map(e => `<tr data-key="${escape(e.process + e.field + e.kind)}"><td>${name(e)}</td><td class="fit">${how[e.kind]}</td><td class="fit">${e.times.join(", ")}</td>
+      <td>${e.places.slice(0, 4).map(p => link(p.place)).join("&nbsp; ")}${e.places.length > 4 ? ` <span class="muted">+${e.places.length - 4}</span>` : ""}</td>
       <td class="muted">${escape([e.status === "extracted" ? "" : e.status === "manual" ? "added by hand" : "uncertain", e.note ?? ""].filter(Boolean).join(": "))}</td></tr>`).join("")}</tbody></table>`;
 }
 
@@ -185,7 +201,6 @@ function fact(name, value) { return value ? `<div><dt>${name}</dt><dd>${value}</
 
 function showField(id) {
   const f = G.fields[id];
-  if (f.internal_to) zoomed.add(f.internal_to);
   const edges = visibleEdges(e => e.field === id);
   const node = e => ({ type: "process", id: e.process, label: `${order.get(e.process) + 1}. ${processes.get(e.process).name}`, group: processes.get(e.process).group, sub: e.times.join(", "), status: e.status, key: e.process + e.field + e.kind, title: processes.get(e.process).summary });
   const exchanges = G.halos.filter(h => h.fields.some(x => x.field === id));
@@ -210,13 +225,12 @@ function zoomButtons(schemes, text) {
 
 function haloTable(list, field, current) {
   if (!list.length) return "";
-  return `<h3>Halo exchanges</h3><table><thead><tr><th>Process</th><th>Fields</th><th>Where</th></tr></thead><tbody>${list.map(h => `<tr class="${h.id === current ? "lit-row" : ""}"><td><button data-type="process" data-id="${h.process}">${escape(processes.get(h.process).name)}</button></td>
+  return `<h3>Halo exchanges</h3><table data-table="halo"><thead><tr><th>Process</th><th>Fields</th><th>Where</th></tr></thead><tbody>${list.map(h => `<tr class="${h.id === current ? "lit-row" : ""}"><td><button data-type="process" data-id="${h.process}">${escape(processes.get(h.process).name)}</button></td>
     <td>${h.fields.map(x => `${x.field === field ? escape(fieldName(x.field)) : `<button data-type="field" data-id="${escape(x.field)}">${escape(fieldName(x.field))}</button>`}${x.time ? ` <span class="muted">${x.time}</span>` : ""}`).join(", ")}</td><td>${link(h.place)} <span class="muted">${escape(h.routine)}</span></td></tr>`).join("")}</tbody></table>`;
 }
 
 function showProcess(id, halo) {
   const p = processes.get(id);
-  if (p.parent || halo) zoomed.add(schemeOf(id));
   const open = zoomed.has(schemeOf(id));
   const mine = e => e.process === id || (!p.parent && processes.get(e.process).parent === id);
   // The scheme as a whole, also when its parts are shown
@@ -229,21 +243,21 @@ function showProcess(id, halo) {
     else { m.times = unique([...m.times, ...e.times]); m.places.push(...e.places); if (e.status !== "uncertain") m.status = e.status; }
   }
   const edges = [...merged.values()].sort((a, b) => a.field < b.field ? -1 : 1);
-  const hiddenFields = unique(G.edges.filter(mine).map(e => e.field)).filter(f => G.fields[f].internal_to && !open).length;
+  const internal = unique(G.edges.filter(mine).map(e => e.field)).filter(f => G.fields[f].internal_to).length;
   const node = e => ({ type: "field", id: e.field, label: fieldName(e.field), sub: [stateName(e.field), ...e.times].join(", "), status: e.status, key: id + e.field + e.kind, title: `${e.field}\n${G.fields[e.field].description}` });
   const reads = edges.filter(e => e.kind === "read"), writes = edges.filter(e => e.kind === "write");
-  const fold = list => unfolded.has(id) ? list : list.slice(0, MAX_ROWS);
-  const folded = Math.max(reads.length, writes.length) > MAX_ROWS && !unfolded.has(id);
+  const fold = list => shows.all ? list : list.slice(0, MAX_ROWS);
+  const folded = Math.max(reads.length, writes.length) > MAX_ROWS && !shows.all;
   const exchanges = G.halos.filter(mine);
   const parts = G.processes.filter(q => q.parent === id);
   view.innerHTML = `<div class="kind">Process ${order.get(id) + 1} of ${G.processes.length}, ${GROUPS[p.group]}${p.parent ? `, part of ${escape(processes.get(p.parent).name)}` : ""}</div>
     <h2>${escape(p.name)}</h2><p class="lead">${escape(p.summary)}</p>
     <dl class="facts">${fact("Runs", escape(p.cadence))}${fact("Prescribed input, not in the graph", escape(p.prescribed_inputs.join(", ")))}
       ${open && parts.length ? fact("Parts", parts.map(q => `<a href="${hash("process", q.id)}">${escape(q.name)}</a>`).join(", ")) : ""}</dl>
-    ${!open && zoomable.has(id) ? `<p><button data-zoom="${id}">Show the inside</button> <span class="muted">${[parts.length && `${parts.length} parts`, exchanges.length && `${exchanges.length} halo exchanges`, hiddenFields && `${hiddenFields} internal fields`].filter(Boolean).join(", ")}</span></p>` : ""}
+    ${zoomable.has(id) ? `<p><button data-zoom="${id}">${open ? "Hide" : "Show"} the inside</button> <span class="muted">${[parts.length && `${parts.length} parts`, exchanges.length && `${exchanges.length} halo exchanges`, internal && `${internal} internal fields`].filter(Boolean).join(", ")}</span></p>` : ""}
     ${drawGraph(fold(reads).map(node), { label: p.name, group: p.group, left: "reads", right: "writes" }, fold(writes).map(node),
-      open ? exchanges.map(h => ({ id: h.id, label: `halo: ${h.fields.map(x => fieldName(x.field)).join(", ")}`, title: h.place })) : [])}
-    ${folded ? `<p><button data-unfold="${id}">Show all ${reads.length} reads and ${writes.length} writes</button></p>` : ""}
+      open ? exchanges.map(h => ({ id: h.id, label: `halo: ${haloLabel(h)}`, title: h.place })) : [])}
+    ${folded ? `<p><button data-unfold>Show all ${reads.length} reads and ${writes.length} writes</button></p>` : ""}
     <h3>Fields</h3>${edgeTable(edges, "process")}${open ? haloTable(exchanges, null, halo) : ""}`;
   if (halo) view.querySelector(".lit-row")?.scrollIntoView({ block: "center" });
 }
@@ -255,31 +269,94 @@ function showHome() {
     <p>${Object.keys(G.fields).length} fields, ${G.processes.length} processes, ${G.halos.length} halo exchanges and ${G.edges.length} reads and writes, extracted from <code>${escape(G.release)}</code>.</p>
     <p class="muted">Not included: NWP physics, ocean, nesting, time averages, interpolation to pressure or height levels, static fields and prescribed boundary data.
     JSBACH is one process, shown with the fields it exchanges with the atmosphere. A read means that a process needs the value from before it started.</p>
-    <h3>Most used fields</h3><table><tbody>${Object.keys(G.fields).map(f => [f, unique(G.edges.filter(e => e.field === f).map(e => schemeOf(e.process))).length]).sort((a, b) => b[1] - a[1]).slice(0, 15)
-      .map(([f, n]) => `<tr><td><button data-type="field" data-id="${escape(f)}">${escape(fieldName(f))}</button> <span class="muted">${escape(stateName(f))}</span></td><td>${n} processes</td><td>${escape(G.fields[f].description)}</td></tr>`).join("")}</tbody></table>`;
+    <h3>Most used fields</h3><table data-table="home"><thead><tr><th>Field</th><th>Used by</th><th>Description</th></tr></thead><tbody>${Object.keys(G.fields).map(f => [f, unique(G.edges.filter(e => e.field === f).map(e => schemeOf(e.process))).length]).sort((a, b) => b[1] - a[1]).slice(0, 15)
+      .map(([f, n]) => `<tr><td><button data-type="field" data-id="${escape(f)}">${escape(fieldName(f))}</button> <span class="muted">${escape(stateName(f))}</span></td><td class="fit">${n} processes</td><td>${escape(G.fields[f].description)}</td></tr>`).join("")}</tbody></table>`;
 }
 
-function drawChain(current) {
-  chain.innerHTML = `<p class="muted">One time step, top to bottom</p>` + G.processes.filter(p => !p.parent || zoomed.has(p.parent)).map(p => `<div class="step ${p.parent ? "part" : ""} ${p.id === current ? "current" : ""}">
+function drawChain() {
+  const current = id => shows.id === id ? "current" : "";
+  const exchanges = p => groupByLabel(G.halos.filter(h => h.process === p.id).map(h => ({ ...h, label: haloLabel(h) }))).map(h => `<div class="step exchange ${p.parent ? "deep" : ""} ${h.ids.includes(shows.id) ? "current" : ""}">
+    <button class="open" data-type="halo" data-id="${h.id}" title="Halo exchange of ${escape(h.label)}"><span>◇</span><span>${escape(h.label)}${times(h)}</span></button></div>`).join("");
+  chain.innerHTML = `<p class="muted">One time step, top to bottom</p>` + G.processes.filter(p => !p.parent || zoomed.has(p.parent)).map(p => `<div class="step ${p.parent ? "part" : ""} ${current(p.id)}">
     <button class="open" data-type="process" data-id="${p.id}" title="${escape(p.cadence)}"><span class="number">${order.get(p.id) + 1}</span>${mark(p.group)}<span>${escape(p.name)}</span>${p.repeats ? `<span class="muted" title="Runs several times: ${escape(p.cadence)}">↻</span>` : ""}</button>
-    ${zoomable.has(p.id) ? `<button class="zoom" data-zoom="${p.id}" aria-label="${zoomed.has(p.id) ? "Hide" : "Show"} the inside of ${escape(p.name)}">${zoomed.has(p.id) ? "−" : "+"}</button>` : ""}</div>`).join("");
+    ${expandable.has(p.id) ? `<button class="zoom" data-zoom="${p.id}" aria-expanded="${zoomed.has(p.id)}" aria-label="${zoomed.has(p.id) ? "Hide" : "Show"} the inside of ${escape(p.name)}">${zoomed.has(p.id) ? "−" : "+"}</button>` : ""}</div>${zoomed.has(schemeOf(p.id)) ? exchanges(p) : ""}`).join("");
 }
 
-function render() {
-  const [type, raw] = location.hash.slice(1).split("=");
-  const id = decodeURIComponent(raw ?? "");
-  let current = null;
-  if (type === "field" && G.fields[id]) showField(id);
-  else if (type === "process" && processes.has(id)) { current = id; showProcess(id); }
-  else if (type === "halo" && halos.has(id)) { current = halos.get(id).process; showProcess(current, id); }
+// Column widths set by dragging, as fractions of the table, for each kind of table
+const widths = new Map();
+function makeResizable(table) {
+  const kind = table.dataset.table, heads = [...table.tHead.rows[0].cells];
+  const apply = () => {
+    const set = widths.get(kind);
+    table.classList.toggle("sized", Boolean(set));
+    heads.forEach((h, i) => { h.style.width = set ? `${set[i] * 100}%` : ""; });
+  };
+  heads.slice(0, -1).forEach((head, i) => {
+    const grip = document.createElement("span");
+    grip.className = "grip";
+    grip.title = "Drag to resize, double-click to reset";
+    grip.addEventListener("pointerdown", down => {
+      down.preventDefault();
+      grip.setPointerCapture(down.pointerId);
+      const total = table.offsetWidth, start = heads.map(h => h.offsetWidth / total);
+      // The widest column on the right makes room, so that the ones in between keep their width
+      const giver = start.indexOf(Math.max(...start.slice(i + 1)), i + 1), least = 40 / total;
+      grip.onpointermove = e => {
+        const move = Math.max(least - start[i], Math.min(start[giver] - least, (e.clientX - down.clientX) / total));
+        const set = start.with(i, start[i] + move).with(giver, start[giver] - move);
+        widths.set(kind, set);
+        apply();
+      };
+    });
+    grip.addEventListener("lostpointercapture", () => { grip.onpointermove = null; });
+    grip.addEventListener("dblclick", () => { widths.delete(kind); apply(); });
+    head.append(grip);
+  });
+  apply();
+}
+
+// The scheme that has to be open for the current page
+function neededScheme() {
+  if (shows.type === "field") return G.fields[shows.id].internal_to;
+  if (shows.type === "process") return processes.get(shows.id).parent;
+  if (shows.type === "halo") return schemeOf(halos.get(shows.id).process);
+}
+
+const saveUrl = () => {
+  const url = hash(shows.type, shows.id, shows.all, shows.query.trim());
+  if (url !== (location.hash || "#")) history.replaceState(null, "", url);
+};
+
+function draw() {
+  const { type, id } = shows, needed = neededScheme();
+  if (needed) zoomed.add(needed);
+  if (type === "field") showField(id);
+  else if (type === "process") showProcess(id);
+  else if (type === "halo") showProcess(halos.get(id).process, id);
   else showHome();
-  drawChain(current);
+  view.querySelectorAll("table").forEach(makeResizable);
+  drawChain();
+  document.title = type ? `${view.querySelector("h2").textContent} · ICON field graph` : "ICON field graph";
+  saveUrl();
+}
+
+function openUrl() {
+  const url = new URLSearchParams(location.hash.slice(1));
+  const known = { field: id => Object.hasOwn(G.fields, id), process: id => processes.has(id), halo: id => halos.has(id) };
+  const type = Object.keys(known).find(t => url.has(t) && known[t](url.get(t))) ?? null;
+  shows = { type, id: type && url.get(type), all: url.has("all"), query: url.get("q") ?? "" };
+  zoomed.clear();
+  (url.get("open") ?? "").split(",").filter(s => zoomable.has(s)).forEach(s => zoomed.add(s));
+  draw();
+  query.value = shows.query;
+  search();
+  if (shows.query) query.focus();
 }
 
 const index = [
   ...Object.entries(G.fields).map(([id, f]) => ({ type: "field", id, name: f.label, extra: stateName(id), names: [f.label, id, ...f.aliases], text: f.description || f.long_name, more: `${f.long_name} ${f.standard_name}` })),
   ...G.processes.map(p => ({ type: "process", id: p.id, name: p.name, extra: p.parent ? `part of ${processes.get(p.parent).name}` : "", names: [p.name, p.id], text: p.summary, more: "" })),
-  ...G.halos.map(h => ({ type: "halo", id: h.id, name: h.fields.map(x => fieldName(x.field)).join(", "), extra: processes.get(h.process).name, names: h.fields.flatMap(x => [fieldName(x.field), x.field]), text: h.place, more: `halo exchange ${h.routine}` })),
+  ...G.halos.map(h => ({ type: "halo", id: h.id, name: haloLabel(h), extra: processes.get(h.process).name, names: h.fields.flatMap(x => [fieldName(x.field), x.field]), text: h.place, more: `halo exchange ${h.routine}` })),
 ].map(i => ({ ...i, names: i.names.map(n => n.toLowerCase()), all: [...i.names, i.text, i.more, i.extra].join(" ").toLowerCase() }));
 const PENALTY = { field: 0, process: 0, halo: .5 };
 
@@ -305,7 +382,7 @@ function search() {
   hits.innerHTML = found.slice(0, 60).map((i, n) => `<div class="hit" role="option" aria-selected="${n === 0}" data-type="${i.type}" data-id="${escape(i.id)}"><span class="muted">${i.type}</span><span>${escape(i.name)} <span class="muted">${escape(i.extra)}</span></span><small>${escape(i.text)}</small></div>`).join("")
     + (found.length > 60 ? `<div class="hit"><span></span><span class="muted">${found.length - 60} more</span></div>` : found.length ? "" : `<div class="hit"><span></span><span class="muted">Nothing found</span></div>`);
 }
-query.addEventListener("input", search);
+query.addEventListener("input", () => { search(); shows.query = query.value; saveUrl(); });
 query.addEventListener("focus", search);
 query.addEventListener("keydown", e => {
   const options = [...hits.querySelectorAll("[data-type]")];
@@ -330,13 +407,16 @@ document.addEventListener("click", e => {
   if (target.dataset.type) {
     if (target.closest("#search")) query.blur();
     const next = hash(target.dataset.type, target.dataset.id);
-    if (next === location.hash) render(); else location.hash = next;
+    if (next === location.hash) draw(); else location.hash = next;
     view.scrollTop = 0;
     return;
   }
-  if (target.dataset.unfold) unfolded.add(target.dataset.unfold);
-  else if (!zoomed.delete(target.dataset.zoom)) zoomed.add(target.dataset.zoom);
-  render();
+  const scheme = target.dataset.zoom;
+  if (!scheme) shows.all = true;
+  else if (!zoomed.delete(scheme)) zoomed.add(scheme);
+  // The page is about something inside the scheme that was closed
+  else if (neededScheme() === scheme) { location.hash = hash("process", scheme); return; }
+  draw();
 });
 // Light up the edge and the table row that belong to a node
 for (const type of ["mouseover", "mouseout"]) view.addEventListener(type, e => {
@@ -344,8 +424,8 @@ for (const type of ["mouseover", "mouseout"]) view.addEventListener(type, e => {
   if (!key) return;
   view.querySelectorAll("[data-key]").forEach(n => { if (n.dataset.key === key) n.classList.toggle(n.tagName === "TR" ? "lit-row" : "lit", type === "mouseover"); });
 });
-window.addEventListener("hashchange", render);
-render();
+window.addEventListener("hashchange", openUrl);
+openUrl();
 </script>
 </body>
 </html>

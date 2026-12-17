@@ -8,6 +8,9 @@ Browse it at <https://c2sm.github.io/icon-field-graph/>, or open
 `docs/index.html`, which is one file and works offline. `docs/graph.json` has the
 same data.
 
+The URL keeps the page, the opened schemes and the search text, so copy it to
+share what you see.
+
 ## Rebuild
 
 ```sh
