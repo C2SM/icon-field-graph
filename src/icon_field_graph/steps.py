@@ -36,12 +36,15 @@ def add(graph: dict[str, Any], events: list[Event], names: FieldNames, config: d
         if process["id"] not in definitions:
             continue
         own = [(i, e) for i, e in enumerate(events) if e.process == process["id"]]
-        steps = _split(own, definitions[process["id"]], root)
-        _connect(graph, process["id"], steps, names, root)
+        steps, depth = _split(own, definitions[process["id"]], root)
+        _connect(graph, process["id"], steps, depth, names, root)
 
 
-def _split(own: list[tuple[int, Event]], definition: dict, root: Path) -> list[Step]:
-    """Assign every event of a process to a step, in the order the steps run."""
+def _split(own: list[tuple[int, Event]], definition: dict, root: Path) -> tuple[list[Step], int]:
+    """Assign every event of a process to a step, in the order the steps run.
+
+    Also return how deep in the calls the routine is that is split.
+    """
     if "ranges" in definition:
         depth, routine = _depth_of(own, definition["routine"])
     else:
@@ -84,7 +87,7 @@ def _split(own: list[tuple[int, Event]], definition: dict, root: Path) -> list[S
         if step.events:
             first = step.events[0][1]
             step.place = f"{first.path}:{first.line}"
-    return [s for s in [prepare, *steps, finish] if s.events]
+    return [s for s in [prepare, *steps, finish] if s.events], depth
 
 
 def _depth_of(own: list[tuple[int, Event]], name: str) -> tuple[int, Routine]:
@@ -171,7 +174,9 @@ def _source(root: Path, path: str) -> list[str]:
     return _SOURCES[root / path]
 
 
-def _connect(graph: dict[str, Any], process: str, steps: list[Step], names: FieldNames, root: Path) -> None:
+def _connect(
+    graph: dict[str, Any], process: str, steps: list[Step], depth: int, names: FieldNames, root: Path
+) -> None:
     """Add the step edges of a process, with the local arrays one step passes to a later one."""
     order = {id(s): n for n, s in enumerate(steps)}
     timeline = sorted(((i, e, s) for s in steps for i, e in s.events), key=lambda t: t[0])
@@ -210,9 +215,9 @@ def _connect(graph: dict[str, Any], process: str, steps: list[Step], names: Fiel
             halo_steps[f"{e.path}:{e.line}"] = step
         if e.location.path[0] == LOCAL:
             key = (*e.location.path[1:], e.location.species)
-            owner = next((r for r, _ in e.context if (r.module, r.name) == key[:2]), None)
+            # Arrays of the routines inside a step are new in each call, helpers are reported where called
+            owner = next((r for r, _ in e.context[: depth + 1] if (r.module, r.name) == key[:2]), None)
             if owner is None:
-                # Inside a helper, which is reported where it is called
                 continue
             owners.setdefault(key, owner)
             local_steps.setdefault(key, {"write": set(), "read": set(), "halo": set()})[e.kind].add(order[id(step)])

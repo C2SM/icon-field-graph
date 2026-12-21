@@ -40,9 +40,16 @@ CONTAINS
   SUBROUTINE ranged()
     ! Part one
     state%c(:) = state%a(:)
+    CALL inner()
     ! Part two
     state%a(:) = state%c(:)
+    CALL inner()
   END SUBROUTINE ranged
+  SUBROUTINE inner()
+    REAL :: fresh(10)
+    fresh(1) = 1.
+    state%b(:) = fresh(:)
+  END SUBROUTINE inner
 END MODULE mo_steps
 """
 
@@ -85,6 +92,7 @@ def test_steps(tmp_path):
         {"process": "auto", "field": "state.b", "kind": "write"},
         {"process": "hand", "field": "state.a", "kind": "read"},
         {"process": "hand", "field": "state.a", "kind": "write"},
+        {"process": "hand", "field": "state.b", "kind": "write"},
         {"process": "hand", "field": "state.c", "kind": "write"},
     ]
     graph = {
@@ -103,7 +111,7 @@ def test_steps(tmp_path):
         ("hand.two", "Two"),
     ]
     found = {(e["step"], e["kind"], e["field"]) for e in graph["step_edges"]}
-    # Only `work` goes from one step to the next, and c is passed on inside the process
+    # Only `work` goes from one step to the next, c is passed on inside the process, `fresh` is new in each call
     assert found == {
         ("auto.prepare", "read", "state.a"),
         ("auto.prepare", "write", "auto/copied"),
@@ -116,7 +124,9 @@ def test_steps(tmp_path):
         ("auto.second", "write", "state.b"),
         ("hand.one", "read", "state.a"),
         ("hand.one", "write", "state.c"),
+        ("hand.one", "write", "state.b"),
         ("hand.two", "read", "state.c"),
+        ("hand.two", "write", "state.b"),
         ("hand.two", "write", "state.a"),
     }
     work = graph["fields"]["auto/work"]
