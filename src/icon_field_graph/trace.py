@@ -80,6 +80,8 @@ class Frame:
     process: str
     variables: dict[str, Any]
     host: Frame | None = None
+    # Where accesses are reported: (path, line, routine) of the call into a helper
+    site: tuple[str, int, str] | None = None
 
 
 class Tracer:
@@ -88,6 +90,7 @@ class Tracer:
         self.assume = {k.lower(): v for k, v in config["assume"].items()}
         self.effects = {k.lower(): v for k, v in config["effects"].items()}
         self.ignore = re.compile(config["ignore_calls"].replace(" ", ""), re.IGNORECASE)
+        self.helpers = re.compile(config.get("report_at_caller", "(?!)").replace(" ", ""), re.IGNORECASE)
         self.species = {k.lower(): v for k, v in config["species"].items()}
         self.keyed = set(config["keyed_components"])
         self.dispatch = config["dispatch"]
@@ -109,7 +112,7 @@ class Tracer:
     def run(self, module: str, routine: str, process: str) -> None:
         """Trace a routine whose arguments are all unknown."""
         target = self.tree.module(module).routines[routine]
-        self._enter(target, {}, process, None)
+        self._enter(target, {}, process, None, None)
 
     # Lookup
 
@@ -380,9 +383,9 @@ class Tracer:
                     locations.discard(memory)
             if not location.partial:
                 written.add(memory)
-        routine = frame.routine
+        path, line, routine = frame.site or (frame.routine.path, line, frame.routine.name)
         pointee = self.pointees.get(memory.path)
-        self.events.append(Event(kind, process, memory, routine.path, line, routine.name, certain, pointee))
+        self.events.append(Event(kind, process, memory, path, line, routine, certain, pointee))
 
     def _read(self, expression: Any, line: int, frame: Frame, certain: bool = True) -> None:
         if isinstance(expression, Op):
@@ -406,12 +409,14 @@ class Tracer:
 
     # Statements
 
-    def _enter(self, routine: Routine, variables: dict, process: str, host: Frame | None) -> None:
+    def _enter(
+        self, routine: Routine, variables: dict, process: str, host: Frame | None, site: tuple[str, int, str] | None
+    ) -> None:
         for pattern, entered in self.enter:
             if pattern.fullmatch(routine.name) or pattern.fullmatch(f"{routine.module}.{routine.name}"):
                 process = entered
         self.stack.append(routine)
-        self._block(routine.body, Frame(routine, process, variables, host))
+        self._block(routine.body, Frame(routine, process, variables, host, site))
         self.stack.pop()
 
     def _block(self, statements: list, frame: Frame) -> bool:
@@ -611,7 +616,10 @@ class Tracer:
             if scope.routine is routine.parent:
                 host = scope
             scope = scope.host
-        self._enter(routine, variables, frame.process, host)
+        site = frame.site
+        if site is None and self.helpers.fullmatch(f"{routine.module}.{routine.name}"):
+            site = (frame.routine.path, statement.line, frame.routine.name)
+        self._enter(routine, variables, frame.process, host, site)
 
     @staticmethod
     def _accepts(routine: Routine, statement: Call, offset: int) -> bool:

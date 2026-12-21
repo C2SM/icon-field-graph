@@ -92,6 +92,9 @@ ignore_calls: >-
   latbc.*|recv_latbc.*|prep_bdy_nudging|prep_rho_bdy_nudging|density_boundary_nudging|
   nest_boundary_nudging|limarea_nudging.*|global_nudging|nudging_interface|calculate_maxwinds|mtime_ctrl_physics
 
+# Helpers whose reads and writes are reported where they are called, as module.routine patterns
+report_at_caller: (mo_copy|mo_lib_.*|mo_statistics)\..*
+
 # Helpers described by their effect instead of being traced.
 # Keys are positions or keyword patterns, the last match wins.
 # Values are read, write, halo, a sum of them, or `alias N` for a pointer to argument N

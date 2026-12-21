@@ -7905,12 +7905,8 @@
    ],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:145",
-     "routine": "rbf_vec_interpol_cell_lib"
-    },
-    {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:155",
-     "routine": "rbf_vec_interpol_cell_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:143",
+     "routine": "rbf_vec_interpol_cell"
     }
    ],
    "status": "extracted"
@@ -7922,8 +7918,8 @@
    "times": [],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:145",
-     "routine": "rbf_vec_interpol_cell_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:143",
+     "routine": "rbf_vec_interpol_cell"
     }
    ],
    "status": "extracted"
@@ -7935,8 +7931,8 @@
    "times": [],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:155",
-     "routine": "rbf_vec_interpol_cell_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:143",
+     "routine": "rbf_vec_interpol_cell"
     }
    ],
    "status": "extracted"
@@ -8127,8 +8123,16 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:96",
-     "routine": "copy_i0d_to_i2d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:121",
+     "routine": "atm_energy_diag_d1"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:295",
+     "routine": "atm_energy_diag_p1"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:931",
+     "routine": "atm_energy_copy_2_1_3d_vi"
     }
    ],
    "status": "extracted"
@@ -8140,8 +8144,16 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:96",
-     "routine": "copy_i0d_to_i2d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:122",
+     "routine": "atm_energy_diag_d1"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:296",
+     "routine": "atm_energy_diag_p1"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:932",
+     "routine": "atm_energy_copy_2_1_3d_vi"
     }
    ],
    "status": "extracted"
@@ -8153,8 +8165,16 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:96",
-     "routine": "copy_i0d_to_i2d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:123",
+     "routine": "atm_energy_diag_d1"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:297",
+     "routine": "atm_energy_diag_p1"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:933",
+     "routine": "atm_energy_copy_2_1_3d_vi"
     }
    ],
    "status": "extracted"
@@ -8166,8 +8186,16 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:96",
-     "routine": "copy_i0d_to_i2d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:124",
+     "routine": "atm_energy_diag_d1"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:298",
+     "routine": "atm_energy_diag_p1"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:934",
+     "routine": "atm_energy_copy_2_1_3d_vi"
     }
    ],
    "status": "extracted"
@@ -8179,8 +8207,16 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:96",
-     "routine": "copy_i0d_to_i2d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:125",
+     "routine": "atm_energy_diag_d1"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:299",
+     "routine": "atm_energy_diag_p1"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:935",
+     "routine": "atm_energy_copy_2_1_3d_vi"
     }
    ],
    "status": "extracted"
@@ -8192,8 +8228,16 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:66",
-     "routine": "copy_i0d_to_i1d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:127",
+     "routine": "atm_energy_diag_d1"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:301",
+     "routine": "atm_energy_diag_p1"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:939",
+     "routine": "atm_energy_copy_2_1_3d_vi"
     }
    ],
    "status": "extracted"
@@ -8205,8 +8249,16 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:66",
-     "routine": "copy_i0d_to_i1d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:128",
+     "routine": "atm_energy_diag_d1"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:302",
+     "routine": "atm_energy_diag_p1"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:940",
+     "routine": "atm_energy_copy_2_1_3d_vi"
     }
    ],
    "status": "extracted"
@@ -8218,8 +8270,16 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:66",
-     "routine": "copy_i0d_to_i1d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:129",
+     "routine": "atm_energy_diag_d1"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:303",
+     "routine": "atm_energy_diag_p1"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:941",
+     "routine": "atm_energy_copy_2_1_3d_vi"
     }
    ],
    "status": "extracted"
@@ -8231,8 +8291,16 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:66",
-     "routine": "copy_i0d_to_i1d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:130",
+     "routine": "atm_energy_diag_d1"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:304",
+     "routine": "atm_energy_diag_p1"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:942",
+     "routine": "atm_energy_copy_2_1_3d_vi"
     }
    ],
    "status": "extracted"
@@ -8244,8 +8312,16 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:66",
-     "routine": "copy_i0d_to_i1d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:131",
+     "routine": "atm_energy_diag_d1"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:305",
+     "routine": "atm_energy_diag_p1"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:943",
+     "routine": "atm_energy_copy_2_1_3d_vi"
     }
    ],
    "status": "extracted"
@@ -8261,20 +8337,12 @@
      "routine": "atm_energy_hint_vr"
     },
     {
-     "place": "src/shared/mo_statistics.f90:783",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:1366",
+     "routine": "atm_energy_hint_vr"
     },
     {
-     "place": "src/shared/mo_statistics.f90:813",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
-    },
-    {
-     "place": "src/shared/mo_statistics.f90:1787",
-     "routine": "gather_sums_0d"
-    },
-    {
-     "place": "src/atm_phy_aes/mo_copy.f90:66",
-     "routine": "copy_i0d_to_i1d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:964",
+     "routine": "atm_energy_copy_2_1_hi_ti"
     }
    ],
    "status": "extracted"
@@ -8290,20 +8358,12 @@
      "routine": "atm_energy_hint_vr"
     },
     {
-     "place": "src/shared/mo_statistics.f90:783",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:1366",
+     "routine": "atm_energy_hint_vr"
     },
     {
-     "place": "src/shared/mo_statistics.f90:813",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
-    },
-    {
-     "place": "src/shared/mo_statistics.f90:1787",
-     "routine": "gather_sums_0d"
-    },
-    {
-     "place": "src/atm_phy_aes/mo_copy.f90:66",
-     "routine": "copy_i0d_to_i1d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:965",
+     "routine": "atm_energy_copy_2_1_hi_ti"
     }
    ],
    "status": "extracted"
@@ -8319,20 +8379,12 @@
      "routine": "atm_energy_hint_vr"
     },
     {
-     "place": "src/shared/mo_statistics.f90:783",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:1366",
+     "routine": "atm_energy_hint_vr"
     },
     {
-     "place": "src/shared/mo_statistics.f90:813",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
-    },
-    {
-     "place": "src/shared/mo_statistics.f90:1787",
-     "routine": "gather_sums_0d"
-    },
-    {
-     "place": "src/atm_phy_aes/mo_copy.f90:66",
-     "routine": "copy_i0d_to_i1d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:966",
+     "routine": "atm_energy_copy_2_1_hi_ti"
     }
    ],
    "status": "extracted"
@@ -8348,20 +8400,12 @@
      "routine": "atm_energy_hint_vr"
     },
     {
-     "place": "src/shared/mo_statistics.f90:783",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:1366",
+     "routine": "atm_energy_hint_vr"
     },
     {
-     "place": "src/shared/mo_statistics.f90:813",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
-    },
-    {
-     "place": "src/shared/mo_statistics.f90:1787",
-     "routine": "gather_sums_0d"
-    },
-    {
-     "place": "src/atm_phy_aes/mo_copy.f90:66",
-     "routine": "copy_i0d_to_i1d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:967",
+     "routine": "atm_energy_copy_2_1_hi_ti"
     }
    ],
    "status": "extracted"
@@ -8377,20 +8421,12 @@
      "routine": "atm_energy_hint_vr"
     },
     {
-     "place": "src/shared/mo_statistics.f90:783",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:1366",
+     "routine": "atm_energy_hint_vr"
     },
     {
-     "place": "src/shared/mo_statistics.f90:813",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
-    },
-    {
-     "place": "src/shared/mo_statistics.f90:1787",
-     "routine": "gather_sums_0d"
-    },
-    {
-     "place": "src/atm_phy_aes/mo_copy.f90:66",
-     "routine": "copy_i0d_to_i1d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:968",
+     "routine": "atm_energy_copy_2_1_hi_ti"
     }
    ],
    "status": "extracted"
@@ -8402,20 +8438,12 @@
    "times": [],
    "places": [
     {
-     "place": "src/shared/mo_statistics.f90:783",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:1380",
+     "routine": "atm_energy_hint_vi"
     },
     {
-     "place": "src/shared/mo_statistics.f90:813",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
-    },
-    {
-     "place": "src/shared/mo_statistics.f90:1787",
-     "routine": "gather_sums_0d"
-    },
-    {
-     "place": "src/atm_phy_aes/mo_copy.f90:66",
-     "routine": "copy_i0d_to_i1d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:972",
+     "routine": "atm_energy_copy_2_1_hi_ti"
     }
    ],
    "status": "extracted"
@@ -8427,20 +8455,12 @@
    "times": [],
    "places": [
     {
-     "place": "src/shared/mo_statistics.f90:783",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:1380",
+     "routine": "atm_energy_hint_vi"
     },
     {
-     "place": "src/shared/mo_statistics.f90:813",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
-    },
-    {
-     "place": "src/shared/mo_statistics.f90:1787",
-     "routine": "gather_sums_0d"
-    },
-    {
-     "place": "src/atm_phy_aes/mo_copy.f90:66",
-     "routine": "copy_i0d_to_i1d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:973",
+     "routine": "atm_energy_copy_2_1_hi_ti"
     }
    ],
    "status": "extracted"
@@ -8452,20 +8472,12 @@
    "times": [],
    "places": [
     {
-     "place": "src/shared/mo_statistics.f90:783",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:1380",
+     "routine": "atm_energy_hint_vi"
     },
     {
-     "place": "src/shared/mo_statistics.f90:813",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
-    },
-    {
-     "place": "src/shared/mo_statistics.f90:1787",
-     "routine": "gather_sums_0d"
-    },
-    {
-     "place": "src/atm_phy_aes/mo_copy.f90:66",
-     "routine": "copy_i0d_to_i1d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:974",
+     "routine": "atm_energy_copy_2_1_hi_ti"
     }
    ],
    "status": "extracted"
@@ -8477,20 +8489,12 @@
    "times": [],
    "places": [
     {
-     "place": "src/shared/mo_statistics.f90:783",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:1380",
+     "routine": "atm_energy_hint_vi"
     },
     {
-     "place": "src/shared/mo_statistics.f90:813",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
-    },
-    {
-     "place": "src/shared/mo_statistics.f90:1787",
-     "routine": "gather_sums_0d"
-    },
-    {
-     "place": "src/atm_phy_aes/mo_copy.f90:66",
-     "routine": "copy_i0d_to_i1d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:975",
+     "routine": "atm_energy_copy_2_1_hi_ti"
     }
    ],
    "status": "extracted"
@@ -8502,20 +8506,12 @@
    "times": [],
    "places": [
     {
-     "place": "src/shared/mo_statistics.f90:783",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:1380",
+     "routine": "atm_energy_hint_vi"
     },
     {
-     "place": "src/shared/mo_statistics.f90:813",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
-    },
-    {
-     "place": "src/shared/mo_statistics.f90:1787",
-     "routine": "gather_sums_0d"
-    },
-    {
-     "place": "src/atm_phy_aes/mo_copy.f90:66",
-     "routine": "copy_i0d_to_i1d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:976",
+     "routine": "atm_energy_copy_2_1_hi_ti"
     }
    ],
    "status": "extracted"
@@ -8558,8 +8554,8 @@
    ],
    "places": [
     {
-     "place": "externals/iconmath/src/horizontal/mo_lib_divrot.F90:2455",
-     "routine": "rot_vertex_ri_lib"
+     "place": "src/shr_horizontal/mo_math_divrot.f90:1324",
+     "routine": "rot_vertex_ri"
     },
     {
      "place": "src/atm_dyn_iconam/mo_velocity_advection.f90:219",
@@ -8828,8 +8824,8 @@
      "routine": "solve_nh"
     },
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_interpolation_scalar.F90:1058",
-     "routine": "cells2verts_scalar_dp_lib"
+     "place": "src/shr_horizontal/mo_icon_interpolation_scalar.f90:549",
+     "routine": "cells2verts_scalar_dp"
     },
     {
      "place": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1038",
@@ -8871,8 +8867,8 @@
      "routine": "solve_nh"
     },
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_interpolation_scalar.F90:1058",
-     "routine": "cells2verts_scalar_dp_lib"
+     "place": "src/shr_horizontal/mo_icon_interpolation_scalar.f90:549",
+     "routine": "cells2verts_scalar_dp"
     },
     {
      "place": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1047",
@@ -9139,8 +9135,8 @@
    ],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_interpolation_scalar.F90:1395",
-     "routine": "cells2verts_scalar_ri_lib"
+     "place": "src/shr_horizontal/mo_icon_interpolation_scalar.f90:783",
+     "routine": "cells2verts_scalar_ri"
     },
     {
      "place": "src/atm_dyn_iconam/mo_velocity_advection.f90:358",
@@ -9183,8 +9179,8 @@
    ],
    "places": [
     {
-     "place": "externals/iconmath/src/horizontal/mo_lib_divrot.F90:2455",
-     "routine": "rot_vertex_ri_lib"
+     "place": "src/shr_horizontal/mo_math_divrot.f90:1324",
+     "routine": "rot_vertex_ri"
     },
     {
      "place": "src/atm_dyn_iconam/mo_velocity_advection.f90:833",
@@ -10140,20 +10136,12 @@
    ],
    "places": [
     {
-     "place": "externals/iconmath/src/horizontal/mo_lib_divrot.F90:1660",
-     "routine": "div3d_lib"
+     "place": "src/shr_horizontal/mo_math_laplace.f90:198",
+     "routine": "nabla2_vec_atmos"
     },
     {
-     "place": "externals/iconmath/src/horizontal/mo_lib_divrot.F90:2342",
-     "routine": "rot_vertex_atmos_lib"
-    },
-    {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:418",
-     "routine": "rbf_vec_interpol_vertex_dp_lib"
-    },
-    {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:425",
-     "routine": "rbf_vec_interpol_vertex_dp_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:342",
+     "routine": "rbf_vec_interpol_vertex_wp"
     },
     {
      "place": "src/atm_dyn_iconam/mo_nh_diffusion.f90:446",
@@ -10170,6 +10158,14 @@
     {
      "place": "src/atm_dyn_iconam/mo_nh_diffusion.f90:535",
      "routine": "diffusion"
+    },
+    {
+     "place": "src/atm_dyn_iconam/mo_nh_diffusion.f90:603",
+     "routine": "diffusion"
+    },
+    {
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:143",
+     "routine": "rbf_vec_interpol_cell"
     }
    ],
    "status": "extracted"
@@ -10224,8 +10220,8 @@
    ],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_interpolation_scalar.F90:1058",
-     "routine": "cells2verts_scalar_dp_lib"
+     "place": "src/shr_horizontal/mo_icon_interpolation_scalar.f90:549",
+     "routine": "cells2verts_scalar_dp"
     },
     {
      "place": "src/atm_dyn_iconam/mo_nh_diffusion.f90:612",
@@ -10273,12 +10269,8 @@
      "routine": "diffusion"
     },
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_interpolation_vector.F90:132",
-     "routine": "edges2cells_vector_lib"
-    },
-    {
-     "place": "externals/iconmath/src/interpolation/mo_lib_interpolation_vector.F90:140",
-     "routine": "edges2cells_vector_lib"
+     "place": "src/shr_horizontal/mo_icon_interpolation_vector.f90:106",
+     "routine": "edges2cells_vector"
     }
    ],
    "status": "extracted"
@@ -11299,8 +11291,8 @@
    "times": [],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:803",
-     "routine": "rbf_vec_interpol_edge_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:519",
+     "routine": "rbf_vec_interpol_edge"
     },
     {
      "place": "src/advection/mo_advection_traj.f90:260",
@@ -11472,8 +11464,12 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:96",
-     "routine": "copy_i0d_to_i2d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:210",
+     "routine": "atm_energy_diag_d2"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:380",
+     "routine": "atm_energy_diag_p2"
     }
    ],
    "status": "extracted"
@@ -11485,8 +11481,12 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:96",
-     "routine": "copy_i0d_to_i2d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:211",
+     "routine": "atm_energy_diag_d2"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:381",
+     "routine": "atm_energy_diag_p2"
     }
    ],
    "status": "extracted"
@@ -11498,8 +11498,12 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:96",
-     "routine": "copy_i0d_to_i2d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:212",
+     "routine": "atm_energy_diag_d2"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:382",
+     "routine": "atm_energy_diag_p2"
     }
    ],
    "status": "extracted"
@@ -11511,8 +11515,12 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:96",
-     "routine": "copy_i0d_to_i2d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:213",
+     "routine": "atm_energy_diag_d2"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:383",
+     "routine": "atm_energy_diag_p2"
     }
    ],
    "status": "extracted"
@@ -11524,8 +11532,12 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:96",
-     "routine": "copy_i0d_to_i2d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:214",
+     "routine": "atm_energy_diag_d2"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:384",
+     "routine": "atm_energy_diag_p2"
     }
    ],
    "status": "extracted"
@@ -11537,8 +11549,12 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:66",
-     "routine": "copy_i0d_to_i1d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:216",
+     "routine": "atm_energy_diag_d2"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:386",
+     "routine": "atm_energy_diag_p2"
     }
    ],
    "status": "extracted"
@@ -11550,8 +11566,12 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:66",
-     "routine": "copy_i0d_to_i1d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:217",
+     "routine": "atm_energy_diag_d2"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:387",
+     "routine": "atm_energy_diag_p2"
     }
    ],
    "status": "extracted"
@@ -11563,8 +11583,12 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:66",
-     "routine": "copy_i0d_to_i1d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:218",
+     "routine": "atm_energy_diag_d2"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:388",
+     "routine": "atm_energy_diag_p2"
     }
    ],
    "status": "extracted"
@@ -11576,8 +11600,12 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:66",
-     "routine": "copy_i0d_to_i1d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:219",
+     "routine": "atm_energy_diag_d2"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:389",
+     "routine": "atm_energy_diag_p2"
     }
    ],
    "status": "extracted"
@@ -11589,8 +11617,12 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:66",
-     "routine": "copy_i0d_to_i1d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:220",
+     "routine": "atm_energy_diag_d2"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:390",
+     "routine": "atm_energy_diag_p2"
     }
    ],
    "status": "extracted"
@@ -11606,16 +11638,8 @@
      "routine": "atm_energy_hint_vr"
     },
     {
-     "place": "src/shared/mo_statistics.f90:783",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
-    },
-    {
-     "place": "src/shared/mo_statistics.f90:813",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
-    },
-    {
-     "place": "src/shared/mo_statistics.f90:1787",
-     "routine": "gather_sums_0d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:1366",
+     "routine": "atm_energy_hint_vr"
     }
    ],
    "status": "extracted"
@@ -11631,16 +11655,8 @@
      "routine": "atm_energy_hint_vr"
     },
     {
-     "place": "src/shared/mo_statistics.f90:783",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
-    },
-    {
-     "place": "src/shared/mo_statistics.f90:813",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
-    },
-    {
-     "place": "src/shared/mo_statistics.f90:1787",
-     "routine": "gather_sums_0d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:1366",
+     "routine": "atm_energy_hint_vr"
     }
    ],
    "status": "extracted"
@@ -11656,16 +11672,8 @@
      "routine": "atm_energy_hint_vr"
     },
     {
-     "place": "src/shared/mo_statistics.f90:783",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
-    },
-    {
-     "place": "src/shared/mo_statistics.f90:813",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
-    },
-    {
-     "place": "src/shared/mo_statistics.f90:1787",
-     "routine": "gather_sums_0d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:1366",
+     "routine": "atm_energy_hint_vr"
     }
    ],
    "status": "extracted"
@@ -11681,16 +11689,8 @@
      "routine": "atm_energy_hint_vr"
     },
     {
-     "place": "src/shared/mo_statistics.f90:783",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
-    },
-    {
-     "place": "src/shared/mo_statistics.f90:813",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
-    },
-    {
-     "place": "src/shared/mo_statistics.f90:1787",
-     "routine": "gather_sums_0d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:1366",
+     "routine": "atm_energy_hint_vr"
     }
    ],
    "status": "extracted"
@@ -11706,16 +11706,8 @@
      "routine": "atm_energy_hint_vr"
     },
     {
-     "place": "src/shared/mo_statistics.f90:783",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
-    },
-    {
-     "place": "src/shared/mo_statistics.f90:813",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
-    },
-    {
-     "place": "src/shared/mo_statistics.f90:1787",
-     "routine": "gather_sums_0d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:1366",
+     "routine": "atm_energy_hint_vr"
     }
    ],
    "status": "extracted"
@@ -11727,16 +11719,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/shared/mo_statistics.f90:783",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
-    },
-    {
-     "place": "src/shared/mo_statistics.f90:813",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
-    },
-    {
-     "place": "src/shared/mo_statistics.f90:1787",
-     "routine": "gather_sums_0d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:1380",
+     "routine": "atm_energy_hint_vi"
     }
    ],
    "status": "extracted"
@@ -11748,16 +11732,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/shared/mo_statistics.f90:783",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
-    },
-    {
-     "place": "src/shared/mo_statistics.f90:813",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
-    },
-    {
-     "place": "src/shared/mo_statistics.f90:1787",
-     "routine": "gather_sums_0d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:1380",
+     "routine": "atm_energy_hint_vi"
     }
    ],
    "status": "extracted"
@@ -11769,16 +11745,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/shared/mo_statistics.f90:783",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
-    },
-    {
-     "place": "src/shared/mo_statistics.f90:813",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
-    },
-    {
-     "place": "src/shared/mo_statistics.f90:1787",
-     "routine": "gather_sums_0d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:1380",
+     "routine": "atm_energy_hint_vi"
     }
    ],
    "status": "extracted"
@@ -11790,16 +11758,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/shared/mo_statistics.f90:783",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
-    },
-    {
-     "place": "src/shared/mo_statistics.f90:813",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
-    },
-    {
-     "place": "src/shared/mo_statistics.f90:1787",
-     "routine": "gather_sums_0d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:1380",
+     "routine": "atm_energy_hint_vi"
     }
    ],
    "status": "extracted"
@@ -11811,16 +11771,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/shared/mo_statistics.f90:783",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
-    },
-    {
-     "place": "src/shared/mo_statistics.f90:813",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
-    },
-    {
-     "place": "src/shared/mo_statistics.f90:1787",
-     "routine": "gather_sums_0d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:1380",
+     "routine": "atm_energy_hint_vi"
     }
    ],
    "status": "extracted"
@@ -12092,8 +12044,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:96",
-     "routine": "copy_i0d_to_i2d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:997",
+     "routine": "atm_energy_copy_2_3_3d_vi"
     }
    ],
    "status": "extracted"
@@ -12105,8 +12057,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:96",
-     "routine": "copy_i0d_to_i2d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:998",
+     "routine": "atm_energy_copy_2_3_3d_vi"
     }
    ],
    "status": "extracted"
@@ -12118,8 +12070,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:96",
-     "routine": "copy_i0d_to_i2d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:999",
+     "routine": "atm_energy_copy_2_3_3d_vi"
     }
    ],
    "status": "extracted"
@@ -12131,8 +12083,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:96",
-     "routine": "copy_i0d_to_i2d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:1000",
+     "routine": "atm_energy_copy_2_3_3d_vi"
     }
    ],
    "status": "extracted"
@@ -12144,8 +12096,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:96",
-     "routine": "copy_i0d_to_i2d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:1001",
+     "routine": "atm_energy_copy_2_3_3d_vi"
     }
    ],
    "status": "extracted"
@@ -12157,8 +12109,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:66",
-     "routine": "copy_i0d_to_i1d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:1005",
+     "routine": "atm_energy_copy_2_3_3d_vi"
     }
    ],
    "status": "extracted"
@@ -12170,8 +12122,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:66",
-     "routine": "copy_i0d_to_i1d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:1006",
+     "routine": "atm_energy_copy_2_3_3d_vi"
     }
    ],
    "status": "extracted"
@@ -12183,8 +12135,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:66",
-     "routine": "copy_i0d_to_i1d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:1007",
+     "routine": "atm_energy_copy_2_3_3d_vi"
     }
    ],
    "status": "extracted"
@@ -12196,8 +12148,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:66",
-     "routine": "copy_i0d_to_i1d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:1008",
+     "routine": "atm_energy_copy_2_3_3d_vi"
     }
    ],
    "status": "extracted"
@@ -12209,8 +12161,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:66",
-     "routine": "copy_i0d_to_i1d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:1009",
+     "routine": "atm_energy_copy_2_3_3d_vi"
     }
    ],
    "status": "extracted"
@@ -12222,8 +12174,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:66",
-     "routine": "copy_i0d_to_i1d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:1030",
+     "routine": "atm_energy_copy_2_3_hi_ti"
     }
    ],
    "status": "extracted"
@@ -12235,8 +12187,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:66",
-     "routine": "copy_i0d_to_i1d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:1031",
+     "routine": "atm_energy_copy_2_3_hi_ti"
     }
    ],
    "status": "extracted"
@@ -12248,8 +12200,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:66",
-     "routine": "copy_i0d_to_i1d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:1032",
+     "routine": "atm_energy_copy_2_3_hi_ti"
     }
    ],
    "status": "extracted"
@@ -12261,8 +12213,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:66",
-     "routine": "copy_i0d_to_i1d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:1033",
+     "routine": "atm_energy_copy_2_3_hi_ti"
     }
    ],
    "status": "extracted"
@@ -12274,8 +12226,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:66",
-     "routine": "copy_i0d_to_i1d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:1034",
+     "routine": "atm_energy_copy_2_3_hi_ti"
     }
    ],
    "status": "extracted"
@@ -12287,8 +12239,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:66",
-     "routine": "copy_i0d_to_i1d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:1038",
+     "routine": "atm_energy_copy_2_3_hi_ti"
     }
    ],
    "status": "extracted"
@@ -12300,8 +12252,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:66",
-     "routine": "copy_i0d_to_i1d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:1039",
+     "routine": "atm_energy_copy_2_3_hi_ti"
     }
    ],
    "status": "extracted"
@@ -12313,8 +12265,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:66",
-     "routine": "copy_i0d_to_i1d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:1040",
+     "routine": "atm_energy_copy_2_3_hi_ti"
     }
    ],
    "status": "extracted"
@@ -12326,8 +12278,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:66",
-     "routine": "copy_i0d_to_i1d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:1041",
+     "routine": "atm_energy_copy_2_3_hi_ti"
     }
    ],
    "status": "extracted"
@@ -12339,8 +12291,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:66",
-     "routine": "copy_i0d_to_i1d"
+     "place": "src/atm_phy_aes/mo_atm_energy_diag.f90:1042",
+     "routine": "atm_energy_copy_2_3_hi_ti"
     }
    ],
    "status": "extracted"
@@ -13145,12 +13097,8 @@
    ],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:145",
-     "routine": "rbf_vec_interpol_cell_lib"
-    },
-    {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:155",
-     "routine": "rbf_vec_interpol_cell_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:143",
+     "routine": "rbf_vec_interpol_cell"
     }
    ],
    "status": "extracted"
@@ -13162,8 +13110,8 @@
    "times": [],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:145",
-     "routine": "rbf_vec_interpol_cell_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:143",
+     "routine": "rbf_vec_interpol_cell"
     }
    ],
    "status": "extracted"
@@ -13175,8 +13123,8 @@
    "times": [],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:155",
-     "routine": "rbf_vec_interpol_cell_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:143",
+     "routine": "rbf_vec_interpol_cell"
     }
    ],
    "status": "extracted"
@@ -13373,8 +13321,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:96",
-     "routine": "copy_i0d_to_i2d"
+     "place": "src/atm_phy_aes/mo_interface_cloud_mig.f90:119",
+     "routine": "interface_cloud_mig"
     },
     {
      "place": "src/atm_phy_aes/mo_aes_thermo.f90:124",
@@ -13414,8 +13362,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:96",
-     "routine": "copy_i0d_to_i2d"
+     "place": "src/atm_phy_aes/mo_interface_cloud_mig.f90:120",
+     "routine": "interface_cloud_mig"
     },
     {
      "place": "src/atm_phy_aes/mo_cloud_mig/mo_aes_graupel.f90:276",
@@ -13443,8 +13391,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:96",
-     "routine": "copy_i0d_to_i2d"
+     "place": "src/atm_phy_aes/mo_interface_cloud_mig.f90:121",
+     "routine": "interface_cloud_mig"
     },
     {
      "place": "src/atm_phy_aes/mo_cloud_mig/mo_cloud_mig.f90:124",
@@ -13468,8 +13416,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:96",
-     "routine": "copy_i0d_to_i2d"
+     "place": "src/atm_phy_aes/mo_interface_cloud_mig.f90:122",
+     "routine": "interface_cloud_mig"
     },
     {
      "place": "src/atm_phy_aes/mo_cloud_mig/mo_cloud_mig.f90:125",
@@ -13493,8 +13441,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:96",
-     "routine": "copy_i0d_to_i2d"
+     "place": "src/atm_phy_aes/mo_interface_cloud_mig.f90:123",
+     "routine": "interface_cloud_mig"
     },
     {
      "place": "src/atm_phy_aes/mo_cloud_mig/mo_cloud_mig.f90:126",
@@ -13518,8 +13466,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:96",
-     "routine": "copy_i0d_to_i2d"
+     "place": "src/atm_phy_aes/mo_interface_cloud_mig.f90:124",
+     "routine": "interface_cloud_mig"
     },
     {
      "place": "src/atm_phy_aes/mo_cloud_mig/mo_cloud_mig.f90:127",
@@ -13547,8 +13495,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:96",
-     "routine": "copy_i0d_to_i2d"
+     "place": "src/atm_phy_aes/mo_interface_cloud_mig.f90:125",
+     "routine": "interface_cloud_mig"
     },
     {
      "place": "src/atm_phy_aes/mo_cloud_mig/mo_cloud_mig.f90:128",
@@ -13572,8 +13520,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:96",
-     "routine": "copy_i0d_to_i2d"
+     "place": "src/atm_phy_aes/mo_interface_cloud_mig.f90:126",
+     "routine": "interface_cloud_mig"
     },
     {
      "place": "src/atm_phy_aes/mo_cloud_mig/mo_cloud_mig.f90:129",
@@ -13601,8 +13549,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:96",
-     "routine": "copy_i0d_to_i2d"
+     "place": "src/atm_phy_aes/mo_interface_cloud_mig.f90:127",
+     "routine": "interface_cloud_mig"
     },
     {
      "place": "src/atm_phy_aes/mo_cloud_mig/mo_cloud_mig.f90:130",
@@ -13682,8 +13630,12 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:96",
-     "routine": "copy_i0d_to_i2d"
+     "place": "src/atm_phy_aes/mo_interface_cloud_mig.f90:178",
+     "routine": "interface_cloud_mig"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_interface_cloud_mig.f90:253",
+     "routine": "interface_cloud_mig"
     }
    ],
    "status": "extracted"
@@ -13695,8 +13647,12 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:96",
-     "routine": "copy_i0d_to_i2d"
+     "place": "src/atm_phy_aes/mo_interface_cloud_mig.f90:179",
+     "routine": "interface_cloud_mig"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_interface_cloud_mig.f90:254",
+     "routine": "interface_cloud_mig"
     }
    ],
    "status": "extracted"
@@ -13708,8 +13664,12 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:96",
-     "routine": "copy_i0d_to_i2d"
+     "place": "src/atm_phy_aes/mo_interface_cloud_mig.f90:180",
+     "routine": "interface_cloud_mig"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_interface_cloud_mig.f90:255",
+     "routine": "interface_cloud_mig"
     }
    ],
    "status": "extracted"
@@ -13721,8 +13681,12 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:96",
-     "routine": "copy_i0d_to_i2d"
+     "place": "src/atm_phy_aes/mo_interface_cloud_mig.f90:181",
+     "routine": "interface_cloud_mig"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_interface_cloud_mig.f90:256",
+     "routine": "interface_cloud_mig"
     }
    ],
    "status": "extracted"
@@ -13734,8 +13698,12 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:96",
-     "routine": "copy_i0d_to_i2d"
+     "place": "src/atm_phy_aes/mo_interface_cloud_mig.f90:182",
+     "routine": "interface_cloud_mig"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_interface_cloud_mig.f90:257",
+     "routine": "interface_cloud_mig"
     }
    ],
    "status": "extracted"
@@ -13747,8 +13715,12 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:96",
-     "routine": "copy_i0d_to_i2d"
+     "place": "src/atm_phy_aes/mo_interface_cloud_mig.f90:183",
+     "routine": "interface_cloud_mig"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_interface_cloud_mig.f90:258",
+     "routine": "interface_cloud_mig"
     }
    ],
    "status": "extracted"
@@ -13760,8 +13732,12 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:96",
-     "routine": "copy_i0d_to_i2d"
+     "place": "src/atm_phy_aes/mo_interface_cloud_mig.f90:184",
+     "routine": "interface_cloud_mig"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_interface_cloud_mig.f90:259",
+     "routine": "interface_cloud_mig"
     }
    ],
    "status": "extracted"
@@ -13773,8 +13749,12 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:66",
-     "routine": "copy_i0d_to_i1d"
+     "place": "src/atm_phy_aes/mo_interface_cloud_mig.f90:186",
+     "routine": "interface_cloud_mig"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_interface_cloud_mig.f90:261",
+     "routine": "interface_cloud_mig"
     }
    ],
    "status": "extracted"
@@ -13786,8 +13766,12 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:66",
-     "routine": "copy_i0d_to_i1d"
+     "place": "src/atm_phy_aes/mo_interface_cloud_mig.f90:187",
+     "routine": "interface_cloud_mig"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_interface_cloud_mig.f90:262",
+     "routine": "interface_cloud_mig"
     }
    ],
    "status": "extracted"
@@ -13799,8 +13783,12 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:66",
-     "routine": "copy_i0d_to_i1d"
+     "place": "src/atm_phy_aes/mo_interface_cloud_mig.f90:188",
+     "routine": "interface_cloud_mig"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_interface_cloud_mig.f90:263",
+     "routine": "interface_cloud_mig"
     }
    ],
    "status": "extracted"
@@ -13812,8 +13800,12 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:66",
-     "routine": "copy_i0d_to_i1d"
+     "place": "src/atm_phy_aes/mo_interface_cloud_mig.f90:189",
+     "routine": "interface_cloud_mig"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_interface_cloud_mig.f90:264",
+     "routine": "interface_cloud_mig"
     }
    ],
    "status": "extracted"
@@ -13825,8 +13817,12 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:66",
-     "routine": "copy_i0d_to_i1d"
+     "place": "src/atm_phy_aes/mo_interface_cloud_mig.f90:190",
+     "routine": "interface_cloud_mig"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_interface_cloud_mig.f90:265",
+     "routine": "interface_cloud_mig"
     }
    ],
    "status": "extracted"
@@ -13838,8 +13834,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:96",
-     "routine": "copy_i0d_to_i2d"
+     "place": "src/atm_phy_aes/mo_interface_cloud_mig.f90:196",
+     "routine": "interface_cloud_mig"
     }
    ],
    "status": "extracted"
@@ -13851,8 +13847,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:96",
-     "routine": "copy_i0d_to_i2d"
+     "place": "src/atm_phy_aes/mo_interface_cloud_mig.f90:197",
+     "routine": "interface_cloud_mig"
     }
    ],
    "status": "extracted"
@@ -13864,8 +13860,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:96",
-     "routine": "copy_i0d_to_i2d"
+     "place": "src/atm_phy_aes/mo_interface_cloud_mig.f90:198",
+     "routine": "interface_cloud_mig"
     }
    ],
    "status": "extracted"
@@ -13877,8 +13873,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:96",
-     "routine": "copy_i0d_to_i2d"
+     "place": "src/atm_phy_aes/mo_interface_cloud_mig.f90:199",
+     "routine": "interface_cloud_mig"
     }
    ],
    "status": "extracted"
@@ -13890,8 +13886,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:96",
-     "routine": "copy_i0d_to_i2d"
+     "place": "src/atm_phy_aes/mo_interface_cloud_mig.f90:200",
+     "routine": "interface_cloud_mig"
     }
    ],
    "status": "extracted"
@@ -13903,8 +13899,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:96",
-     "routine": "copy_i0d_to_i2d"
+     "place": "src/atm_phy_aes/mo_interface_cloud_mig.f90:201",
+     "routine": "interface_cloud_mig"
     }
    ],
    "status": "extracted"
@@ -13916,8 +13912,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/atm_phy_aes/mo_copy.f90:96",
-     "routine": "copy_i0d_to_i2d"
+     "place": "src/atm_phy_aes/mo_interface_cloud_mig.f90:202",
+     "routine": "interface_cloud_mig"
     }
    ],
    "status": "extracted"
@@ -15910,8 +15906,8 @@
      "routine": "compute_diagnostics"
     },
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:418",
-     "routine": "rbf_vec_interpol_vertex_dp_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:342",
+     "routine": "rbf_vec_interpol_vertex_wp"
     }
    ],
    "status": "extracted"
@@ -15927,8 +15923,8 @@
      "routine": "compute_diagnostics"
     },
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:425",
-     "routine": "rbf_vec_interpol_vertex_dp_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:342",
+     "routine": "rbf_vec_interpol_vertex_wp"
     }
    ],
    "status": "extracted"
@@ -15944,8 +15940,8 @@
      "routine": "compute_diagnostics"
     },
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_interpolation_scalar.F90:1058",
-     "routine": "cells2verts_scalar_dp_lib"
+     "place": "src/shr_horizontal/mo_icon_interpolation_scalar.f90:549",
+     "routine": "cells2verts_scalar_dp"
     }
    ],
    "status": "extracted"
@@ -15957,12 +15953,12 @@
    "times": [],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_interpolation_scalar.F90:1058",
-     "routine": "cells2verts_scalar_dp_lib"
+     "place": "src/shr_horizontal/mo_icon_interpolation_scalar.f90:549",
+     "routine": "cells2verts_scalar_dp"
     },
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_interpolation_scalar.F90:319",
-     "routine": "cells2edges_scalar_dp_lib"
+     "place": "src/shr_horizontal/mo_icon_interpolation_scalar.f90:240",
+     "routine": "cells2edges_scalar"
     },
     {
      "place": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1345",
@@ -15982,8 +15978,8 @@
    "times": [],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_interpolation_scalar.F90:319",
-     "routine": "cells2edges_scalar_dp_lib"
+     "place": "src/shr_horizontal/mo_icon_interpolation_scalar.f90:240",
+     "routine": "cells2edges_scalar"
     }
    ],
    "status": "extracted"
@@ -16016,8 +16012,8 @@
    "times": [],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:803",
-     "routine": "rbf_vec_interpol_edge_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:519",
+     "routine": "rbf_vec_interpol_edge"
     }
    ],
    "status": "extracted"
@@ -16126,8 +16122,8 @@
      "routine": "compute_diagnostics"
     },
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_interpolation_scalar.F90:1058",
-     "routine": "cells2verts_scalar_dp_lib"
+     "place": "src/shr_horizontal/mo_icon_interpolation_scalar.f90:549",
+     "routine": "cells2verts_scalar_dp"
     },
     {
      "place": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1727",
@@ -16164,8 +16160,8 @@
      "routine": "compute_diagnostics"
     },
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_interpolation_scalar.F90:319",
-     "routine": "cells2edges_scalar_dp_lib"
+     "place": "src/shr_horizontal/mo_icon_interpolation_scalar.f90:240",
+     "routine": "cells2edges_scalar"
     },
     {
      "place": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1767",
@@ -18734,8 +18730,8 @@
      "routine": "compute_diffusion_temperature"
     },
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_interpolation_scalar.F90:319",
-     "routine": "cells2edges_scalar_dp_lib"
+     "place": "src/shr_horizontal/mo_icon_interpolation_scalar.f90:240",
+     "routine": "cells2edges_scalar"
     }
    ],
    "status": "extracted"
@@ -18938,8 +18934,8 @@
      "routine": "compute_diffusion_hor_wind"
     },
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:145",
-     "routine": "rbf_vec_interpol_cell_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:143",
+     "routine": "rbf_vec_interpol_cell"
     }
    ],
    "status": "extracted"
@@ -18955,8 +18951,8 @@
      "routine": "compute_diffusion_hor_wind"
     },
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:155",
-     "routine": "rbf_vec_interpol_cell_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:143",
+     "routine": "rbf_vec_interpol_cell"
     }
    ],
    "status": "extracted"
@@ -22476,8 +22472,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/shared/mo_statistics.f90:813",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
+     "place": "src/atm_phy_aes/mo_aes_diagnostics.f90:53",
+     "routine": "aes_global_diagnostics"
     }
    ],
    "status": "extracted"
@@ -22502,8 +22498,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/shared/mo_statistics.f90:813",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
+     "place": "src/atm_phy_aes/mo_aes_diagnostics.f90:63",
+     "routine": "aes_global_diagnostics"
     },
     {
      "place": "src/atm_phy_aes/mo_aes_diagnostics.f90:155",
@@ -22532,8 +22528,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/shared/mo_statistics.f90:813",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
+     "place": "src/atm_phy_aes/mo_aes_diagnostics.f90:73",
+     "routine": "aes_global_diagnostics"
     },
     {
      "place": "src/atm_phy_aes/mo_aes_diagnostics.f90:155",
@@ -22562,8 +22558,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/shared/mo_statistics.f90:813",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
+     "place": "src/atm_phy_aes/mo_aes_diagnostics.f90:83",
+     "routine": "aes_global_diagnostics"
     },
     {
      "place": "src/atm_phy_aes/mo_aes_diagnostics.f90:155",
@@ -22592,8 +22588,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/shared/mo_statistics.f90:813",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
+     "place": "src/atm_phy_aes/mo_aes_diagnostics.f90:93",
+     "routine": "aes_global_diagnostics"
     },
     {
      "place": "src/atm_phy_aes/mo_aes_diagnostics.f90:310",
@@ -22622,8 +22618,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/shared/mo_statistics.f90:813",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
+     "place": "src/atm_phy_aes/mo_aes_diagnostics.f90:103",
+     "routine": "aes_global_diagnostics"
     },
     {
      "place": "src/atm_phy_aes/mo_aes_diagnostics.f90:310",
@@ -22816,8 +22812,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/shared/mo_statistics.f90:813",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
+     "place": "src/atm_phy_aes/mo_aes_diagnostics.f90:220",
+     "routine": "aes_global_diagnostics"
     }
    ],
    "status": "extracted"
@@ -22842,8 +22838,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/shared/mo_statistics.f90:813",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
+     "place": "src/atm_phy_aes/mo_aes_diagnostics.f90:229",
+     "routine": "aes_global_diagnostics"
     }
    ],
    "status": "extracted"
@@ -22868,8 +22864,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/shared/mo_statistics.f90:813",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
+     "place": "src/atm_phy_aes/mo_aes_diagnostics.f90:239",
+     "routine": "aes_global_diagnostics"
     }
    ],
    "status": "extracted"
@@ -22894,8 +22890,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/shared/mo_statistics.f90:813",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
+     "place": "src/atm_phy_aes/mo_aes_diagnostics.f90:249",
+     "routine": "aes_global_diagnostics"
     }
    ],
    "status": "extracted"
@@ -22920,8 +22916,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/shared/mo_statistics.f90:813",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
+     "place": "src/atm_phy_aes/mo_aes_diagnostics.f90:258",
+     "routine": "aes_global_diagnostics"
     }
    ],
    "status": "extracted"
@@ -22946,8 +22942,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/shared/mo_statistics.f90:813",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
+     "place": "src/atm_phy_aes/mo_aes_diagnostics.f90:267",
+     "routine": "aes_global_diagnostics"
     }
    ],
    "status": "extracted"
@@ -22972,8 +22968,8 @@
    "times": [],
    "places": [
     {
-     "place": "src/shared/mo_statistics.f90:813",
-     "routine": "levelhorizontalsum_3d_inrange_2dweights"
+     "place": "src/atm_phy_aes/mo_aes_diagnostics.f90:276",
+     "routine": "aes_global_diagnostics"
     }
    ],
    "status": "extracted"
@@ -23338,20 +23334,16 @@
    ],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:145",
-     "routine": "rbf_vec_interpol_cell_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:143",
+     "routine": "rbf_vec_interpol_cell"
     },
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:155",
-     "routine": "rbf_vec_interpol_cell_lib"
+     "place": "src/shr_horizontal/mo_math_divrot.f90:1155",
+     "routine": "div_avg"
     },
     {
-     "place": "externals/iconmath/src/horizontal/mo_lib_divrot.F90:2081",
-     "routine": "div_avg_lib"
-    },
-    {
-     "place": "externals/iconmath/src/horizontal/mo_lib_divrot.F90:2342",
-     "routine": "rot_vertex_atmos_lib"
+     "place": "src/shr_horizontal/mo_math_divrot.f90:1245",
+     "routine": "rot_vertex_atmos"
     }
    ],
    "status": "extracted"
@@ -23363,8 +23355,8 @@
    "times": [],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:145",
-     "routine": "rbf_vec_interpol_cell_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:143",
+     "routine": "rbf_vec_interpol_cell"
     }
    ],
    "status": "extracted"
@@ -23376,8 +23368,8 @@
    "times": [],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:155",
-     "routine": "rbf_vec_interpol_cell_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:143",
+     "routine": "rbf_vec_interpol_cell"
     }
    ],
    "status": "extracted"
@@ -23389,12 +23381,8 @@
    "times": [],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:145",
-     "routine": "rbf_vec_interpol_cell_lib"
-    },
-    {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:155",
-     "routine": "rbf_vec_interpol_cell_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:143",
+     "routine": "rbf_vec_interpol_cell"
     }
    ],
    "status": "extracted"
@@ -23406,8 +23394,8 @@
    "times": [],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:145",
-     "routine": "rbf_vec_interpol_cell_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:143",
+     "routine": "rbf_vec_interpol_cell"
     }
    ],
    "status": "extracted"
@@ -23419,8 +23407,8 @@
    "times": [],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:155",
-     "routine": "rbf_vec_interpol_cell_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:143",
+     "routine": "rbf_vec_interpol_cell"
     }
    ],
    "status": "extracted"
@@ -23432,12 +23420,8 @@
    "times": [],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:145",
-     "routine": "rbf_vec_interpol_cell_lib"
-    },
-    {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:155",
-     "routine": "rbf_vec_interpol_cell_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:143",
+     "routine": "rbf_vec_interpol_cell"
     }
    ],
    "status": "extracted"
@@ -23449,8 +23433,8 @@
    "times": [],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:145",
-     "routine": "rbf_vec_interpol_cell_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:143",
+     "routine": "rbf_vec_interpol_cell"
     }
    ],
    "status": "extracted"
@@ -23462,8 +23446,8 @@
    "times": [],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:155",
-     "routine": "rbf_vec_interpol_cell_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:143",
+     "routine": "rbf_vec_interpol_cell"
     }
    ],
    "status": "extracted"
@@ -23475,12 +23459,8 @@
    "times": [],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:145",
-     "routine": "rbf_vec_interpol_cell_lib"
-    },
-    {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:155",
-     "routine": "rbf_vec_interpol_cell_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:143",
+     "routine": "rbf_vec_interpol_cell"
     }
    ],
    "status": "extracted"
@@ -23492,8 +23472,8 @@
    "times": [],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:145",
-     "routine": "rbf_vec_interpol_cell_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:143",
+     "routine": "rbf_vec_interpol_cell"
     }
    ],
    "status": "extracted"
@@ -23505,8 +23485,8 @@
    "times": [],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:155",
-     "routine": "rbf_vec_interpol_cell_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:143",
+     "routine": "rbf_vec_interpol_cell"
     }
    ],
    "status": "extracted"
@@ -23518,12 +23498,8 @@
    "times": [],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:145",
-     "routine": "rbf_vec_interpol_cell_lib"
-    },
-    {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:155",
-     "routine": "rbf_vec_interpol_cell_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:143",
+     "routine": "rbf_vec_interpol_cell"
     }
    ],
    "status": "extracted"
@@ -23535,8 +23511,8 @@
    "times": [],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:145",
-     "routine": "rbf_vec_interpol_cell_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:143",
+     "routine": "rbf_vec_interpol_cell"
     }
    ],
    "status": "extracted"
@@ -23548,8 +23524,8 @@
    "times": [],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:155",
-     "routine": "rbf_vec_interpol_cell_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:143",
+     "routine": "rbf_vec_interpol_cell"
     }
    ],
    "status": "extracted"
@@ -23561,12 +23537,8 @@
    "times": [],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:145",
-     "routine": "rbf_vec_interpol_cell_lib"
-    },
-    {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:155",
-     "routine": "rbf_vec_interpol_cell_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:143",
+     "routine": "rbf_vec_interpol_cell"
     }
    ],
    "status": "extracted"
@@ -23578,8 +23550,8 @@
    "times": [],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:145",
-     "routine": "rbf_vec_interpol_cell_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:143",
+     "routine": "rbf_vec_interpol_cell"
     }
    ],
    "status": "extracted"
@@ -23591,8 +23563,8 @@
    "times": [],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:155",
-     "routine": "rbf_vec_interpol_cell_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:143",
+     "routine": "rbf_vec_interpol_cell"
     }
    ],
    "status": "extracted"
@@ -23604,12 +23576,8 @@
    "times": [],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:145",
-     "routine": "rbf_vec_interpol_cell_lib"
-    },
-    {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:155",
-     "routine": "rbf_vec_interpol_cell_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:143",
+     "routine": "rbf_vec_interpol_cell"
     }
    ],
    "status": "extracted"
@@ -23621,8 +23589,8 @@
    "times": [],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:145",
-     "routine": "rbf_vec_interpol_cell_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:143",
+     "routine": "rbf_vec_interpol_cell"
     }
    ],
    "status": "extracted"
@@ -23634,8 +23602,8 @@
    "times": [],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:155",
-     "routine": "rbf_vec_interpol_cell_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:143",
+     "routine": "rbf_vec_interpol_cell"
     }
    ],
    "status": "extracted"
@@ -23647,12 +23615,8 @@
    "times": [],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:145",
-     "routine": "rbf_vec_interpol_cell_lib"
-    },
-    {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:155",
-     "routine": "rbf_vec_interpol_cell_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:143",
+     "routine": "rbf_vec_interpol_cell"
     }
    ],
    "status": "extracted"
@@ -23664,8 +23628,8 @@
    "times": [],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:145",
-     "routine": "rbf_vec_interpol_cell_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:143",
+     "routine": "rbf_vec_interpol_cell"
     }
    ],
    "status": "extracted"
@@ -23677,8 +23641,8 @@
    "times": [],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:155",
-     "routine": "rbf_vec_interpol_cell_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:143",
+     "routine": "rbf_vec_interpol_cell"
     }
    ],
    "status": "extracted"
@@ -23690,12 +23654,8 @@
    "times": [],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:145",
-     "routine": "rbf_vec_interpol_cell_lib"
-    },
-    {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:155",
-     "routine": "rbf_vec_interpol_cell_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:143",
+     "routine": "rbf_vec_interpol_cell"
     }
    ],
    "status": "extracted"
@@ -23707,8 +23667,8 @@
    "times": [],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:145",
-     "routine": "rbf_vec_interpol_cell_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:143",
+     "routine": "rbf_vec_interpol_cell"
     }
    ],
    "status": "extracted"
@@ -23720,8 +23680,8 @@
    "times": [],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:155",
-     "routine": "rbf_vec_interpol_cell_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:143",
+     "routine": "rbf_vec_interpol_cell"
     }
    ],
    "status": "extracted"
@@ -23733,12 +23693,8 @@
    "times": [],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:145",
-     "routine": "rbf_vec_interpol_cell_lib"
-    },
-    {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:155",
-     "routine": "rbf_vec_interpol_cell_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:143",
+     "routine": "rbf_vec_interpol_cell"
     }
    ],
    "status": "extracted"
@@ -23750,8 +23706,8 @@
    "times": [],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:145",
-     "routine": "rbf_vec_interpol_cell_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:143",
+     "routine": "rbf_vec_interpol_cell"
     }
    ],
    "status": "extracted"
@@ -23763,8 +23719,8 @@
    "times": [],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:155",
-     "routine": "rbf_vec_interpol_cell_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:143",
+     "routine": "rbf_vec_interpol_cell"
     }
    ],
    "status": "extracted"
@@ -23776,12 +23732,8 @@
    "times": [],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:145",
-     "routine": "rbf_vec_interpol_cell_lib"
-    },
-    {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:155",
-     "routine": "rbf_vec_interpol_cell_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:143",
+     "routine": "rbf_vec_interpol_cell"
     }
    ],
    "status": "extracted"
@@ -23793,8 +23745,8 @@
    "times": [],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:145",
-     "routine": "rbf_vec_interpol_cell_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:143",
+     "routine": "rbf_vec_interpol_cell"
     }
    ],
    "status": "extracted"
@@ -23806,8 +23758,8 @@
    "times": [],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:155",
-     "routine": "rbf_vec_interpol_cell_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:143",
+     "routine": "rbf_vec_interpol_cell"
     }
    ],
    "status": "extracted"
@@ -23819,8 +23771,8 @@
    "times": [],
    "places": [
     {
-     "place": "externals/iconmath/src/horizontal/mo_lib_divrot.F90:2208",
-     "routine": "div_avg_lib"
+     "place": "src/shr_horizontal/mo_math_divrot.f90:1155",
+     "routine": "div_avg"
     }
    ],
    "status": "extracted"
@@ -23832,8 +23784,8 @@
    "times": [],
    "places": [
     {
-     "place": "externals/iconmath/src/horizontal/mo_lib_divrot.F90:2342",
-     "routine": "rot_vertex_atmos_lib"
+     "place": "src/shr_horizontal/mo_math_divrot.f90:1245",
+     "routine": "rot_vertex_atmos"
     }
    ],
    "status": "extracted"
@@ -23845,8 +23797,8 @@
    "times": [],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_interpolation_scalar.F90:1502",
-     "routine": "verts2cells_scalar_lib"
+     "place": "src/shr_horizontal/mo_icon_interpolation_scalar.f90:840",
+     "routine": "verts2cells_scalar"
     }
    ],
    "status": "extracted"
@@ -24186,16 +24138,16 @@
      "routine": "compute_field_omega"
     },
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_interpolation_scalar.F90:1058",
-     "routine": "cells2verts_scalar_dp_lib"
+     "place": "src/shr_horizontal/mo_icon_interpolation_scalar.f90:549",
+     "routine": "cells2verts_scalar_dp"
     },
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_interpolation_scalar.F90:319",
-     "routine": "cells2edges_scalar_dp_lib"
+     "place": "src/shr_horizontal/mo_icon_interpolation_scalar.f90:240",
+     "routine": "cells2edges_scalar"
     },
     {
-     "place": "externals/iconmath/src/horizontal/mo_lib_gradients.F90:152",
-     "routine": "grad_fd_norm_lib"
+     "place": "src/shr_horizontal/mo_math_gradients.f90:149",
+     "routine": "grad_fd_norm"
     }
    ],
    "status": "extracted"
@@ -24243,8 +24195,8 @@
    ],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:803",
-     "routine": "rbf_vec_interpol_edge_lib"
+     "place": "src/shr_horizontal/mo_intp_rbf.f90:519",
+     "routine": "rbf_vec_interpol_edge"
     },
     {
      "place": "src/atm_phy_nwp/mo_opt_nwp_diagnostics.f90:627",
@@ -24260,8 +24212,8 @@
    "times": [],
    "places": [
     {
-     "place": "externals/iconmath/src/interpolation/mo_lib_interpolation_scalar.F90:147",
-     "routine": "verts2edges_scalar_lib"
+     "place": "src/shr_horizontal/mo_icon_interpolation_scalar.f90:126",
+     "routine": "verts2edges_scalar"
     }
    ],
    "status": "extracted"

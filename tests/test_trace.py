@@ -15,7 +15,12 @@ CONTAINS
   SUBROUTINE step()
     CALL first(state%a, state%b)
     CALL second(state)
+    CALL helper(state%a)
   END SUBROUTINE step
+  SUBROUTINE helper(x)
+    REAL, INTENT(INOUT) :: x(:)
+    x(:) = 0.
+  END SUBROUTINE helper
   SUBROUTINE first(x, y)
     REAL, INTENT(IN)  :: x(:)
     REAL, INTENT(OUT) :: y(:)
@@ -48,6 +53,7 @@ def test_reads_and_writes(tmp_path):
         "dispatch": {},
         "unroll": {},
         "ignore_calls": "timer_.*",
+        "report_at_caller": "mo_small.helper",
         "effects": {},
         "states": {"state": {"path": ["state"]}},
         "processes": [{"id": "one", "enter": ["first"]}, {"id": "two", "enter": ["second"]}],
@@ -56,4 +62,13 @@ def test_reads_and_writes(tmp_path):
     tracer.run(module="mo_small", routine="step", process="other")
     found = {(e.process, e.kind, e.location.path[-1]) for e in tracer.events if len(e.location.path) == 2}
     # b is read back after it was overwritten, d is switched off
-    assert found == {("one", "read", "a"), ("one", "write", "b"), ("two", "read", "b"), ("two", "write", "c")}
+    assert found == {
+        ("one", "read", "a"),
+        ("one", "write", "b"),
+        ("two", "read", "b"),
+        ("two", "write", "c"),
+        ("other", "write", "a"),
+    }
+    # A helper's writes are reported at the line that calls it
+    helper = next(e for e in tracer.events if e.process == "other" and e.location.path[-1] == "a")
+    assert (helper.routine, helper.line) == ("step", 13)
