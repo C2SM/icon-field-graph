@@ -59,6 +59,21 @@ class TimeLevel:
 
 
 ABSENT = Constant(None)
+# First element of the path of a local array
+LOCAL = "<local>"
+
+
+def _slot(ref: Ref) -> str:
+    """Name a pointer component of a local object, like `q(lqv)%x`, with `*` for an unknown index."""
+    head = ref.parts[0]
+    index = head.args[0][1] if head.args and len(head.args) == 1 else None
+    if isinstance(index, Ref) and len(index.parts) == 1 and index.parts[0].args is None:
+        label = index.parts[0].name
+    elif isinstance(index, Literal):
+        label = str(index.value)
+    else:
+        label = "*"
+    return f"{head.name}({label})%" + "%".join(p.name for p in ref.parts[1:])
 
 
 @dataclass(frozen=True)
@@ -72,6 +87,10 @@ class Event:
     certain: bool = True
     # What the component points to at this moment, if it was redirected during the step
     pointee: Location | None = None
+    # A read of memory the same process wrote before on every path
+    served: bool = False
+    # Routines from the entry down, each with the line where it calls the next or, last, the event
+    context: tuple[tuple[Routine, int], ...] = ()
 
 
 @dataclass
@@ -80,8 +99,10 @@ class Frame:
     process: str
     variables: dict[str, Any]
     host: Frame | None = None
-    # Where accesses are reported: (path, line, routine) of the call into a helper
-    site: tuple[str, int, str] | None = None
+    # Calls that led here, as (routine, line of the call)
+    chain: tuple[tuple[Routine, int], ...] = ()
+    # Where the accesses of a helper are reported: the call into it
+    site: tuple[Routine, int] | None = None
 
 
 class Tracer:
@@ -112,7 +133,7 @@ class Tracer:
     def run(self, module: str, routine: str, process: str) -> None:
         """Trace a routine whose arguments are all unknown."""
         target = self.tree.module(module).routines[routine]
-        self._enter(target, {}, process, None, None)
+        self._enter(target, {}, process, None, (), None)
 
     # Lookup
 
@@ -222,6 +243,26 @@ class Tracer:
             scope = scope.host
         return False, None
 
+    def _slots(self, ref: Ref, frame: Frame) -> list[Location]:
+        """Memory behind a pointer component of a local object, all of them for an unknown index."""
+        key = _slot(ref)
+        head, rest = key.partition("(")[0], key.partition(")")[2]
+        scopes: list[Frame] = []
+        scope: Frame | None = frame
+        while scope is not None:
+            if isinstance(scope.variables.get(key), tuple):
+                return list(scope.variables[key])
+            scopes.append(scope)
+            scope = scope.host
+        found = [
+            location
+            for scope in scopes
+            for name, value in scope.variables.items()
+            if isinstance(value, tuple) and name.startswith(f"{head}(") and name.partition(")")[2] == rest
+            for location in value
+        ]
+        return list(dict.fromkeys(found))
+
     def _value(self, expression: Any, frame: Frame) -> Any:
         """Evaluate to a tuple of locations, a Constant, a TimeLevel, or None if unknown."""
         if isinstance(expression, Literal):
@@ -253,6 +294,9 @@ class Tracer:
             value = (Location((found[1],), type=f"{found[0]}:{type_name}" if type_name else None),)
         elif value is None and len(ref.parts) == 1 and (level := _TIME_LEVEL.match(head.name)):
             return TimeLevel(level[1])
+        elif value is None and len(ref.parts) > 1:
+            slots = self._slots(ref, frame)
+            return tuple(self._index(s, ref.parts[-1], frame) for s in slots) or None
         if not isinstance(value, tuple):
             return value if len(ref.parts) == 1 else None
         locations = [self._index(v, head, frame) for v in value]
@@ -375,17 +419,19 @@ class Tracer:
         process = frame.process
         written = self.written.setdefault(process, set())
         memory = replace(location, partial=False, type=None)
-        if kind == "read" and (memory in written or replace(memory, species=None) in written):
-            return
+        served = kind == "read" and (memory in written or replace(memory, species=None) in written)
         if kind == "write":
             for other, locations in self.written.items():
                 if other != process:
                     locations.discard(memory)
             if not location.partial:
                 written.add(memory)
-        path, line, routine = frame.site or (frame.routine.path, line, frame.routine.name)
+        routine, line = frame.site or (frame.routine, line)
         pointee = self.pointees.get(memory.path)
-        self.events.append(Event(kind, process, memory, path, line, routine, certain, pointee))
+        context = (*frame.chain, (routine, line))
+        self.events.append(
+            Event(kind, process, memory, routine.path, line, routine.name, certain, pointee, served, context)
+        )
 
     def _read(self, expression: Any, line: int, frame: Frame, certain: bool = True) -> None:
         if isinstance(expression, Op):
@@ -410,13 +456,21 @@ class Tracer:
     # Statements
 
     def _enter(
-        self, routine: Routine, variables: dict, process: str, host: Frame | None, site: tuple[str, int, str] | None
+        self,
+        routine: Routine,
+        variables: dict,
+        process: str,
+        host: Frame | None,
+        chain: tuple[tuple[Routine, int], ...],
+        site: tuple[Routine, int] | None,
     ) -> None:
         for pattern, entered in self.enter:
             if pattern.fullmatch(routine.name) or pattern.fullmatch(f"{routine.module}.{routine.name}"):
                 process = entered
+        for name in routine.arrays:
+            variables.setdefault(name, (Location((LOCAL, routine.module, routine.name, name)),))
         self.stack.append(routine)
-        self._block(routine.body, Frame(routine, process, variables, host, site))
+        self._block(routine.body, Frame(routine, process, variables, host, chain, site))
         self.stack.pop()
 
     def _block(self, statements: list, frame: Frame) -> bool:
@@ -442,8 +496,8 @@ class Tracer:
         self._read_indices(statement.target, statement.line, frame)
         head = statement.target.parts[0]
         local, value = self._variable(head.name, frame)
-        if local and not isinstance(value, tuple):
-            if len(statement.target.parts) == 1 and head.args is None:
+        if local and not isinstance(value, tuple) and len(statement.target.parts) == 1:
+            if head.args is None:
                 result = self._value(statement.value, frame)
                 known = isinstance(result, (Constant, TimeLevel))
                 frame.variables[head.name] = result if known else None
@@ -458,6 +512,12 @@ class Tracer:
         head = statement.target.parts[0]
         if len(statement.target.parts) == 1:
             frame.variables[head.name] = value
+            return
+        local, own = self._variable(head.name, frame)
+        if local and not isinstance(own, tuple):
+            key = _slot(statement.target)
+            if "*" not in key:
+                frame.variables[key] = value
             return
         target = self._resolve(statement.target, frame)
         if isinstance(target, tuple) and isinstance(value, tuple):
@@ -616,10 +676,12 @@ class Tracer:
             if scope.routine is routine.parent:
                 host = scope
             scope = scope.host
-        site = frame.site
+        site, chain = frame.site, frame.chain
         if site is None and self.helpers.fullmatch(f"{routine.module}.{routine.name}"):
-            site = (frame.routine.path, statement.line, frame.routine.name)
-        self._enter(routine, variables, frame.process, host, site)
+            site = (frame.routine, statement.line)
+        elif site is None:
+            chain = (*chain, (frame.routine, statement.line))
+        self._enter(routine, variables, frame.process, host, chain, site)
 
     @staticmethod
     def _accepts(routine: Routine, statement: Call, offset: int) -> bool:
@@ -641,7 +703,7 @@ class Tracer:
             value = self._value(argument, frame)
             if isinstance(value, tuple):
                 for location in value:
-                    touched = True
+                    touched = touched or location.path[0] != LOCAL
                     self._record("read", location, statement.line, frame, certain=False)
                     self._record("write", location, statement.line, frame, certain=False)
             else:

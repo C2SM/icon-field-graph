@@ -1,0 +1,121 @@
+{
+  "diffusion.prepare": {
+    "reads": {},
+    "writes": {
+      "diffusion/diff_multfac_vn": "src/atm_dyn_iconam/mo_nh_diffusion.f90:228",
+      "diffusion/smag_limit": "src/atm_dyn_iconam/mo_nh_diffusion.f90:232",
+      "diffusion/diff_multfac_n2w": "src/atm_dyn_iconam/mo_nh_diffusion.f90:243",
+      "diffusion/smag_blending": "src/atm_dyn_iconam/mo_nh_diffusion.f90:286",
+      "diffusion/diff_multfac_smag": "src/atm_dyn_iconam/mo_nh_diffusion.f90:305"
+    },
+    "halos": [],
+    "notes": "No model field is read or written: only configuration, vct_a and metrics%enhfac_diffu (static). The local arrays listed are 1-D per-level coefficient profiles computed from configuration and read by later steps. Line 193-197 only points kh_smag_e at diag%kh_smag_e (or the local zkh_smag_e); no data is touched there. Nothing in integrate_nh between the guard at mo_nh_stepping.f90:2296 and the call at :2299 belongs to the process."
+  },
+  "diffusion.smagorinsky": {
+    "reads": {
+      "prog.vn": "src/atm_dyn_iconam/mo_nh_diffusion.f90:447",
+      "diag.vt": "src/atm_dyn_iconam/mo_nh_diffusion.f90:523",
+      "prog.w": "src/atm_dyn_iconam/mo_nh_diffusion.f90:613",
+      "diag.theta_v_ic": "src/atm_dyn_iconam/mo_nh_diffusion.f90:620",
+      "prog.theta_v": "src/atm_dyn_iconam/mo_nh_diffusion.f90:643",
+      "diffusion/diff_multfac_smag": "src/atm_dyn_iconam/mo_nh_diffusion.f90:438",
+      "diffusion/smag_limit": "src/atm_dyn_iconam/mo_nh_diffusion.f90:463",
+      "diffusion/smag_blending": "src/atm_dyn_iconam/mo_nh_diffusion.f90:654"
+    },
+    "writes": {
+      "diag.kh_smag_e": "src/atm_dyn_iconam/mo_nh_diffusion.f90:438",
+      "diffusion/kh_smag_ec": "src/atm_dyn_iconam/mo_nh_diffusion.f90:459",
+      "diffusion/z_nabla2_e": "src/atm_dyn_iconam/mo_nh_diffusion.f90:446",
+      "diffusion/z_nabla4_e": "externals/iconmath/src/horizontal/mo_lib_laplace.F90:193"
+    },
+    "halos": [
+      {"place": "src/atm_dyn_iconam/mo_nh_diffusion.f90:501", "fields": ["diag.theta_v_ic"]},
+      {"place": "src/shr_horizontal/mo_math_laplace.f90:341", "fields": ["diffusion/z_nabla2_e"]}
+    ],
+    "notes": "kh_smag_e points to diag%kh_smag_e when associated, else to the local zkh_smag_e (lines 193-197). diag%kh_smag_e is only allocated when lhdiff_q (mo_nonhydro_state.f90:2750), which is .FALSE. here, so strictly the memory is diffusion/zkh_smag_e; I followed the 'optional diagnostics count as allocated' rule and called it diag.kh_smag_e in every step. z_nabla4_e and the nabla2 halo exchange come from nabla4_vec (diffu_type == 4); its write is inside the iconmath library routine nabla2_vec_atmos_lib, called from mo_nh_diffusion.f90:342. diag.vt is also read by edges2cells_vector (line 683, discr_vn == 3). u_vert, v_vert, u_cell, v_cell and z_w_v (halo-exchanged at 369, 494, 500) are used only inside this step; u_vert/v_vert are recomputed in diffusion.vn, so I did not list them."
+  },
+  "diffusion.turbulence_input": {
+    "reads": {
+      "diffusion/kh_smag_ec": "src/atm_dyn_iconam/mo_nh_diffusion.f90:825",
+      "diffusion/diff_multfac_smag": "src/atm_dyn_iconam/mo_nh_diffusion.f90:828",
+      "prog.vn": "src/atm_dyn_iconam/mo_nh_diffusion.f90:830"
+    },
+    "writes": {
+      "diag.div_ic": "src/atm_dyn_iconam/mo_nh_diffusion.f90:842",
+      "diag.hdef_ic": "src/atm_dyn_iconam/mo_nh_diffusion.f90:845"
+    },
+    "halos": [],
+    "notes": "Runs only for diffu_type == 5 with itype_sher >= 1 or a_hshr > 0. kh_c and div are block-local scratch."
+  },
+  "diffusion.vn": {
+    "reads": {
+      "prog.vn": "src/atm_dyn_iconam/mo_nh_diffusion.f90:1016",
+      "diag.kh_smag_e": "src/atm_dyn_iconam/mo_nh_diffusion.f90:1012",
+      "diag.ddt_vn_hdf": "src/atm_dyn_iconam/mo_nh_diffusion.f90:1020",
+      "diag.ddt_vn_dyn": "src/atm_dyn_iconam/mo_nh_diffusion.f90:1024",
+      "diffusion/z_nabla2_e": "src/atm_dyn_iconam/mo_nh_diffusion.f90:934",
+      "diffusion/z_nabla4_e": "src/atm_dyn_iconam/mo_nh_diffusion.f90:1064",
+      "diffusion/diff_multfac_vn": "src/atm_dyn_iconam/mo_nh_diffusion.f90:1014"
+    },
+    "writes": {
+      "prog.vn": "src/atm_dyn_iconam/mo_nh_diffusion.f90:1016",
+      "diag.ddt_vn_hdf": "src/atm_dyn_iconam/mo_nh_diffusion.f90:1020",
+      "diag.ddt_vn_dyn": "src/atm_dyn_iconam/mo_nh_diffusion.f90:1024"
+    },
+    "halos": [
+      {"place": "src/atm_dyn_iconam/mo_nh_diffusion.f90:862", "fields": ["diffusion/z_nabla2_e"]}
+    ],
+    "notes": "Lines given for the global-domain branch (1007-1029); the limited-area/nest branches and the lateral boundary diffusion (1086-1123) are ruled out by one domain without LAM but touch the same fields. The ddt_vn_* updates are under __ENABLE_DDT_VN_XYZ__ (defined except on SX) and the *_is_associated flags, counted as true. The halo exchange of prog.vn after this block (line 1264) lies after the start of diffusion.w and is listed there."
+  },
+  "diffusion.w": {
+    "reads": {
+      "prog.w": "src/atm_dyn_iconam/mo_nh_diffusion.f90:1158",
+      "diag.kh_smag_e": "src/atm_dyn_iconam/mo_nh_diffusion.f90:1235",
+      "diffusion/diff_multfac_n2w": "src/atm_dyn_iconam/mo_nh_diffusion.f90:1234"
+    },
+    "writes": {
+      "prog.w": "src/atm_dyn_iconam/mo_nh_diffusion.f90:1219",
+      "diag.dwdx": "src/atm_dyn_iconam/mo_nh_diffusion.f90:1176",
+      "diag.dwdy": "src/atm_dyn_iconam/mo_nh_diffusion.f90:1181"
+    },
+    "halos": [
+      {"place": "src/atm_dyn_iconam/mo_nh_diffusion.f90:1264", "fields": ["prog.vn"]}
+    ],
+    "notes": "By the step boundaries this step also holds the vn halo exchange at line 1264 (it ends the vn update, after the w block) and the l_zdiffu_t pointer setup for temperature diffusion (1266-1286, static metrics only). dwdx/dwdy only for itype_sher == 2. z_nabla2_c is scratch used only here. diag.kh_smag_e is read under lhdiff_smag_w; with diffu_type == 4 it holds the value from an earlier call."
+  },
+  "diffusion.cold_pools": {
+    "reads": {
+      "prog.theta_v": "src/atm_dyn_iconam/mo_nh_diffusion.f90:1312",
+      "diag.kh_smag_e": "src/atm_dyn_iconam/mo_nh_diffusion.f90:1358"
+    },
+    "writes": {
+      "diag.kh_smag_e": "src/atm_dyn_iconam/mo_nh_diffusion.f90:1358"
+    },
+    "halos": [],
+    "notes": "Only when ltemp_diffu (diffu_type == 5 and lhdiff_temp). icount, iclist, iklist and tdlist are built and consumed inside this step. The enh_diffu_3d path (1330-1336, 1369-1390) is OpenACC only and not followed."
+  },
+  "diffusion.theta_tendency": {
+    "reads": {
+      "diag.kh_smag_e": "src/atm_dyn_iconam/mo_nh_diffusion.f90:1420",
+      "prog.theta_v": "src/atm_dyn_iconam/mo_nh_diffusion.f90:1423"
+    },
+    "writes": {
+      "diffusion/z_temp": "src/atm_dyn_iconam/mo_nh_diffusion.f90:1419"
+    },
+    "halos": [],
+    "notes": "discr_t == 2 reuses z_nabla2_e as scratch (1460, read back at 1492); nothing later reads it, so it is not listed. The l_zdiffu_t correction (1527) adds to z_temp written earlier in this same step."
+  },
+  "diffusion.theta_exner": {
+    "reads": {
+      "prog.theta_v": "src/atm_dyn_iconam/mo_nh_diffusion.f90:1558",
+      "prog.exner": "src/atm_dyn_iconam/mo_nh_diffusion.f90:1563",
+      "diffusion/z_temp": "src/atm_dyn_iconam/mo_nh_diffusion.f90:1561"
+    },
+    "writes": {
+      "prog.theta_v": "src/atm_dyn_iconam/mo_nh_diffusion.f90:1560",
+      "prog.exner": "src/atm_dyn_iconam/mo_nh_diffusion.f90:1563"
+    },
+    "halos": [],
+    "notes": "The halo exchanges of theta_v/exner (1576) and w (1585) need linit or iforcing other than inwp/iaes, so with iforcing = iaes and linit = .FALSE. they do not run."
+  }
+}

@@ -127,6 +127,7 @@ def accesses(events: list[Event], names: FieldNames) -> list[Access]:
     return [
         Access(e.kind, e.process, f, e.location.time, e.path, e.line, e.routine, e.certain)
         for e in events
+        if not e.served
         for f in names.resolve(e)
     ]
 

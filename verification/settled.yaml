@@ -45,3 +45,12 @@ tmx_coefficients:
   write tmx_atmo.diagnostics.dv*: The nine components of vel_grad_e, one field here
   write tmx_atmo.diagnostics.dw_*: The nine components of vel_grad_e, one field here
   write tmx_atmo.diagnostics.vel_grad_e: The nine components of vel_grad_e, one field here
+
+# Steps
+diffusion.theta_tendency:
+  "write diffusion/z_nabla2_e": Reused as scratch for the theta fluxes when discr_t = 2, line 1460, missed by hand
+mig.prepare:
+  "read phys.dz": Not written during the time step, so not a field of the graph
+  "write cloud_mig_input.*": A copy inside the interface, not a field of the graph
+mig.graupel_run:
+  "read phys.dz": Not written during the time step, so not a field of the graph

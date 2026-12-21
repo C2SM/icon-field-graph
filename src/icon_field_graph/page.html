@@ -77,14 +77,24 @@ th { position: relative; }
 .grip:hover::after, .grip:active::after { border-left: 2px solid var(--dynamics); }
 table.sized { table-layout: fixed; } table.sized td { white-space: normal; overflow-wrap: anywhere; } table.sized th { overflow: hidden; }
 .lit-row { background: var(--select); }
-@media (max-width: 800px) { body { grid-template: auto auto 1fr / 1fr; height: auto; } header { grid-column: 1; flex-wrap: wrap; } nav { border-right: 0; border-bottom: 1px solid var(--line); max-height: 40vh; } }
+.cards { display: grid; gap: 6px; margin: 8px 0 16px; }
+.card { display: grid; grid-template-columns: 1fr 240px 1fr; gap: 10px; align-items: center; }
+.card .reads, .card .writes { display: flex; flex-wrap: wrap; gap: 4px; } .card .reads { justify-content: flex-end; }
+.card.head { font-size: 12.5px; color: var(--muted); } .card.head span:first-child { text-align: right; }
+.stepbox { display: flex; gap: 8px; align-items: baseline; text-align: left; padding: 6px 10px; border-color: var(--muted); background: var(--raised); }
+.stepbox small { color: var(--muted); }
+.chip { border-radius: 12px; padding: 1px 8px; font-size: 12.5px; background: var(--surface); }
+.chip.local { background: var(--raised); } .chip.passed { border-color: var(--muted); }
+.chip.lit { background: var(--select); border-color: var(--dynamics); }
+.halo-row { text-align: center; font-size: 12.5px; } .halo-row button { border: 0; color: var(--muted); }
+@media (max-width: 800px) { .card { grid-template-columns: 1fr; } .card .reads { justify-content: flex-start; } body { grid-template: auto auto 1fr / 1fr; height: auto; } header { grid-column: 1; flex-wrap: wrap; } nav { border-right: 0; border-bottom: 1px solid var(--line); max-height: 40vh; } }
 </style>
 </head>
 <body>
 <header>
   <h1><a href="#">ICON field graph</a></h1>
   <div id="search">
-    <input id="query" type="search" placeholder="Search fields, processes and halo exchanges  ( / )" autocomplete="off" role="combobox" aria-controls="hits" aria-expanded="false" aria-label="Search">
+    <input id="query" type="search" placeholder="Search fields, processes, steps and halo exchanges  ( / )" autocomplete="off" role="combobox" aria-controls="hits" aria-expanded="false" aria-label="Search">
     <div id="hits" role="listbox" hidden></div>
   </div>
 </header>
@@ -98,8 +108,11 @@ const order = new Map(G.processes.map((p, i) => [p.id, i]));
 const processes = new Map(G.processes.map(p => [p.id, p]));
 const halos = new Map(G.halos.map(h => [h.id, h]));
 const schemeOf = id => processes.get(id).parent ?? id;
+const STEPS = G.steps ?? [], STEP_EDGES = G.step_edges ?? [];
+const steps = new Map(STEPS.map(s => [s.id, s]));
+const stepsOf = id => STEPS.filter(s => s.process === id);
 // Schemes with something to list in the process chain, and those that also have internal fields
-const expandable = new Set([...G.processes.filter(p => p.parent).map(p => p.parent), ...G.halos.map(h => schemeOf(h.process))]);
+const expandable = new Set([...G.processes.filter(p => p.parent).map(p => p.parent), ...G.halos.map(h => schemeOf(h.process)), ...STEPS.map(s => s.process)]);
 const zoomable = new Set([...expandable, ...Object.values(G.fields).map(f => f.internal_to).filter(Boolean)]);
 const zoomed = new Set();
 const GROUPS = { dynamics: "Dynamics", physics: "Physics", diagnostics: "Diagnostics", coupling: "Coupling" };
@@ -112,7 +125,7 @@ const unique = list => [...new Set(list)];
 // The node that stands for a process at the current zoom level
 const shown = id => zoomed.has(schemeOf(id)) ? id : schemeOf(id);
 const fieldName = id => { const f = G.fields[id]; return f.label; };
-const STATES = { prog: "prognostic", diag: "dynamics diagnostic", phys: "physics", tend: "tendency", energy: "energy budget", transport: "transport", tmx_atmo: "tmx, atmosphere", tmx_sfc: "tmx, surface", mig: "graupel", jsbach: "land model" };
+const STATES = { prog: "prognostic", diag: "dynamics diagnostic", phys: "physics", tend: "tendency", energy: "energy budget", transport: "transport", tmx_atmo: "tmx, atmosphere", tmx_sfc: "tmx, surface", mig: "graupel", jsbach: "land model", local: "local array" };
 const LEVELS = { reference: "full levels", reference_half: "half levels", reference_half_hhl: "half levels", surface: "surface" };
 const stateName = id => STATES[G.fields[id].state] ?? G.fields[id].state;
 
@@ -201,6 +214,7 @@ function fact(name, value) { return value ? `<div><dt>${name}</dt><dd>${value}</
 
 function showField(id) {
   const f = G.fields[id];
+  if (f.scope) return showLocal(id);
   const edges = visibleEdges(e => e.field === id);
   const node = e => ({ type: "process", id: e.process, label: `${order.get(e.process) + 1}. ${processes.get(e.process).name}`, group: processes.get(e.process).group, sub: e.times.join(", "), status: e.status, key: e.process + e.field + e.kind, title: processes.get(e.process).summary });
   const exchanges = G.halos.filter(h => h.fields.some(x => x.field === id));
@@ -217,6 +231,85 @@ function showField(id) {
     ${readers.length ? "" : `<p class="muted">No process of the time step reads it${f.place ? ", it is there for output" : ""}.</p>`}
     <h3>In time step order</h3>${edgeTable(edges.sort((a, b) => order.get(a.process) - order.get(b.process) || (a.kind > b.kind ? 1 : -1)), "field")}
     ${f.note ? `<p>${escape(f.note)}</p>` : ""}${haloTable(exchanges, id)}`;
+}
+
+// Where the values of a process's steps come from and go to, by position of the step
+function flows(process) {
+  const list = stepsOf(process), at = new Map(list.map((s, i) => [s.id, i]));
+  const edges = STEP_EDGES.filter(e => at.has(e.step));
+  const writers = new Map(), readers = new Map();
+  for (const e of edges) {
+    const into = e.kind === "write" ? writers : readers;
+    into.set(e.field, [...(into.get(e.field) ?? []), at.get(e.step)]);
+  }
+  const from = e => {
+    const before = (writers.get(e.field) ?? []).filter(j => j < at.get(e.step));
+    return before.length ? Math.max(...before) : null;
+  };
+  const to = e => (readers.get(e.field) ?? []).filter(j => j > at.get(e.step) && from({ field: e.field, step: list[j].id }) === at.get(e.step));
+  const note = e => {
+    const source = e.kind === "read" ? from(e) : null, later = e.kind === "write" ? to(e) : [];
+    return source !== null ? `from ${source + 1}` : later.length ? `to ${later.map(j => j + 1).join(", ")}` : "";
+  };
+  return { list, at, edges, note };
+}
+const byField = (a, b) => fieldName(a.field).localeCompare(fieldName(b.field));
+const stepHalos = id => G.halos.filter(h => h.step === id);
+
+function stepCards(process) {
+  const { list, edges, note } = flows(process);
+  if (!list.length) return "";
+  // The state tells apart fields with the same name, like the qc of the physics and its tendency
+  const chip = (e, _, cell) => {
+    const f = G.fields[e.field], passed = note(e);
+    const twin = cell.some(o => o !== e && fieldName(o.field) === f.label) ? ` <span class="muted">${escape(e.field.split(".")[0])}</span>` : "";
+    return `<button class="chip ${f.scope ? "local" : ""} ${passed ? "passed" : ""}" data-type="field" data-id="${escape(e.field)}" data-key="${escape(e.field)}" title="${escape([f.scope ? `local array in ${f.routine}` : e.field, f.description, passed && `${e.kind === "read" ? "comes from" : "goes to"} step ${passed.split(" ")[1]}`].filter(Boolean).join("\n"))}">${escape(f.label)}${twin}${passed ? ` <span class="muted">${passed}</span>` : ""}</button>`;
+  };
+  return `<h3>Steps</h3><p class="muted">In the order they run. "from 2" is a value written by step 2, "to 4" one read by step 4. Grey fields are local arrays of the process.</p>
+    <div class="cards"><div class="card head"><span>reads</span><span>step</span><span>writes</span></div>${list.map((s, i) => {
+      const mine = edges.filter(e => e.step === s.id).sort(byField);
+      return `<div class="card"><div class="reads">${mine.filter(e => e.kind === "read").map(chip).join("")}</div>
+        <button class="stepbox" data-type="step" data-id="${escape(s.id)}"><span class="number">${i + 1}</span><span>${escape(s.name)}${s.repeats ? ` <small>${escape(s.repeats)}</small>` : ""}</span></button>
+        <div class="writes">${mine.filter(e => e.kind === "write").map(chip).join("")}</div></div>
+        ${stepHalos(s.id).map(h => `<div class="halo-row"><button data-type="halo" data-id="${h.id}">◇ halo exchange of ${escape(haloLabel(h))}</button></div>`).join("")}`;
+    }).join("")}</div>`;
+}
+
+function stepTable(edges, subject, note) {
+  if (!edges.length) return "";
+  const how = { read: "reads", write: "writes" };
+  const name = e => subject === "step"
+    ? `<button data-type="field" data-id="${escape(e.field)}">${escape(fieldName(e.field))}</button> <span class="muted">${escape(stateName(e.field))}</span>`
+    : `<button data-type="step" data-id="${escape(e.step)}">${escape(steps.get(e.step).name)}</button>`;
+  return `<table data-table="${subject}"><thead><tr><th>${subject === "step" ? "Field" : "Step"}</th><th>Access</th><th>Between steps</th><th>Where</th><th>Note</th></tr></thead><tbody>
+    ${edges.map(e => `<tr data-key="${escape(e.step + e.field + e.kind)}"><td>${name(e)}</td><td class="fit">${how[e.kind]}</td><td class="fit">${note(e)}</td>
+      <td>${e.places.slice(0, 4).map(p => link(p.place)).join("&nbsp; ")}${e.places.length > 4 ? ` <span class="muted">+${e.places.length - 4}</span>` : ""}</td>
+      <td class="muted">${e.status === "extracted" ? "" : "uncertain"}</td></tr>`).join("")}</tbody></table>`;
+}
+
+function showStep(id) {
+  const s = steps.get(id), p = processes.get(s.process), { list, at, edges, note } = flows(s.process);
+  const i = at.get(id), mine = edges.filter(e => e.step === id).sort(byField);
+  const node = e => ({ type: "field", id: e.field, label: fieldName(e.field), sub: note(e) ? `${note(e).split(" ")[0]} step ${note(e).split(" ")[1]}` : stateName(e.field), status: e.status, key: id + e.field + e.kind, title: `${e.field}\n${G.fields[e.field].description}` });
+  const reads = mine.filter(e => e.kind === "read"), writes = mine.filter(e => e.kind === "write");
+  const neighbour = (j, text) => list[j] ? `<button data-type="step" data-id="${escape(list[j].id)}">${text(escape(list[j].name))}</button>` : "";
+  view.innerHTML = `<div class="kind">Step ${i + 1} of ${list.length} in <a href="${hash("process", p.id)}">${escape(p.name)}</a></div>
+    <h2>${escape(s.name)}</h2><p class="lead">Starts at ${link(s.place)}${s.repeats ? `, ${escape(s.repeats)}` : ""}</p>
+    <p>${neighbour(i - 1, n => `← ${n}`)} ${neighbour(i + 1, n => `${n} →`)}</p>
+    ${drawGraph(reads.map(node), { label: s.name, group: p.group, left: "reads", right: "writes" }, writes.map(node),
+      stepHalos(id).map(h => ({ id: h.id, label: `halo: ${haloLabel(h)}`, title: h.place })))}
+    <h3>Fields</h3>${stepTable(mine, "step", note)}${haloTable(stepHalos(id), null)}`;
+}
+
+function showLocal(id) {
+  const f = G.fields[id], p = processes.get(f.scope), { at, note } = flows(f.scope);
+  const edges = STEP_EDGES.filter(e => e.field === id).sort((a, b) => at.get(a.step) - at.get(b.step) || (a.kind > b.kind ? -1 : 1));
+  const node = e => ({ type: "step", id: e.step, label: `${at.get(e.step) + 1}. ${steps.get(e.step).name}`, group: p.group, status: e.status, key: e.step + e.field + e.kind });
+  view.innerHTML = `<div class="kind">Local array of <a href="${hash("process", p.id)}">${escape(p.name)}</a></div>
+    <h2>${escape(f.label)}</h2><p class="lead">${escape(f.description || "No description in the code.")}</p>
+    <dl class="facts">${fact("Declared in", `<code>${escape(f.routine)}</code>, ${link(f.place)}`)}</dl>
+    ${drawGraph(edges.filter(e => e.kind === "write").map(node), { label: f.label, field: true, left: "written by", right: "read by" }, edges.filter(e => e.kind === "read").map(node), [])}
+    <h3>In the order the steps run</h3>${stepTable(edges, "field", note)}`;
 }
 
 function zoomButtons(schemes, text) {
@@ -254,22 +347,25 @@ function showProcess(id, halo) {
     <h2>${escape(p.name)}</h2><p class="lead">${escape(p.summary)}</p>
     <dl class="facts">${fact("Runs", escape(p.cadence))}${fact("Prescribed input, not in the graph", escape(p.prescribed_inputs.join(", ")))}
       ${open && parts.length ? fact("Parts", parts.map(q => `<a href="${hash("process", q.id)}">${escape(q.name)}</a>`).join(", ")) : ""}</dl>
-    ${zoomable.has(id) ? `<p><button data-zoom="${id}">${open ? "Hide" : "Show"} the inside</button> <span class="muted">${[parts.length && `${parts.length} parts`, exchanges.length && `${exchanges.length} halo exchanges`, internal && `${internal} internal fields`].filter(Boolean).join(", ")}</span></p>` : ""}
+    ${zoomable.has(id) ? `<p><button data-zoom="${id}">${open ? "Hide" : "Show"} the inside</button> <span class="muted">${[parts.length && `${parts.length} parts`, stepsOf(id).length && `${stepsOf(id).length} steps`, exchanges.length && `${exchanges.length} halo exchanges`, internal && `${internal} internal fields`].filter(Boolean).join(", ")}</span></p>` : ""}
     ${drawGraph(fold(reads).map(node), { label: p.name, group: p.group, left: "reads", right: "writes" }, fold(writes).map(node),
       open ? exchanges.map(h => ({ id: h.id, label: `halo: ${haloLabel(h)}`, title: h.place })) : [])}
     ${folded ? `<p><button data-unfold>Show all ${reads.length} reads and ${writes.length} writes</button></p>` : ""}
+    ${stepCards(id)}
     <h3>Fields</h3>${edgeTable(edges, "process")}${open ? haloTable(exchanges, null, halo) : ""}`;
   if (halo) view.querySelector(".lit-row")?.scrollIntoView({ block: "center" });
 }
 
+const models = Object.keys(G.fields).filter(f => !G.fields[f].scope);
 function showHome() {
   view.innerHTML = `<h2>What writes a field, what reads it, and when</h2>
     <p class="lead">Fields that change during an ICON time step, for the atmosphere with AES physics. Search for a field, or pick a process on the left. They are listed in the order in which a time step runs them.</p>
     <div class="legend">${Object.entries(GROUPS).map(([g, n]) => `<span>${mark(g)}${n}</span>`).join("")}<span>▢ process</span><span>⬭ field</span><span>◇ halo exchange</span><span>- - - uncertain</span><span>↻ runs several times per step</span></div>
-    <p>${Object.keys(G.fields).length} fields, ${G.processes.length} processes, ${G.halos.length} halo exchanges and ${G.edges.length} reads and writes, extracted from <code>${escape(G.release)}</code>.</p>
+    <p>${models.length} fields, ${G.processes.length} processes, ${G.halos.length} halo exchanges and ${G.edges.length} reads and writes, extracted from <code>${escape(G.release)}</code>.
+    ${STEPS.length ? `${unique(STEPS.map(s => s.process)).map(p => `<a href="${hash("process", p)}">${escape(processes.get(p).name)}</a>`).join(" and ")} are split further into ${STEPS.length} steps.` : ""}</p>
     <p class="muted">Not included: NWP physics, ocean, nesting, time averages, interpolation to pressure or height levels, static fields and prescribed boundary data.
     JSBACH is one process, shown with the fields it exchanges with the atmosphere. A read means that a process needs the value from before it started.</p>
-    <h3>Most used fields</h3><table data-table="home"><thead><tr><th>Field</th><th>Used by</th><th>Description</th></tr></thead><tbody>${Object.keys(G.fields).map(f => [f, unique(G.edges.filter(e => e.field === f).map(e => schemeOf(e.process))).length]).sort((a, b) => b[1] - a[1]).slice(0, 15)
+    <h3>Most used fields</h3><table data-table="home"><thead><tr><th>Field</th><th>Used by</th><th>Description</th></tr></thead><tbody>${models.map(f => [f, unique(G.edges.filter(e => e.field === f).map(e => schemeOf(e.process))).length]).sort((a, b) => b[1] - a[1]).slice(0, 15)
       .map(([f, n]) => `<tr><td><button data-type="field" data-id="${escape(f)}">${escape(fieldName(f))}</button> <span class="muted">${escape(stateName(f))}</span></td><td class="fit">${n} processes</td><td>${escape(G.fields[f].description)}</td></tr>`).join("")}</tbody></table>`;
 }
 
@@ -277,9 +373,11 @@ function drawChain() {
   const current = id => shows.id === id ? "current" : "";
   const exchanges = p => groupByLabel(G.halos.filter(h => h.process === p.id).map(h => ({ ...h, label: haloLabel(h) }))).map(h => `<div class="step exchange ${p.parent ? "deep" : ""} ${h.ids.includes(shows.id) ? "current" : ""}">
     <button class="open" data-type="halo" data-id="${h.id}" title="Halo exchange of ${escape(h.label)}"><span>◇</span><span>${escape(h.label)}${times(h)}</span></button></div>`).join("");
+  const stepRows = p => stepsOf(p.id).map((s, i) => `<div class="step part ${current(s.id)}"><button class="open" data-type="step" data-id="${escape(s.id)}" title="Step ${i + 1} of ${escape(p.name)}"><span class="number">${i + 1}</span><span>${escape(s.name)}</span></button></div>
+    ${groupByLabel(stepHalos(s.id).map(h => ({ ...h, label: haloLabel(h) }))).map(h => `<div class="step exchange deep ${h.ids.includes(shows.id) ? "current" : ""}"><button class="open" data-type="halo" data-id="${h.id}" title="Halo exchange of ${escape(h.label)}"><span>◇</span><span>${escape(h.label)}${times(h)}</span></button></div>`).join("")}`).join("");
   chain.innerHTML = `<p class="muted">One time step, top to bottom</p>` + G.processes.filter(p => !p.parent || zoomed.has(p.parent)).map(p => `<div class="step ${p.parent ? "part" : ""} ${current(p.id)}">
     <button class="open" data-type="process" data-id="${p.id}" title="${escape(p.cadence)}"><span class="number">${order.get(p.id) + 1}</span>${mark(p.group)}<span>${escape(p.name)}</span>${p.repeats ? `<span class="muted" title="Runs several times: ${escape(p.cadence)}">↻</span>` : ""}</button>
-    ${expandable.has(p.id) ? `<button class="zoom" data-zoom="${p.id}" aria-expanded="${zoomed.has(p.id)}" aria-label="${zoomed.has(p.id) ? "Hide" : "Show"} the inside of ${escape(p.name)}">${zoomed.has(p.id) ? "−" : "+"}</button>` : ""}</div>${zoomed.has(schemeOf(p.id)) ? exchanges(p) : ""}`).join("");
+    ${expandable.has(p.id) ? `<button class="zoom" data-zoom="${p.id}" aria-expanded="${zoomed.has(p.id)}" aria-label="${zoomed.has(p.id) ? "Hide" : "Show"} the inside of ${escape(p.name)}">${zoomed.has(p.id) ? "−" : "+"}</button>` : ""}</div>${zoomed.has(schemeOf(p.id)) ? (stepsOf(p.id).length ? stepRows(p) : exchanges(p)) : ""}`).join("");
 }
 
 // Column widths set by dragging, as fractions of the table, for each kind of table
@@ -317,7 +415,8 @@ function makeResizable(table) {
 
 // The scheme that has to be open for the current page
 function neededScheme() {
-  if (shows.type === "field") return G.fields[shows.id].internal_to;
+  if (shows.type === "field") return G.fields[shows.id].internal_to ?? G.fields[shows.id].scope;
+  if (shows.type === "step") return schemeOf(steps.get(shows.id).process);
   if (shows.type === "process") return processes.get(shows.id).parent;
   if (shows.type === "halo") return schemeOf(halos.get(shows.id).process);
 }
@@ -333,6 +432,7 @@ function draw() {
   if (type === "field") showField(id);
   else if (type === "process") showProcess(id);
   else if (type === "halo") showProcess(halos.get(id).process, id);
+  else if (type === "step") showStep(id);
   else showHome();
   view.querySelectorAll("table").forEach(makeResizable);
   drawChain();
@@ -342,7 +442,7 @@ function draw() {
 
 function openUrl() {
   const url = new URLSearchParams(location.hash.slice(1));
-  const known = { field: id => Object.hasOwn(G.fields, id), process: id => processes.has(id), halo: id => halos.has(id) };
+  const known = { field: id => Object.hasOwn(G.fields, id), process: id => processes.has(id), step: id => steps.has(id), halo: id => halos.has(id) };
   const type = Object.keys(known).find(t => url.has(t) && known[t](url.get(t))) ?? null;
   shows = { type, id: type && url.get(type), all: url.has("all"), query: url.get("q") ?? "" };
   zoomed.clear();
@@ -354,11 +454,12 @@ function openUrl() {
 }
 
 const index = [
-  ...Object.entries(G.fields).map(([id, f]) => ({ type: "field", id, name: f.label, extra: stateName(id), names: [f.label, id, ...f.aliases], text: f.description || f.long_name, more: `${f.long_name} ${f.standard_name}` })),
+  ...Object.entries(G.fields).map(([id, f]) => ({ type: "field", id, name: f.label, extra: f.scope ? `local array in ${processes.get(f.scope).name}` : stateName(id), names: [f.label, id, ...f.aliases], text: f.description || f.long_name, more: `${f.long_name} ${f.standard_name} ${f.routine ?? ""}`, penalty: f.scope ? .3 : 0 })),
+  ...STEPS.map(s => ({ type: "step", id: s.id, name: s.name, extra: `step of ${processes.get(s.process).name}`, names: [s.name, s.id], text: s.place, more: "step" })),
   ...G.processes.map(p => ({ type: "process", id: p.id, name: p.name, extra: p.parent ? `part of ${processes.get(p.parent).name}` : "", names: [p.name, p.id], text: p.summary, more: "" })),
   ...G.halos.map(h => ({ type: "halo", id: h.id, name: haloLabel(h), extra: processes.get(h.process).name, names: h.fields.flatMap(x => [fieldName(x.field), x.field]), text: h.place, more: `halo exchange ${h.routine}` })),
 ].map(i => ({ ...i, names: i.names.map(n => n.toLowerCase()), all: [...i.names, i.text, i.more, i.extra].join(" ").toLowerCase() }));
-const PENALTY = { field: 0, process: 0, halo: .5 };
+const PENALTY = { field: 0, process: 0, step: .2, halo: .5 };
 
 function find(text) {
   const words = text.toLowerCase().split(/\s+/).filter(Boolean);
@@ -367,7 +468,7 @@ function find(text) {
     if (!words.every(w => i.all.includes(w))) return 9;
     const whole = words.join(" ");
     const best = i.names[0] === whole ? 0 : i.names.includes(whole) ? 1 : i.names.some(n => n.startsWith(whole)) ? 2 : words.every(w => i.names.some(n => n.includes(w))) ? 3 : 4;
-    return best + PENALTY[i.type];
+    return best + PENALTY[i.type] + (i.penalty ?? 0);
   };
   return index.map(i => [score(i), i]).filter(([s]) => s < 9).sort((a, b) => a[0] - b[0] || a[1].name.length - b[1].name.length).map(([, i]) => i);
 }

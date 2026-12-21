@@ -106,6 +106,8 @@ class Routine:
     body: list
     contains: dict[str, Routine] = field(default_factory=dict)
     parent: Routine | None = None
+    # Local arrays of intrinsic type that own their memory -> line of the declaration
+    arrays: dict[str, int] = field(default_factory=dict)
 
 
 @dataclass
@@ -173,20 +175,25 @@ def _type_name(type_spec: Any) -> str | None:
     return None
 
 
-def _declarations(spec: Any) -> tuple[dict[str, str | None], dict[str, Dummy]]:
+def _declarations(spec: Any) -> tuple[dict[str, str | None], dict[str, Dummy], dict[str, int]]:
     types: dict[str, str | None] = {}
     attributes: dict[str, Dummy] = {}
+    arrays: dict[str, int] = {}
     for declaration in spec.children:
         if not isinstance(declaration, f03.Type_Declaration_Stmt):
             continue
         type_spec, attrs, entities = declaration.items
         text = str(attrs).lower().replace(" ", "") if attrs else ""
         intent = next((i for i in ("inout", "in", "out") if f"intent({i})" in text), None)
+        owns_memory = _type_name(type_spec) is None and "pointer" not in text and "parameter" not in text
         for entity in entities.items:
             name = str(entity.items[0] if hasattr(entity, "items") else entity).lower()
             types[name] = _type_name(type_spec)
             attributes[name] = Dummy(intent=intent, optional="optional" in text)
-    return types, attributes
+            shaped = "dimension(" in text or (hasattr(entity, "items") and entity.items[1] is not None)
+            if owns_memory and shaped:
+                arrays[name] = _first_line(declaration)
+    return types, attributes, arrays
 
 
 def _derived_type(node: Any) -> DerivedType:
@@ -251,7 +258,8 @@ def _routine(node: Any, module: str, path: str) -> Routine:
     for child in node.children:
         if isinstance(child, f03.Specification_Part):
             routine.imports, routine.wildcard_imports = _imports(child)
-            routine.locals, routine.attributes = _declarations(child)
+            routine.locals, routine.attributes, arrays = _declarations(child)
+            routine.arrays = {n: line for n, line in arrays.items() if n not in routine.dummies}
         elif isinstance(child, f03.Execution_Part):
             routine.body = _block(child.children)
         elif isinstance(child, f03.Internal_Subprogram_Part):

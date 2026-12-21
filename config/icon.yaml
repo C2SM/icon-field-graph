@@ -93,7 +93,7 @@ ignore_calls: >-
   nest_boundary_nudging|limarea_nudging.*|global_nudging|nudging_interface|calculate_maxwinds|mtime_ctrl_physics
 
 # Helpers whose reads and writes are reported where they are called, as module.routine patterns
-report_at_caller: (mo_copy|mo_lib_.*|mo_statistics)\..*
+report_at_caller: (mo_copy|mo_lib_.*|mo_statistics|mo_icon_interpolation_.*|mo_intp_rbf|mo_math_.*)\..*
 
 # Helpers described by their effect instead of being traced.
 # Keys are positions or keyword patterns, the last match wins.
@@ -151,6 +151,8 @@ prescribed:
 
 # `enter` lists routines (or module.routine, or patterns), `calls` lists caller>callee pairs,
 # `after` switches inside a routine once the named call is done.
+# `steps` splits a process: by default at the calls of the first routine that makes more than one,
+# with `names` for the called routines, or with `routine` and `ranges` that each start at a pattern
 # `repeats` says whether a process that runs several times is listed at its first or last visit
 processes:
   - id: other
@@ -204,6 +206,16 @@ processes:
     summary: Horizontal diffusion of vn, w and theta_v
     cadence: every time step
     enter: [mo_nh_diffusion.diffusion]
+    steps:
+      routine: mo_nh_diffusion.diffusion
+      ranges:
+        - {id: smagorinsky, name: Deformation and Smagorinsky coefficient, start: '^    IF \(diffu_type == 4\) THEN\s*$'}
+        - {id: turbulence_input, name: Input for the turbulence scheme, start: '! Compute input quantities for turbulence scheme'}
+        - {id: vn, name: Diffusion of vn, start: '! Add fourth-order background diffusion'}
+        - {id: w, name: Diffusion of w, start: 'IF \(diffusion_config\(jg\)%lhdiff_w\) THEN ! add diffusion'}
+        - {id: cold_pools, name: Stronger coefficient over cold pools, start: '! Enhance Smagorinsky diffusion coefficient in the presence of excessive grid-point cold pools'}
+        - {id: theta_tendency, name: Diffusion of theta_v, start: 'IF \(discr_t == 1\) THEN'}
+        - {id: theta_exner, name: Update theta_v and exner, start: '!\$OMP DO PRIVATE\(jk,jc,jb,i_startidx,i_endidx,z_theta\)'}
 
   - id: advection
     name: Tracer advection
@@ -238,6 +250,8 @@ processes:
     summary: One-moment cloud microphysics with rain, snow, ice and graupel
     cadence: every dt_mig
     enter: [interface_cloud_mig]
+    steps:
+      names: {saturation_adjustment: Saturation adjustment, graupel_run: Graupel microphysics}
 
   - id: cvair
     name: Heat capacity

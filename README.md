@@ -49,14 +49,23 @@ count as switched on.
 Edges are `extracted`, `manual` (from `corrections.yaml`) or `uncertain` (drawn
 dashed).
 
+Some processes are split into steps, with `steps` in `config/icon.yaml`. By
+default a process splits at the calls of the first routine below it that makes
+more than one. A process that is mostly one long routine lists ranges instead,
+each starting at a line that matches a pattern. The build stops if a pattern
+does not match exactly one line. Local arrays that one step passes to a later
+one become fields of their own, named `<process>/<array>`.
+
 ## Checks
 
 `verification/readings` has a second list of all reads, writes and halo
 exchanges, made by agents that read the code without seeing the extraction.
+`verification/step_readings` does the same for the steps.
 `verification/settled.yaml` explains the remaining differences.
 
 ```sh
 uv run icon-field-graph compare
+uv run icon-field-graph compare --steps
 uv run pytest
 ```
 
@@ -67,3 +76,5 @@ uv run pytest
 - Loop bounds are not analysed. If a process overwrites only some levels of a
   field and then reads others, the read can be missing.
 - Time averages and interpolation to pressure or height levels are left out.
+- Local arrays are only followed when they own their memory. Module variables
+  that are not fields, like the input copies of the microphysics, are not.

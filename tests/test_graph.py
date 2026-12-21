@@ -63,7 +63,15 @@ def test_processes_follow_the_time_step():
 
 
 def test_every_field_has_a_writer_and_a_description():
-    assert all(processes(f, "write") and v["description"] for f, v in GRAPH["fields"].items())
+    model = {f: v for f, v in GRAPH["fields"].items() if "scope" not in v}
+    assert all(processes(f, "write") and v["description"] for f, v in model.items())
+
+
+def test_every_local_array_is_passed_between_steps():
+    written = {e["field"] for e in GRAPH["step_edges"] if e["kind"] == "write"}
+    read = {e["field"] for e in GRAPH["step_edges"] if e["kind"] == "read"}
+    local = {f for f, v in GRAPH["fields"].items() if "scope" in v}
+    assert local <= written & read
 
 
 def test_readings_agree():

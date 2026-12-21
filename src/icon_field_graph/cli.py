@@ -10,7 +10,7 @@ from typing import Any
 
 import yaml
 
-from icon_field_graph import corrections, graph, levels, page, registry, verify
+from icon_field_graph import corrections, graph, levels, page, registry, steps, verify
 from icon_field_graph.source import SourceTree
 from icon_field_graph.trace import Tracer
 
@@ -30,6 +30,7 @@ def main() -> None:
     compare = commands.add_parser("compare", help="compare the graph with the lists in verification/")
     compare.add_argument("--graph", type=Path, default=_ROOT / "docs" / "graph.json")
     compare.add_argument("--readings", type=Path, default=_ROOT / "verification" / "readings")
+    compare.add_argument("--steps", action="store_true", help="compare steps with verification/step_readings")
     compare.set_defaults(run=_compare)
 
     arguments = parser.parse_args()
@@ -52,6 +53,7 @@ def extract(icon: Path, tag: str | None = None) -> tuple[dict[str, Any], list[st
         lambda field: graph.describe_field(field, names, config),
     )
     levels.mark(result)
+    steps.add(result, tracer.events, names, config, icon)
     links = {prefix: url.format(tag=tag or source["tag"]) for prefix, url in source["links"].items()}
     result = {"release": tag or source["tag"], "commit": _commit(icon), "links": links, **result}
     return result, stale, sorted(tracer.unresolved)
@@ -71,16 +73,22 @@ def _build(arguments: argparse.Namespace) -> None:
     (arguments.output / "index.html").write_text(page.render(result))
     print(
         f"{len(result['fields'])} fields, {len(result['processes'])} processes, "
-        f"{len(result['halos'])} halo exchanges, {len(result['edges'])} edges in {arguments.output}"
+        f"{len(result['halos'])} halo exchanges, {len(result['edges'])} edges, "
+        f"{len(result['steps'])} steps in {arguments.output}"
     )
 
 
 def _compare(arguments: argparse.Namespace) -> None:
     settled = yaml.safe_load((_ROOT / "verification" / "settled.yaml").read_text()) or {}
-    result = verify.mismatches(json.loads(arguments.graph.read_text()), arguments.readings, settled)
-    for process, lines in result.items():
-        _report(process, lines)
-    print(f"{len(result)} processes compared, {sum(map(bool, result.values()))} with open differences")
+    graph_data = json.loads(arguments.graph.read_text())
+    if arguments.steps:
+        result = verify.step_mismatches(graph_data, _ROOT / "verification" / "step_readings", settled)
+    else:
+        result = verify.mismatches(graph_data, arguments.readings, settled)
+    for name, lines in result.items():
+        _report(name, lines)
+    what = "steps" if arguments.steps else "processes"
+    print(f"{len(result)} {what} compared, {sum(map(bool, result.values()))} with open differences")
 
 
 def _report(title: str, lines: list[str]) -> None:

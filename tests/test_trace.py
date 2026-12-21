@@ -60,7 +60,7 @@ def test_reads_and_writes(tmp_path):
     }
     tracer = Tracer(tree, config)
     tracer.run(module="mo_small", routine="step", process="other")
-    found = {(e.process, e.kind, e.location.path[-1]) for e in tracer.events if len(e.location.path) == 2}
+    found = {(e.process, e.kind, e.location.path[-1]) for e in tracer.events if len(e.location.path) == 2 and not e.served}
     # b is read back after it was overwritten, d is switched off
     assert found == {
         ("one", "read", "a"),
