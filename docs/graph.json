@@ -6639,7 +6639,9 @@
    "place": "src/atm_dyn_iconam/mo_nh_diffusion.f90:98",
    "shares_memory_with": "",
    "routine": "diffusion",
-   "description": ""
+   "description": "",
+   "made_in": "diffusion.prepare",
+   "copy_of": ""
   },
   "diffusion/diff_multfac_smag": {
    "state": "local",
@@ -6654,7 +6656,9 @@
    "place": "src/atm_dyn_iconam/mo_nh_diffusion.f90:120",
    "shares_memory_with": "",
    "routine": "diffusion",
-   "description": ""
+   "description": "Computed in Prepare from enh_smag_fac",
+   "made_in": "diffusion.prepare",
+   "copy_of": ""
   },
   "diffusion/diff_multfac_vn": {
    "state": "local",
@@ -6669,7 +6673,9 @@
    "place": "src/atm_dyn_iconam/mo_nh_diffusion.f90:98",
    "shares_memory_with": "",
    "routine": "diffusion",
-   "description": ""
+   "description": "",
+   "made_in": "diffusion.prepare",
+   "copy_of": ""
   },
   "diffusion/kh_smag_ec": {
    "state": "local",
@@ -6684,7 +6690,9 @@
    "place": "src/atm_dyn_iconam/mo_nh_diffusion.f90:110",
    "shares_memory_with": "",
    "routine": "diffusion",
-   "description": ""
+   "description": "Computed in Deformation and Smagorinsky coefficient from diag.kh_smag_e and diff_multfac_smag",
+   "made_in": "diffusion.smagorinsky",
+   "copy_of": ""
   },
   "diffusion/smag_blending": {
    "state": "local",
@@ -6699,7 +6707,9 @@
    "place": "src/atm_dyn_iconam/mo_nh_diffusion.f90:120",
    "shares_memory_with": "",
    "routine": "diffusion",
-   "description": ""
+   "description": "",
+   "made_in": "",
+   "copy_of": ""
   },
   "diffusion/smag_limit": {
    "state": "local",
@@ -6714,7 +6724,9 @@
    "place": "src/atm_dyn_iconam/mo_nh_diffusion.f90:120",
    "shares_memory_with": "",
    "routine": "diffusion",
-   "description": ""
+   "description": "Computed in Prepare from diff_multfac_vn",
+   "made_in": "diffusion.prepare",
+   "copy_of": ""
   },
   "diffusion/z_nabla2_e": {
    "state": "local",
@@ -6729,7 +6741,9 @@
    "place": "src/atm_dyn_iconam/mo_nh_diffusion.f90:93",
    "shares_memory_with": "",
    "routine": "diffusion",
-   "description": ""
+   "description": "Computed in Deformation and Smagorinsky coefficient from prog.vn",
+   "made_in": "diffusion.smagorinsky",
+   "copy_of": ""
   },
   "diffusion/z_nabla4_e": {
    "state": "local",
@@ -6744,7 +6758,9 @@
    "place": "src/atm_dyn_iconam/mo_nh_diffusion.f90:95",
    "shares_memory_with": "",
    "routine": "diffusion",
-   "description": ""
+   "description": "Computed in Deformation and Smagorinsky coefficient from prog.vn",
+   "made_in": "diffusion.smagorinsky",
+   "copy_of": ""
   },
   "diffusion/z_temp": {
    "state": "local",
@@ -6759,7 +6775,9 @@
    "place": "src/atm_dyn_iconam/mo_nh_diffusion.f90:92",
    "shares_memory_with": "",
    "routine": "diffusion",
-   "description": ""
+   "description": "Computed in Diffusion of theta_v from diag.kh_smag_e, prog.theta_v and z_nabla2_e",
+   "made_in": "diffusion.theta_tendency",
+   "copy_of": ""
   },
   "mig/total_ice": {
    "state": "local",
@@ -6774,7 +6792,9 @@
    "place": "src/atm_phy_aes/mo_cloud_mig/mo_cloud_mig.f90:98",
    "shares_memory_with": "",
    "routine": "cloud_mig",
-   "description": ""
+   "description": "Computed in Prepare from phys.qtrc_phy[qg], phys.qtrc_phy[qs] and phys.qtrc_phy[qi]",
+   "made_in": "mig.prepare",
+   "copy_of": ""
   },
   "mig/zqc": {
    "state": "local",
@@ -6789,7 +6809,9 @@
    "place": "src/atm_phy_aes/mo_cloud_mig/mo_cloud_mig.f90:93",
    "shares_memory_with": "",
    "routine": "cloud_mig",
-   "description": ""
+   "description": "Copy of phys.qtrc_phy[qc], made in Prepare",
+   "made_in": "mig.prepare",
+   "copy_of": "phys.qtrc_phy[qc]"
   },
   "mig/zqg": {
    "state": "local",
@@ -6804,7 +6826,9 @@
    "place": "src/atm_phy_aes/mo_cloud_mig/mo_cloud_mig.f90:97",
    "shares_memory_with": "",
    "routine": "cloud_mig",
-   "description": ""
+   "description": "Copy of phys.qtrc_phy[qg], made in Prepare",
+   "made_in": "mig.prepare",
+   "copy_of": "phys.qtrc_phy[qg]"
   },
   "mig/zqi": {
    "state": "local",
@@ -6819,7 +6843,9 @@
    "place": "src/atm_phy_aes/mo_cloud_mig/mo_cloud_mig.f90:94",
    "shares_memory_with": "",
    "routine": "cloud_mig",
-   "description": ""
+   "description": "Copy of phys.qtrc_phy[qi], made in Prepare",
+   "made_in": "mig.prepare",
+   "copy_of": "phys.qtrc_phy[qi]"
   },
   "mig/zqnc": {
    "state": "local",
@@ -6834,7 +6860,9 @@
    "place": "src/atm_phy_aes/mo_cloud_mig/mo_cloud_mig.f90:89",
    "shares_memory_with": "",
    "routine": "cloud_mig",
-   "description": ""
+   "description": "",
+   "made_in": "mig.prepare",
+   "copy_of": ""
   },
   "mig/zqr": {
    "state": "local",
@@ -6849,7 +6877,9 @@
    "place": "src/atm_phy_aes/mo_cloud_mig/mo_cloud_mig.f90:95",
    "shares_memory_with": "",
    "routine": "cloud_mig",
-   "description": ""
+   "description": "Copy of phys.qtrc_phy[qr], made in Prepare",
+   "made_in": "mig.prepare",
+   "copy_of": "phys.qtrc_phy[qr]"
   },
   "mig/zqs": {
    "state": "local",
@@ -6864,7 +6894,9 @@
    "place": "src/atm_phy_aes/mo_cloud_mig/mo_cloud_mig.f90:96",
    "shares_memory_with": "",
    "routine": "cloud_mig",
-   "description": ""
+   "description": "Copy of phys.qtrc_phy[qs], made in Prepare",
+   "made_in": "mig.prepare",
+   "copy_of": "phys.qtrc_phy[qs]"
   },
   "mig/zqv": {
    "state": "local",
@@ -6879,7 +6911,9 @@
    "place": "src/atm_phy_aes/mo_cloud_mig/mo_cloud_mig.f90:92",
    "shares_memory_with": "",
    "routine": "cloud_mig",
-   "description": ""
+   "description": "Copy of phys.qtrc_phy[qv], made in Prepare",
+   "made_in": "mig.prepare",
+   "copy_of": "phys.qtrc_phy[qv]"
   },
   "mig/zta": {
    "state": "local",
@@ -6894,7 +6928,9 @@
    "place": "src/atm_phy_aes/mo_cloud_mig/mo_cloud_mig.f90:91",
    "shares_memory_with": "",
    "routine": "cloud_mig",
-   "description": ""
+   "description": "Copy of phys.ta, made in Prepare",
+   "made_in": "mig.prepare",
+   "copy_of": "phys.ta"
   },
   "mig/pr_eflx": {
    "state": "local",
@@ -6909,7 +6945,9 @@
    "place": "src/atm_phy_aes/mo_interface_cloud_mig.f90:72",
    "shares_memory_with": "",
    "routine": "interface_cloud_mig",
-   "description": ""
+   "description": "",
+   "made_in": "",
+   "copy_of": ""
   },
   "mig/pr_grpl": {
    "state": "local",
@@ -6924,7 +6962,9 @@
    "place": "src/atm_phy_aes/mo_interface_cloud_mig.f90:71",
    "shares_memory_with": "",
    "routine": "interface_cloud_mig",
-   "description": ""
+   "description": "",
+   "made_in": "",
+   "copy_of": ""
   },
   "mig/pr_ice": {
    "state": "local",
@@ -6939,7 +6979,9 @@
    "place": "src/atm_phy_aes/mo_interface_cloud_mig.f90:69",
    "shares_memory_with": "",
    "routine": "interface_cloud_mig",
-   "description": ""
+   "description": "",
+   "made_in": "",
+   "copy_of": ""
   },
   "mig/pr_rain": {
    "state": "local",
@@ -6954,7 +6996,9 @@
    "place": "src/atm_phy_aes/mo_interface_cloud_mig.f90:68",
    "shares_memory_with": "",
    "routine": "interface_cloud_mig",
-   "description": ""
+   "description": "",
+   "made_in": "",
+   "copy_of": ""
   },
   "mig/pr_snow": {
    "state": "local",
@@ -6969,7 +7013,9 @@
    "place": "src/atm_phy_aes/mo_interface_cloud_mig.f90:70",
    "shares_memory_with": "",
    "routine": "interface_cloud_mig",
-   "description": ""
+   "description": "",
+   "made_in": "",
+   "copy_of": ""
   }
  },
  "processes": [
@@ -27307,39 +27353,7 @@
   },
   {
    "step": "mig.graupel_run",
-   "field": "mig/pr_grpl",
-   "kind": "write",
-   "places": [
-    {
-     "place": "src/atm_phy_aes/mo_cloud_mig/mo_aes_graupel.f90:211",
-     "routine": "graupel_run"
-    },
-    {
-     "place": "src/atm_phy_aes/mo_cloud_mig/mo_aes_graupel.f90:341",
-     "routine": "graupel_run"
-    }
-   ],
-   "status": "extracted"
-  },
-  {
-   "step": "mig.graupel_run",
    "field": "mig/pr_rain",
-   "kind": "write",
-   "places": [
-    {
-     "place": "src/atm_phy_aes/mo_cloud_mig/mo_aes_graupel.f90:211",
-     "routine": "graupel_run"
-    },
-    {
-     "place": "src/atm_phy_aes/mo_cloud_mig/mo_aes_graupel.f90:341",
-     "routine": "graupel_run"
-    }
-   ],
-   "status": "extracted"
-  },
-  {
-   "step": "mig.graupel_run",
-   "field": "mig/pr_snow",
    "kind": "write",
    "places": [
     {
@@ -27371,6 +27385,38 @@
   },
   {
    "step": "mig.graupel_run",
+   "field": "mig/pr_snow",
+   "kind": "write",
+   "places": [
+    {
+     "place": "src/atm_phy_aes/mo_cloud_mig/mo_aes_graupel.f90:211",
+     "routine": "graupel_run"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_cloud_mig/mo_aes_graupel.f90:341",
+     "routine": "graupel_run"
+    }
+   ],
+   "status": "extracted"
+  },
+  {
+   "step": "mig.graupel_run",
+   "field": "mig/pr_grpl",
+   "kind": "write",
+   "places": [
+    {
+     "place": "src/atm_phy_aes/mo_cloud_mig/mo_aes_graupel.f90:211",
+     "routine": "graupel_run"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_cloud_mig/mo_aes_graupel.f90:341",
+     "routine": "graupel_run"
+    }
+   ],
+   "status": "extracted"
+  },
+  {
+   "step": "mig.graupel_run",
    "field": "mig/zqnc",
    "kind": "read",
    "places": [
@@ -27383,39 +27429,23 @@
   },
   {
    "step": "mig.graupel_run",
+   "field": "mig/zqr",
+   "kind": "write",
+   "places": [
+    {
+     "place": "src/atm_phy_aes/mo_cloud_mig/mo_aes_graupel.f90:304",
+     "routine": "graupel_run"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_cloud_mig/mo_aes_graupel.f90:341",
+     "routine": "graupel_run"
+    }
+   ],
+   "status": "extracted"
+  },
+  {
+   "step": "mig.graupel_run",
    "field": "mig/zqi",
-   "kind": "write",
-   "places": [
-    {
-     "place": "src/atm_phy_aes/mo_cloud_mig/mo_aes_graupel.f90:304",
-     "routine": "graupel_run"
-    },
-    {
-     "place": "src/atm_phy_aes/mo_cloud_mig/mo_aes_graupel.f90:341",
-     "routine": "graupel_run"
-    }
-   ],
-   "status": "extracted"
-  },
-  {
-   "step": "mig.graupel_run",
-   "field": "mig/zqg",
-   "kind": "write",
-   "places": [
-    {
-     "place": "src/atm_phy_aes/mo_cloud_mig/mo_aes_graupel.f90:304",
-     "routine": "graupel_run"
-    },
-    {
-     "place": "src/atm_phy_aes/mo_cloud_mig/mo_aes_graupel.f90:341",
-     "routine": "graupel_run"
-    }
-   ],
-   "status": "extracted"
-  },
-  {
-   "step": "mig.graupel_run",
-   "field": "mig/zqv",
    "kind": "write",
    "places": [
     {
@@ -27447,7 +27477,7 @@
   },
   {
    "step": "mig.graupel_run",
-   "field": "mig/zqr",
+   "field": "mig/zqg",
    "kind": "write",
    "places": [
     {
@@ -27464,6 +27494,22 @@
   {
    "step": "mig.graupel_run",
    "field": "mig/zqc",
+   "kind": "write",
+   "places": [
+    {
+     "place": "src/atm_phy_aes/mo_cloud_mig/mo_aes_graupel.f90:304",
+     "routine": "graupel_run"
+    },
+    {
+     "place": "src/atm_phy_aes/mo_cloud_mig/mo_aes_graupel.f90:341",
+     "routine": "graupel_run"
+    }
+   ],
+   "status": "extracted"
+  },
+  {
+   "step": "mig.graupel_run",
+   "field": "mig/zqv",
    "kind": "write",
    "places": [
     {

@@ -91,6 +91,9 @@ class Event:
     served: bool = False
     # Routines from the entry down, each with the line where it calls the next or, last, the event
     context: tuple[tuple[Routine, int], ...] = ()
+    # For a write of a local array: the memory on the right-hand side, and whether it is copied as it is
+    sources: tuple[Location, ...] = ()
+    copy: bool = False
 
 
 @dataclass
@@ -415,7 +418,16 @@ class Tracer:
 
     # Recording
 
-    def _record(self, kind: str, location: Location, line: int, frame: Frame, certain: bool = True) -> None:
+    def _record(
+        self,
+        kind: str,
+        location: Location,
+        line: int,
+        frame: Frame,
+        certain: bool = True,
+        sources: tuple[Location, ...] = (),
+        copy: bool = False,
+    ) -> None:
         process = frame.process
         written = self.written.setdefault(process, set())
         memory = replace(location, partial=False, type=None)
@@ -430,7 +442,9 @@ class Tracer:
         pointee = self.pointees.get(memory.path)
         context = (*frame.chain, (routine, line))
         self.events.append(
-            Event(kind, process, memory, routine.path, line, routine.name, certain, pointee, served, context)
+            Event(
+                kind, process, memory, routine.path, line, routine.name, certain, pointee, served, context, sources, copy
+            )
         )
 
     def _read(self, expression: Any, line: int, frame: Frame, certain: bool = True) -> None:
@@ -447,6 +461,16 @@ class Tracer:
             if isinstance(value, tuple):
                 for location in value:
                     self._record("read", location, line, frame, certain)
+
+    def _sources(self, expression: Any, frame: Frame) -> list[Location]:
+        """Memory whose data an expression uses, indices left out."""
+        if isinstance(expression, Op) and expression.name not in _INQUIRY:
+            return [s for operand in expression.operands for s in self._sources(operand, frame)]
+        if isinstance(expression, Ref):
+            value = self._resolve(expression, frame)
+            if isinstance(value, tuple):
+                return [replace(v, partial=False, type=None) for v in value]
+        return []
 
     def _read_indices(self, ref: Ref, line: int, frame: Frame) -> None:
         for part in ref.parts:
@@ -503,9 +527,16 @@ class Tracer:
                 frame.variables[head.name] = result if known else None
             return
         target = self._resolve(statement.target, frame)
-        if isinstance(target, tuple):
-            for location in target:
-                self._record("write", location, statement.line, frame)
+        if not isinstance(target, tuple):
+            return
+        sources: tuple[Location, ...] = ()
+        copy = False
+        if any(location.path[0] == LOCAL for location in target):
+            sources = tuple(dict.fromkeys(self._sources(statement.value, frame)))
+            value = statement.value
+            copy = bool(sources) and isinstance(value, Ref) and value.parts[-1].args == statement.target.parts[-1].args
+        for location in target:
+            self._record("write", location, statement.line, frame, sources=sources, copy=copy)
 
     def _associate(self, statement: Associate, frame: Frame) -> None:
         value = self._value(statement.value, frame)
@@ -559,7 +590,8 @@ class Tracer:
     @staticmethod
     def _merge(candidates: list[dict]) -> dict:
         merged = {}
-        for name in {n for c in candidates for n in c}:
+        # In order, the slots of a local object are looked up in it
+        for name in dict.fromkeys(n for c in candidates for n in c):
             values = [c.get(name) for c in candidates]
             if all(v == values[0] for v in values):
                 merged[name] = values[0]

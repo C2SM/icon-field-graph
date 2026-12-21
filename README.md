@@ -54,7 +54,9 @@ default a process splits at the calls of the first routine below it that makes
 more than one. A process that is mostly one long routine lists ranges instead,
 each starting at a line that matches a pattern. The build stops if a pattern
 does not match exactly one line. Local arrays that one step passes to a later
-one become fields of their own, named `<process>/<array>`.
+one become fields of their own, named `<process>/<array>`. Without a comment on
+the declaration, their description says what they are first computed from, or
+which field they copy.
 
 ## Checks
 

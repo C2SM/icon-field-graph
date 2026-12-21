@@ -21,17 +21,21 @@ CONTAINS
   END SUBROUTINE wrapper
   SUBROUTINE scheme()
     REAL :: work(10), scratch(10) ! work between the steps
+    REAL :: copied(10), summed(10)
+    copied(:) = 0.
+    copied(:) = state%a(:)
+    summed(:) = state%a(:) + copied(:)
     CALL first(work, scratch)
-    CALL second(work)
+    CALL second(work, copied, summed)
   END SUBROUTINE scheme
   SUBROUTINE first(x, y)
     REAL, INTENT(OUT) :: x(:), y(:)
     y(:) = state%a(:)
     x(:) = y(:)
   END SUBROUTINE first
-  SUBROUTINE second(x)
-    REAL, INTENT(IN) :: x(:)
-    state%b(:) = x(:)
+  SUBROUTINE second(x, y, z)
+    REAL, INTENT(IN) :: x(:), y(:), z(:)
+    state%b(:) = x(:) + y(:) + z(:)
   END SUBROUTINE second
   SUBROUTINE ranged()
     ! Part one
@@ -92,6 +96,7 @@ def test_steps(tmp_path):
     steps.add(graph, tracer.events, Names(), config, tmp_path)
 
     assert [(s["id"], s["name"]) for s in graph["steps"]] == [
+        ("auto.prepare", "Prepare"),
         ("auto.first", "First"),
         ("auto.second", "second"),
         ("hand.one", "One"),
@@ -100,6 +105,11 @@ def test_steps(tmp_path):
     found = {(e["step"], e["kind"], e["field"]) for e in graph["step_edges"]}
     # Only `work` goes from one step to the next, and c is passed on inside the process
     assert found == {
+        ("auto.prepare", "read", "state.a"),
+        ("auto.prepare", "write", "auto/copied"),
+        ("auto.prepare", "write", "auto/summed"),
+        ("auto.second", "read", "auto/copied"),
+        ("auto.second", "read", "auto/summed"),
         ("auto.first", "read", "state.a"),
         ("auto.first", "write", "auto/work"),
         ("auto.second", "read", "auto/work"),
@@ -112,3 +122,10 @@ def test_steps(tmp_path):
     work = graph["fields"]["auto/work"]
     assert (work["scope"], work["routine"], work["description"]) == ("auto", "scheme", "work between the steps")
     assert work["place"] == "src/mo_steps.f90:17"
+    copied, summed = graph["fields"]["auto/copied"], graph["fields"]["auto/summed"]
+    assert (copied["copy_of"], copied["made_in"], copied["description"]) == (
+        "state.a",
+        "auto.prepare",
+        "Copy of state.a, made in Prepare",
+    )
+    assert (summed["copy_of"], summed["description"]) == ("", "Computed in Prepare from state.a and copied")

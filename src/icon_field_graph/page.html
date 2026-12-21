@@ -111,6 +111,9 @@ const schemeOf = id => processes.get(id).parent ?? id;
 const STEPS = G.steps ?? [], STEP_EDGES = G.step_edges ?? [];
 const steps = new Map(STEPS.map(s => [s.id, s]));
 const stepsOf = id => STEPS.filter(s => s.process === id);
+// Local arrays that start as a copy of a field, by field
+const copies = new Map();
+for (const [id, f] of Object.entries(G.fields)) if (f.copy_of) copies.set(f.copy_of, [...(copies.get(f.copy_of) ?? []), id]);
 // Schemes with something to list in the process chain, and those that also have internal fields
 const expandable = new Set([...G.processes.filter(p => p.parent).map(p => p.parent), ...G.halos.map(h => schemeOf(h.process)), ...STEPS.map(s => s.process)]);
 const zoomable = new Set([...expandable, ...Object.values(G.fields).map(f => f.internal_to).filter(Boolean)]);
@@ -224,7 +227,8 @@ function showField(id) {
     <h2>${escape(f.label)}</h2><p class="lead">${escape(f.description || (f.long_name ? `${f.long_name} (long name in the code)` : "No description yet."))}</p>
     <dl class="facts">${fact("Units", escape(f.units))}${fact("Grid", escape([f.grid, LEVELS[f.levels] ?? f.levels].filter(Boolean).join(", ")))}
       ${fact("Also called", f.aliases.map(a => `<code>${escape(a)}</code>`).join(", "))}${fact("Standard name", f.standard_name && `<code>${escape(f.standard_name)}</code>`)}
-      ${fact("Shares memory with", escape(f.shares_memory_with))}${fact("Registered at", f.place && link(f.place))}</dl>
+      ${fact("Shares memory with", escape(f.shares_memory_with))}${fact("Registered at", f.place && link(f.place))}
+      ${fact("Copied to", (copies.get(id) ?? []).map(c => `<button data-type="field" data-id="${escape(c)}">${escape(G.fields[c].label)}</button> <span class="muted">in ${escape(processes.get(G.fields[c].scope).name)}</span>`).join(", "))}</dl>
     ${zoomButtons(unique(inside), "Show the parts of")}
     ${drawGraph(writers.map(node), { label: f.label, field: true, left: "written by", right: "read by" }, readers.map(node),
       exchanges.map(h => ({ id: h.id, label: `halo exchange in ${processes.get(h.process).name}`, title: h.place })))}
@@ -263,9 +267,10 @@ function stepCards(process) {
   const chip = (e, _, cell) => {
     const f = G.fields[e.field], passed = note(e);
     const twin = cell.some(o => o !== e && fieldName(o.field) === f.label) ? ` <span class="muted">${escape(e.field.split(".")[0])}</span>` : "";
-    return `<button class="chip ${f.scope ? "local" : ""} ${passed ? "passed" : ""}" data-type="field" data-id="${escape(e.field)}" data-key="${escape(e.field)}" title="${escape([f.scope ? `local array in ${f.routine}` : e.field, f.description, passed && `${e.kind === "read" ? "comes from" : "goes to"} step ${passed.split(" ")[1]}`].filter(Boolean).join("\n"))}">${escape(f.label)}${twin}${passed ? ` <span class="muted">${passed}</span>` : ""}</button>`;
+    const copy = f.copy_of && e.kind === "write" && e.step === f.made_in ? ` <span class="muted">= ${escape(fieldName(f.copy_of))}</span>` : "";
+    return `<button class="chip ${f.scope ? "local" : ""} ${passed ? "passed" : ""}" data-type="field" data-id="${escape(e.field)}" data-key="${escape(e.field)}" title="${escape([f.scope ? `local array in ${f.routine}` : e.field, f.description, passed && `${e.kind === "read" ? "comes from" : "goes to"} step ${passed.split(" ")[1]}`].filter(Boolean).join("\n"))}">${escape(f.label)}${copy}${twin}${passed ? ` <span class="muted">${passed}</span>` : ""}</button>`;
   };
-  return `<h3>Steps</h3><p class="muted">In the order they run. "from 2" is a value written by step 2, "to 4" one read by step 4. Grey fields are local arrays of the process.</p>
+  return `<h3>Steps</h3><p class="muted">In the order they run. "from 2" is a value written by step 2, "to 4" one read by step 4. Grey fields are local arrays of the process, "zta = ta" one that starts as a copy of a field.</p>
     <div class="cards"><div class="card head"><span>reads</span><span>step</span><span>writes</span></div>${list.map((s, i) => {
       const mine = edges.filter(e => e.step === s.id).sort(byField);
       return `<div class="card"><div class="reads">${mine.filter(e => e.kind === "read").map(chip).join("")}</div>
@@ -306,7 +311,9 @@ function showLocal(id) {
   const edges = STEP_EDGES.filter(e => e.field === id).sort((a, b) => at.get(a.step) - at.get(b.step) || (a.kind > b.kind ? -1 : 1));
   const node = e => ({ type: "step", id: e.step, label: `${at.get(e.step) + 1}. ${steps.get(e.step).name}`, group: p.group, status: e.status, key: e.step + e.field + e.kind });
   view.innerHTML = `<div class="kind">Local array of <a href="${hash("process", p.id)}">${escape(p.name)}</a></div>
-    <h2>${escape(f.label)}</h2><p class="lead">${escape(f.description || "No description in the code.")}</p>
+    <h2>${escape(f.label)}</h2><p class="lead">${f.copy_of
+      ? `Copy of <button data-type="field" data-id="${escape(f.copy_of)}">${escape(fieldName(f.copy_of))}</button> <span class="muted">${escape(stateName(f.copy_of))}</span>, made in <button data-type="step" data-id="${escape(f.made_in)}">${escape(steps.get(f.made_in).name)}</button>`
+      : escape(f.description || "No description in the code.")}</p>
     <dl class="facts">${fact("Declared in", `<code>${escape(f.routine)}</code>, ${link(f.place)}`)}</dl>
     ${drawGraph(edges.filter(e => e.kind === "write").map(node), { label: f.label, field: true, left: "written by", right: "read by" }, edges.filter(e => e.kind === "read").map(node), [])}
     <h3>In the order the steps run</h3>${stepTable(edges, "field", note)}`;
@@ -523,7 +530,8 @@ document.addEventListener("click", e => {
 for (const type of ["mouseover", "mouseout"]) view.addEventListener(type, e => {
   const key = e.target.closest("[data-key]")?.dataset.key;
   if (!key) return;
-  view.querySelectorAll("[data-key]").forEach(n => { if (n.dataset.key === key) n.classList.toggle(n.tagName === "TR" ? "lit-row" : "lit", type === "mouseover"); });
+  const keys = new Set([key, G.fields[key]?.copy_of, ...(copies.get(key) ?? [])]);
+  view.querySelectorAll("[data-key]").forEach(n => { if (keys.has(n.dataset.key)) n.classList.toggle(n.tagName === "TR" ? "lit-row" : "lit", type === "mouseover"); });
 });
 window.addEventListener("hashchange", openUrl);
 openUrl();

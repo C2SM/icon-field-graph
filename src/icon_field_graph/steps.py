@@ -231,21 +231,30 @@ def _connect(graph: dict[str, Any], process: str, steps: list[Step], names: Fiel
         for key, kinds in local_steps.items()
         if any(r > w for r in kinds["read"] for w in kinds["write"])
     }
-    labels: dict[tuple, str] = {}
-    for key in passed:
-        species = f"[{','.join(key[3])}]" if key[3] else ""
-        labels[key] = f"{key[2]}{species}"
-    clashes = {label for label in labels.values() if list(labels.values()).count(label) > 1}
+    short = {key: f"{key[2]}[{','.join(key[3])}]" if key[3] else key[2] for key in passed}
+    clashes = {label for label in short.values() if list(short.values()).count(label) > 1}
+    labels = {
+        key: f"{process}/{key[1]}.{label}" if label in clashes else f"{process}/{label}" for key, label in short.items()
+    }
+    reads: dict[str, list[Event]] = {}
+    for step in steps:
+        for _, e in step.events:
+            if e.kind == "read":
+                reads.setdefault(f"{e.path}:{e.line}", []).append(e)
+    origins = {key: _origin(key, owners[key], locals_seen, short, names, reads) for key in passed}
     for key in sorted(passed, key=str):
-        label = labels[key]
-        field_id = f"{process}/{key[1]}.{label}" if label in clashes else f"{process}/{label}"
-        labels[key] = field_id
         owner = owners[key]
         line = owner.arrays[key[2]]
-        graph["fields"][field_id] = {
+        made_in, copy_of, sources = origins[key]
+        description = _comment(_source(root, owner.path), line)
+        if not description and copy_of:
+            description = f"Copy of {copy_of}, made in {made_in.name}"
+        elif not description and sources:
+            description = f"Computed in {made_in.name} from {_listing(sources)}"
+        graph["fields"][labels[key]] = {
             "state": "local",
             "scope": process,
-            "label": label,
+            "label": short[key],
             "aliases": [],
             "units": "",
             "long_name": "",
@@ -255,7 +264,9 @@ def _connect(graph: dict[str, Any], process: str, steps: list[Step], names: Fiel
             "place": f"{owner.path}:{line}",
             "shares_memory_with": "",
             "routine": owner.name,
-            "description": _comment(_source(root, owner.path), line),
+            "description": description,
+            "made_in": f"{process}.{made_in.slug}" if made_in else "",
+            "copy_of": copy_of,
         }
     local_halos: dict[str, dict] = {}
     for step, e, key in locals_seen:
@@ -292,3 +303,55 @@ def _comment(lines: list[str], line: int) -> str:
     """The comment at the end of a declaration line."""
     _, mark, comment = lines[line - 1].partition("!")
     return comment.lstrip("<").strip() if mark else ""
+
+
+def _origin(
+    key: tuple,
+    owner: Routine,
+    seen: list[tuple[Step, Event, tuple]],
+    labels: dict[tuple, str],
+    names: FieldNames,
+    reads: dict[str, list[Event]],
+) -> tuple[Step | None, str, list[str]]:
+    """Where a local array gets its values: the step, the field it copies, the fields it is computed from.
+
+    Only assignments in the routine that declares the array count, constants left out.
+    """
+    made_in: Step | None = None
+    writes: list[Event] = []
+    for step, e, other in seen:
+        if other != key or e.kind != "write" or not e.sources or e.context[-1][0] is not owner:
+            continue
+        if made_in is None:
+            made_in = step
+        if step is made_in:
+            writes.append(e)
+    sources: dict[str, None] = {}
+    inside_helper = False
+    for e in writes:
+        at = reads.get(f"{e.path}:{e.line}", [])
+        for location in e.sources:
+            if location.path[0] != LOCAL:
+                # The read on the same line knows where a redirected pointer pointed
+                read = next((r for r in at if r.location == location), replace(e, location=location, pointee=None))
+                sources.update(dict.fromkeys(names.resolve(read)))
+            elif location.path[1:3] != (owner.module, owner.name):
+                # Work array of a helper: what the helper reads is where the values come from
+                inside_helper = True
+                for read in at:
+                    if read.location.path[0] != LOCAL:
+                        sources.update(dict.fromkeys(names.resolve(read)))
+            elif (other := (*location.path[1:], location.species)) != key:
+                sources[labels.get(other, location.path[-1])] = None
+    copy_of = ""
+    if writes and not inside_helper and all(e.copy for e in writes) and len(sources) == 1:
+        copy_of = next(iter(sources))
+    return made_in, copy_of, list(sources)
+
+
+def _listing(items: list[str], most: int = 5) -> str:
+    shown = items[:most] if len(items) > most else items
+    rest = len(items) - len(shown)
+    if rest:
+        return f"{', '.join(shown)} and {rest} more"
+    return shown[0] if len(shown) == 1 else f"{', '.join(shown[:-1])} and {shown[-1]}"
