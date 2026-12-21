@@ -1,0 +1,111 @@
+{
+  "column.prepare": {
+    "reads": {},
+    "writes": {},
+    "halos": [],
+    "notes": "No column access before diagnose_uvd at mo_nh_stepping.f90:2569."
+  },
+  "column.energy_dynamics": {
+    "reads": {
+      "prog.tracer[qv]": "src/atm_phy_aes/mo_diagnose_uvi.f90:95",
+      "prog.tracer[qc]": "src/atm_phy_aes/mo_diagnose_uvi.f90:86",
+      "prog.tracer[qr]": "src/atm_phy_aes/mo_diagnose_uvi.f90:87",
+      "prog.tracer[qi]": "src/atm_phy_aes/mo_diagnose_uvi.f90:89",
+      "prog.tracer[qs]": "src/atm_phy_aes/mo_diagnose_uvi.f90:90",
+      "prog.tracer[qg]": "src/atm_phy_aes/mo_diagnose_uvi.f90:91",
+      "diag.temp": "src/atm_phy_aes/mo_diagnose_uvi.f90:94",
+      "prog.rho": "src/atm_phy_aes/mo_diagnose_uvi.f90:98"
+    },
+    "writes": {
+      "phys.udynvi": "src/atm_phy_aes/mo_diagnose_uvi.f90:93"
+    },
+    "halos": [],
+    "notes": "diagnose_uvd passes prm_field%udynvi(:,jb) as uvi to u_vertical_integral, which zeroes it (line 78) and accumulates (line 93). The step's lines also contain interface_iconam_aes, which is another process."
+  },
+  "column.tracer_paths": {
+    "reads": {
+      "prog.tracer[all]": "src/atm_phy_aes/mo_diagnose_qvi.f90:54",
+      "diag.airmass_new": "src/atm_phy_aes/mo_diagnose_qvi.f90:54",
+      "tend.qtrc_phy[all]": "src/atm_phy_aes/mo_diagnose_qvi.f90:58"
+    },
+    "writes": {
+      "phys.mtrcvi": "src/atm_phy_aes/mo_diagnose_qvi.f90:53",
+      "tend.mtrcvi_phy": "src/atm_phy_aes/mo_diagnose_qvi.f90:57"
+    },
+    "halos": [],
+    "notes": "mtrcvi and mtrcvi_phy are zeroed (line 43-44) before accumulation, so they are not reads. Both are per-tracer arrays, given as one field each."
+  },
+  "column.energy_physics": {
+    "reads": {
+      "prog.tracer[qv]": "src/atm_phy_aes/mo_diagnose_uvi.f90:95",
+      "prog.tracer[qc]": "src/atm_phy_aes/mo_diagnose_uvi.f90:86",
+      "prog.tracer[qr]": "src/atm_phy_aes/mo_diagnose_uvi.f90:87",
+      "prog.tracer[qi]": "src/atm_phy_aes/mo_diagnose_uvi.f90:89",
+      "prog.tracer[qs]": "src/atm_phy_aes/mo_diagnose_uvi.f90:90",
+      "prog.tracer[qg]": "src/atm_phy_aes/mo_diagnose_uvi.f90:91",
+      "diag.temp": "src/atm_phy_aes/mo_diagnose_uvi.f90:94",
+      "prog.rho": "src/atm_phy_aes/mo_diagnose_uvi.f90:98",
+      "phys.udynvi": "src/atm_phy_aes/mo_diagnose_uvi.f90:52"
+    },
+    "writes": {
+      "phys.duphyvi": "src/atm_phy_aes/mo_diagnose_uvi.f90:52"
+    },
+    "halos": [],
+    "notes": "The integral after physics goes into uphyvi, a local array of diagnose_uvp (new per call), not a field. udynvi is the model field written in energy_dynamics."
+  },
+  "column.water": {
+    "reads": {
+      "phys.mtrcvi": "src/atm_phy_aes/mo_diagnose_tcw.f90:42",
+      "prog.tracer[qc]": "src/atm_phy_aes/mo_diagnose_qall.f90:43",
+      "prog.tracer[qi]": "src/atm_phy_aes/mo_diagnose_qall.f90:44",
+      "prog.tracer[qr]": "src/atm_phy_aes/mo_diagnose_qall.f90:45",
+      "prog.tracer[qs]": "src/atm_phy_aes/mo_diagnose_qall.f90:46",
+      "prog.tracer[qg]": "src/atm_phy_aes/mo_diagnose_qall.f90:47"
+    },
+    "writes": {
+      "phys.tcw": "src/atm_phy_aes/mo_diagnose_tcw.f90:42",
+      "phys.clwvi": "src/atm_phy_aes/mo_diagnose_clwvi.f90:38",
+      "phys.qall": "src/atm_phy_aes/mo_diagnose_qall.f90:43"
+    },
+    "halos": [],
+    "notes": "Covers diagnose_tcw, diagnose_clwvi and diagnose_qall (lines 2583-2585). mtrcvi is read for qv, qc, qi, qr, qs, qg (tcw) and qc, qi (clwvi)."
+  },
+  "column.vapour_transport": {
+    "reads": {
+      "diag.airmass_new": "src/atm_phy_aes/mo_diagnose_ivt_mse.f90:57",
+      "diag.u": "src/atm_phy_aes/mo_diagnose_ivt_mse.f90:58",
+      "diag.v": "src/atm_phy_aes/mo_diagnose_ivt_mse.f90:63",
+      "prog.tracer[qv]": "src/atm_phy_aes/mo_diagnose_ivt_mse.f90:59",
+      "diag.ddt_tracer_adv": "src/atm_phy_aes/mo_diagnose_ivt_mse.f90:100"
+    },
+    "writes": {
+      "phys.ivtu": "src/atm_phy_aes/mo_diagnose_ivt_mse.f90:56",
+      "phys.ivtv": "src/atm_phy_aes/mo_diagnose_ivt_mse.f90:61",
+      "phys.ivtdiv": "src/atm_phy_aes/mo_diagnose_ivt_mse.f90:99"
+    },
+    "halos": [],
+    "notes": "ivtu/ivtv/ivtdiv are zeroed before accumulation, so not reads. Only the qv slice of ddt_tracer_adv is used."
+  },
+  "column.moist_static_energy": {
+    "reads": {
+      "diag.airmass_new": "src/atm_phy_aes/mo_diagnose_ivt_mse.f90:138",
+      "diag.temp": "src/atm_phy_aes/mo_diagnose_ivt_mse.f90:139",
+      "prog.tracer[qv]": "src/atm_phy_aes/mo_diagnose_ivt_mse.f90:140",
+      "diag.u": "src/atm_phy_aes/mo_diagnose_ivt_mse.f90:183",
+      "diag.v": "src/atm_phy_aes/mo_diagnose_ivt_mse.f90:190"
+    },
+    "writes": {
+      "phys.mse": "src/atm_phy_aes/mo_diagnose_ivt_mse.f90:137",
+      "phys.mseu": "src/atm_phy_aes/mo_diagnose_ivt_mse.f90:181",
+      "phys.msev": "src/atm_phy_aes/mo_diagnose_ivt_mse.f90:188"
+    },
+    "halos": [],
+    "notes": "metrics%geopot is static and skipped. Step taken to end at the END IF on line 2601, before aes_global_diagnostics (another process)."
+  },
+  "column.finish": {
+    "reads": {},
+    "writes": {},
+    "halos": [],
+    "notes": "No column access after the MSE block. No local arrays go from one step to another: the only local array, uphyvi in diagnose_uvp, lives within one call; the values passed between steps (udynvi, mtrcvi) are model fields."
+  }
+}

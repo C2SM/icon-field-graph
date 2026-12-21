@@ -91,9 +91,11 @@ class Event:
     served: bool = False
     # Routines from the entry down, each with the line where it calls the next or, last, the event
     context: tuple[tuple[Routine, int], ...] = ()
-    # For a write of a local array: the memory on the right-hand side, and whether it is copied as it is
+    # For a write of a local array: the memory on the right-hand side, whether it is copied as it is, and
+    # whether the write covers the whole array rather than one level or element
     sources: tuple[Location, ...] = ()
     copy: bool = False
+    whole: bool = True
 
 
 @dataclass
@@ -106,6 +108,8 @@ class Frame:
     chain: tuple[tuple[Routine, int], ...] = ()
     # Where the accesses of a helper are reported: the call into it
     site: tuple[Routine, int] | None = None
+    # Memory each local scalar was computed from, so arrays set from scalars know their sources
+    scalar_sources: dict[str, tuple[Location, ...]] = field(default_factory=dict)
 
 
 class Tracer:
@@ -120,13 +124,9 @@ class Tracer:
         self.dispatch = config["dispatch"]
         self.unroll = config["unroll"]
         self.enter = [(re.compile(r), p["id"]) for p in config["processes"] for r in p.get("enter", ())]
-        self.calls = {
-            tuple(c.split(">")): p["id"] for p in config["processes"] for c in p.get("calls", ())
-        }
+        self.calls = {tuple(c.split(">")): p["id"] for p in config["processes"] for c in p.get("calls", ())}
         self.roots = {s["path"][0] for s in config["states"].values()}
-        self.after = {
-            (a["routine"], a["call"]): p["id"] for p in config["processes"] for a in p.get("after", ())
-        }
+        self.after = {(a["routine"], a["call"]): p["id"] for p in config["processes"] for a in p.get("after", ())}
         self.events: list[Event] = []
         self.unresolved: dict[str, str] = {}
         self.pointees: dict[tuple[str, ...], Location] = {}
@@ -427,6 +427,7 @@ class Tracer:
         certain: bool = True,
         sources: tuple[Location, ...] = (),
         copy: bool = False,
+        whole: bool = True,
     ) -> None:
         process = frame.process
         written = self.written.setdefault(process, set())
@@ -443,7 +444,8 @@ class Tracer:
         context = (*frame.chain, (routine, line))
         self.events.append(
             Event(
-                kind, process, memory, routine.path, line, routine.name, certain, pointee, served, context, sources, copy
+                kind, process, memory, routine.path, line, routine.name, certain, pointee, served, context, sources, copy,
+                whole and not location.partial,
             )
         )
 
@@ -467,6 +469,8 @@ class Tracer:
         if isinstance(expression, Op) and expression.name not in _INQUIRY:
             return [s for operand in expression.operands for s in self._sources(operand, frame)]
         if isinstance(expression, Ref):
+            if len(expression.parts) == 1 and expression.parts[0].name in frame.scalar_sources:
+                return list(frame.scalar_sources[expression.parts[0].name])
             value = self._resolve(expression, frame)
             if isinstance(value, tuple):
                 return [replace(v, partial=False, type=None) for v in value]
@@ -522,6 +526,9 @@ class Tracer:
         local, value = self._variable(head.name, frame)
         if local and not isinstance(value, tuple) and len(statement.target.parts) == 1:
             if head.args is None:
+                # Every assignment adds, as branches and loops may each set the scalar
+                known_sources = (*frame.scalar_sources.get(head.name, ()), *self._sources(statement.value, frame))
+                frame.scalar_sources[head.name] = tuple(dict.fromkeys(known_sources))
                 result = self._value(statement.value, frame)
                 known = isinstance(result, (Constant, TimeLevel))
                 frame.variables[head.name] = result if known else None
@@ -531,12 +538,13 @@ class Tracer:
             return
         sources: tuple[Location, ...] = ()
         copy = False
+        whole = not any(isinstance(argument, Literal) for _, argument in statement.target.parts[-1].args or ())
         if any(location.path[0] == LOCAL for location in target):
             sources = tuple(dict.fromkeys(self._sources(statement.value, frame)))
             value = statement.value
             copy = bool(sources) and isinstance(value, Ref) and value.parts[-1].args == statement.target.parts[-1].args
         for location in target:
-            self._record("write", location, statement.line, frame, sources=sources, copy=copy)
+            self._record("write", location, statement.line, frame, sources=sources, copy=copy and whole, whole=whole)
 
     def _associate(self, statement: Associate, frame: Frame) -> None:
         value = self._value(statement.value, frame)
@@ -670,7 +678,13 @@ class Tracer:
         return self._routines(*found) if found else []
 
     def _invoke(
-        self, statement: Call, name: str, candidates: list[Routine], receiver: Location | None, frame: Frame, bound: bool = False
+        self,
+        statement: Call,
+        name: str,
+        candidates: list[Routine],
+        receiver: Location | None,
+        frame: Frame,
+        bound: bool = False,
     ) -> None:
         offset = 1 if receiver is not None or bound else 0
         matching = [r for r in candidates if self._accepts(r, statement, offset)]

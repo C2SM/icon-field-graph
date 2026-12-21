@@ -1,0 +1,110 @@
+{
+  "tmx.prepare": {
+    "reads": {},
+    "writes": {},
+    "halos": [],
+    "notes": "Nothing but configuration and pointer setup before line 180 of interface_aes_tmx; the caller aes_phy_main (src/atm_phy_aes/mo_aes_phy_main.f90:263) only sets event flags in aes_phy_tc. The energy diagnostics around the call are not part of tmx."
+  },
+  "tmx.co2": {
+    "reads": {
+      "phys.qtrc_phy[co2]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:190"
+    },
+    "writes": {
+      "tmx_sfc.inputs.co2": "src/atm_phy_aes/mo_interface_aes_tmx.f90:244"
+    },
+    "halos": [],
+    "notes": "zco2 is written and read only inside this step. The ghg_co2mmr branch (line 205) reads a module scalar from mo_bc_greenhouse_gases, not a model field. The %Update calls at lines 226-239 only rebind time levels (t_tmx_var_update_var sets name/time_id, src/atm_phy_aes/tmx/mo_tmx_var.f90:490), no data access. vdf%Compute (line 252) lies in this step; I gave all of it to the nested processes: Compute_diagnostics -> tmx_coefficients, sfc%Compute (with update_land/JSBACH) -> surface, Compute_diffusion_* and Update_energy_tendencies -> tmx_diffusion, Update_diagnostics -> tmx_screen, leaving only pointer setup in tmx/vdf%Compute itself. Unsure: if the parent owns the glue code inside those vdf-level routines, this step would also contain the fract_ice copy and sync in t_vdf%Compute_diagnostics (reads phys.frac_tile, writes and halo-exchanges tmx_atmo.inputs.fract_ice, src/atm_phy_aes/tmx/mo_vdf.f90:323-325; the fract_land branch needs is_initial_time and does not run) and the km/kh fill at the end of t_vdf%Update_diagnostics (writes phys.cfm/phys.cfh from tmx_atmo.diagnostics.km_ic/kh_ic and tmx_sfc.diagnostics.km/kh, src/atm_phy_aes/tmx/mo_vdf.f90:542-561)."
+  },
+  "tmx.tendencies": {
+    "reads": {
+      "tmx_atmo.tendencies[temp_idx]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:278",
+      "tmx_atmo.tendencies[tracer_idx]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:284",
+      "tmx_atmo.tendencies[uwind_idx]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:310",
+      "tmx_atmo.tendencies[vwind_idx]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:311",
+      "tmx_atmo.tendencies[wwind_idx]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:316",
+      "tend.ta_phy": "src/atm_phy_aes/mo_interface_aes_tmx.f90:278",
+      "phys.ta": "src/atm_phy_aes/mo_interface_aes_tmx.f90:280",
+      "tend.qtrc_phy[qv]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:284",
+      "phys.qtrc_phy[qv]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:286",
+      "tend.qtrc_phy[qc]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:290",
+      "phys.qtrc_phy[qc]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:292",
+      "tend.qtrc_phy[qi]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:296",
+      "phys.qtrc_phy[qi]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:298",
+      "tend.qtrc_phy[co2]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:304",
+      "phys.qtrc_phy[co2]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:306",
+      "tend.ua_phy": "src/atm_phy_aes/mo_interface_aes_tmx.f90:310",
+      "tend.va_phy": "src/atm_phy_aes/mo_interface_aes_tmx.f90:311",
+      "phys.ua": "src/atm_phy_aes/mo_interface_aes_tmx.f90:313",
+      "phys.va": "src/atm_phy_aes/mo_interface_aes_tmx.f90:314",
+      "tend.wa_phy": "src/atm_phy_aes/mo_interface_aes_tmx.f90:316",
+      "phys.wa": "src/atm_phy_aes/mo_interface_aes_tmx.f90:318"
+    },
+    "writes": {
+      "tend.ta_phy": "src/atm_phy_aes/mo_interface_aes_tmx.f90:278",
+      "phys.ta": "src/atm_phy_aes/mo_interface_aes_tmx.f90:280",
+      "tend.qtrc_phy[qv]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:284",
+      "phys.qtrc_phy[qv]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:286",
+      "tend.qtrc_phy[qc]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:290",
+      "phys.qtrc_phy[qc]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:292",
+      "tend.qtrc_phy[qi]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:296",
+      "phys.qtrc_phy[qi]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:298",
+      "tend.qtrc_phy[co2]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:304",
+      "phys.qtrc_phy[co2]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:306",
+      "tend.ua_phy": "src/atm_phy_aes/mo_interface_aes_tmx.f90:310",
+      "tend.va_phy": "src/atm_phy_aes/mo_interface_aes_tmx.f90:311",
+      "phys.ua": "src/atm_phy_aes/mo_interface_aes_tmx.f90:313",
+      "phys.va": "src/atm_phy_aes/mo_interface_aes_tmx.f90:314",
+      "tend.wa_phy": "src/atm_phy_aes/mo_interface_aes_tmx.f90:316",
+      "phys.wa": "src/atm_phy_aes/mo_interface_aes_tmx.f90:318",
+      "tend.ta_vdf": "src/atm_phy_aes/mo_interface_aes_tmx.f90:328",
+      "tend.ua_vdf": "src/atm_phy_aes/mo_interface_aes_tmx.f90:338",
+      "tend.va_vdf": "src/atm_phy_aes/mo_interface_aes_tmx.f90:348",
+      "tend.qtrc_vdf[qv]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:358",
+      "tend.qtrc_vdf[qc]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:359",
+      "tend.qtrc_vdf[qi]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:360",
+      "tend.qtrc_vdf[co2]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:361",
+      "tend.wa_vdf": "src/atm_phy_aes/mo_interface_aes_tmx.f90:373"
+    },
+    "halos": [],
+    "notes": "The tmx_atmo.tendencies[*] are vdf-owned memory ('TMX atmo tendency N', mo_tmx_process_class.f90:377-382), written inside vdf%Compute by the nested processes and only read here. The co2 lines (304/306) run only if l_co2 and iccycle /= 2, followed as a taken branch. phys.ua/phys.va are prm_field%ua/%va (= diag.u/diag.v). The pointer tend_ts is set here (line 262) but its data is only read in tmx.tile_temperature; it points to vdf memory, not a local array."
+  },
+  "tmx.longwave": {
+    "reads": {
+      "phys.rlus": "src/atm_phy_aes/mo_interface_aes_tmx.f90:382",
+      "phys.rlus_rt": "src/atm_phy_aes/mo_interface_aes_tmx.f90:382",
+      "phys.cvair": "src/atm_phy_aes/mo_interface_aes_tmx.f90:392",
+      "phys.q_phy": "src/atm_phy_aes/mo_interface_aes_tmx.f90:400",
+      "phys.q_phy_vi": "src/atm_phy_aes/mo_interface_aes_tmx.f90:403",
+      "tend.ta_phy": "src/atm_phy_aes/mo_interface_aes_tmx.f90:410",
+      "phys.ta": "src/atm_phy_aes/mo_interface_aes_tmx.f90:414"
+    },
+    "writes": {
+      "phys.q_rlw_impl": "src/atm_phy_aes/mo_interface_aes_tmx.f90:388",
+      "tend.ta_rlw_impl": "src/atm_phy_aes/mo_interface_aes_tmx.f90:395",
+      "phys.q_phy": "src/atm_phy_aes/mo_interface_aes_tmx.f90:400",
+      "phys.q_phy_vi": "src/atm_phy_aes/mo_interface_aes_tmx.f90:403",
+      "tend.ta_phy": "src/atm_phy_aes/mo_interface_aes_tmx.f90:410",
+      "phys.ta": "src/atm_phy_aes/mo_interface_aes_tmx.f90:414"
+    },
+    "halos": [],
+    "notes": "q_rlw_impl and tend_ta_rlw_impl (local arrays) are written and read only inside this step. tend.ta_phy and phys.ta are updated at level nlev only, under l_use_rad (taken)."
+  },
+  "tmx.tile_temperature": {
+    "reads": {
+      "phys.frac_tile": "src/atm_phy_aes/mo_interface_aes_tmx.f90:435",
+      "phys.ts_tile": "src/atm_phy_aes/mo_interface_aes_tmx.f90:436",
+      "tmx_sfc.tendencies[tsfc_idx]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:436"
+    },
+    "writes": {
+      "phys.ts_tile": "src/atm_phy_aes/mo_interface_aes_tmx.f90:436"
+    },
+    "halos": [],
+    "notes": "ts_tile is updated where frac_tile > 0 and set to cdimissval elsewhere (line 441). I counted frac_tile as a model field, not a static land mask, because the sea-ice fraction changes."
+  },
+  "tmx.finish": {
+    "reads": {},
+    "writes": {},
+    "halos": [],
+    "notes": "After line 443 only NULLIFY, the l_init_or_restart flag and timers; the diagnostic retrievals are commented out. Local arrays passed between steps: none. zco2 stays inside tmx.co2 and q_rlw_impl/tend_ta_rlw_impl inside tmx.longwave. The tend_*_vdf/tend_ts pointers point to vdf memory, listed as tmx_atmo/tmx_sfc tendencies."
+  }
+}

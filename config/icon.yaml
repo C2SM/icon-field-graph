@@ -104,7 +104,7 @@ effects:
   negative2zero: {0: read+write}
   copy: {0: read, 1: write}
   insert_dimension: {0: alias 1}
-  aggregate: {1: read, 4: read, 5: write}
+  aggregate: {1: read, 2: read, 3: read, 4: read, 5: write}
   sync_patch_array: {2: halo}
   sync_patch_array_4de1: {3: halo}
   cumulative_sync_patch_array: {2: halo}
@@ -167,6 +167,17 @@ processes:
     cadence: before and after dynamics, and after each physics scheme
     repeats: last
     enter: [atm_energy_.*]
+    steps:
+      # Not the module.routine spelling of column, see the report
+      routine: mo_nh_stepping.integrate_nh
+      ranges:
+        - {id: start_of_step, name: Energy at the start of the step, start: '! energy diagnostics for initial state of the time step'}
+        - {id: after_dynamics, name: Energy after dynamics, start: '! energy diagnostics after dynamics'}
+        - {id: dynamics_tendency, name: Energy tendency of the dynamics, start: 'atm_energy_tend_dyn_3d_vi\)'}
+        - {id: dynamics_copy, name: Copy of the energy after dynamics, start: 'atm_energy_copy_2_3_3d_vi\)'}
+        - {id: physics_schemes, name: Energy tendencies of the physics schemes, start: 'CALL interface_iconam_aes\('}
+        - {id: after_physics, name: Energy after physics, start: '! energy diagnostics after physics'}
+        - {id: physics_tendency, name: Energy tendency of the physics, start: 'atm_energy_tend_phy_3d_vi\)'}
 
   - id: diag_state
     name: Diagnose T, p, u, v
@@ -194,11 +205,26 @@ processes:
     group: dynamics
     parent: solve_nh
     cadence: every dynamics substep
+    # The same lines run twice, steps a pass does not use are left out
+    steps: &solve_nh_steps
+      routine: mo_solve_nonhydro.solve_nh
+      ranges:
+        - {id: velocity, name: Velocity advection tendencies, start: 'IF \(istep == 1\) THEN ! predictor step'}
+        - {id: cells, name: 'Perturbations of exner, rho and theta_v at cells', start: '! Preparations for igradp_method = 3/5'}
+        - {id: edges, name: Edge values of rho and theta_v, start: '! Compute rho and theta at edges for horizontal flux divergence term'}
+        - {id: pressure_gradient, name: Horizontal pressure gradient, start: '! Remaining computations at edge points'}
+        - {id: vn, name: Update of vn, start: '! Update horizontal velocity field: advection'}
+        - {id: fluxes, name: 'Mass fluxes, vt and vn at half levels', start: 'serialize_solve_nonhydro_30to38_init\('}
+        - {id: w_concorr, name: Contravariant correction at cells, start: '! It turned out that it is sufficient to compute the contravariant correction'}
+        - {id: vertical, name: 'Vertically implicit solve for w, rho, exner and theta_v', start: '!ICON4Py serialization'}
+        - {id: tracer_fluxes, name: Mass fluxes for tracer advection, start: '^        ! Preparations for tracer advection'}
+        - {id: boundaries, name: Nest boundaries and halo exchange, start: '! Boundary update in case of nesting'}
   - id: corrector
     name: Corrector
     group: dynamics
     parent: solve_nh
     cadence: every dynamics substep
+    steps: *solve_nh_steps
 
   - id: diffusion
     name: Horizontal diffusion
@@ -223,6 +249,14 @@ processes:
     summary: Horizontal and vertical transport of all tracers
     cadence: every time step
     enter: [step_advection]
+    steps:
+      routine: mo_advection_stepping.step_advection
+      ranges:
+        - {id: vertical_first, name: 'Vertical, then horizontal transport (even steps)', start: '^    IF \(lstep_even\) THEN'}
+        - {id: horizontal_first, name: 'Horizontal, then vertical transport (odd steps)', start: 'ELSE  ! odd timestep'}
+        - {id: not_advected, name: Copy of tracers that are not advected, start: '! For tracer fields which are not advected'}
+        - {id: tendencies, name: Halo exchange and advective tendencies, start: '! Synchronize tracer array after update'}
+        - {id: clipping, name: Clipping of negative values, start: '! eventually do a clipping of negative values to zero'}
 
   - id: dyn2phy
     name: Dynamics to physics
@@ -230,6 +264,12 @@ processes:
     summary: Copies the state the physics works on and resets the physics tendencies
     cadence: every time step
     enter: [interface_iconam_aes]
+    steps:
+      routine: mo_interface_iconam_aes.interface_iconam_aes
+      ranges:
+        - {id: temperature_w, name: 'Temperature and w for the physics, reset of the tendencies', start: '! Prepare the input fields from the prognostic state'}
+        - {id: tracers, name: Tracers for the physics, start: '! handle negative tracer mass fractions resulting from dynamics'}
+        - {id: winds, name: u and v at cells, start: '! only if turbulent diffusion parameterizations are used'}
 
   - id: boundary
     name: Boundary conditions
@@ -280,24 +320,55 @@ processes:
     summary: Smagorinsky turbulence, vertical and horizontal mixing
     cadence: every dt_vdf
     enter: [interface_aes_tmx]
+    steps:
+      routine: mo_interface_aes_tmx.interface_aes_tmx
+      ranges:
+        - {id: co2, name: CO2 at the surface, start: 'SELECT CASE \(ccycle_config\(jg\)%iccycle\)'}
+        - {id: tendencies, name: Tendencies added to the physics state, start: '! Retrieve computed tendency for temperature'}
+        - {id: longwave, name: Longwave correction at the surface, start: 'q_rlw_impl\(jc,jb\) = field%rlus\(jc,jb\) - field%rlus_rt\(jc,jb\)'}
+        - {id: tile_temperature, name: Surface temperature on tiles, start: '!\$OMP PARALLEL DO PRIVATE\(jb,jc,jcs,jce,jsfc\)'}
   - id: tmx_coefficients
     name: Exchange coefficients
     group: physics
     parent: tmx
     cadence: every dt_vdf
     enter: [mo_vdf.compute_diagnostics, mo_vdf_atmo.compute_diagnostics]
+    steps:
+      routine: mo_vdf_atmo.compute_diagnostics
+      ranges:
+        - {id: stability, name: 'Static energy, theta_v and stability', start: '! Get static energy'}
+        - {id: winds, name: 'Winds at edges, vertices and half levels', start: '! Compute velocities normal to edges'}
+        - {id: strain, name: Velocity gradient and strain rate, start: '! Compute velocity gradient tensor'}
+        - {id: smagorinsky, name: Smagorinsky exchange coefficients, start: '! Compute turbulent exchange coefficient Km & Kh'}
+        - {id: interpolation, name: 'Exchange coefficients at cells, vertices and edges', start: '! Interpolate turbulent exchange coefficients to required positions'}
   - id: tmx_diffusion
     name: Mixing of heat, tracers and momentum
     group: physics
     parent: tmx
     cadence: every dt_vdf
     enter: [mo_vdf.compute]
+    steps:
+      names:
+        compute_diffusion_hydrometeors: Mixing of water vapour and cloud condensate
+        compute_diffusion_temperature: Mixing of heat
+        compute_diffusion_hor_wind: Mixing of horizontal wind
+        compute_diffusion_vert_wind: Mixing of vertical wind
+        update_energy_tendencies: Heating from dissipation and snow melt
   - id: tmx_screen
     name: 2 m and 10 m diagnostics
     group: physics
     parent: tmx
     cadence: every dt_vdf
     enter: [mo_vdf.update_diagnostics, mo_vdf_atmo.update_diagnostics]
+    steps:
+      routine: mo_vdf.update_diagnostics
+      ranges:
+        - {id: energy_integrals, name: Column integrals of static and internal energy, start: 'CALL this%processes\(iproc\)%p%Update_diagnostics\(\)'}
+        - {id: wind_10m, name: 10 m wind on tiles, start: 'CALL compute_10m_wind\('}
+        - {id: temperature_2m, name: 2 m temperature on tiles, start: 'CALL compute_2m_temperature\('}
+        - {id: humidity_2m, name: 2 m humidity and dew point on tiles, start: 'CALL compute_2m_humidity_and_dewpoint\('}
+        - {id: grid_means, name: Grid-box means of the 2 m and 10 m values, start: 'CALL aggregator%BeginAggregate\(\)'}
+        - {id: coefficients, name: Exchange coefficients on full levels, start: '!\$OMP PARALLEL DO PRIVATE\(jb,jc,jk\)'}
 
   - id: surface
     name: Surface scheme
@@ -305,6 +376,11 @@ processes:
     summary: Surface fluxes and temperature of the ocean, sea ice and land tiles
     cadence: every dt_vdf
     enter: [mo_vdf_sfc.compute_diagnostics, mo_vdf_sfc.compute, mo_vdf_sfc.update_diagnostics]
+    steps:
+      names:
+        compute_diagnostics: Roughness and exchange coefficients on tiles
+        compute: Surface fluxes and temperature
+        update_diagnostics: Grid-box mean exchange coefficients
 
   - id: jsbach
     name: Land model (JSBACH)
@@ -325,6 +401,15 @@ processes:
     summary: Adds the collected physics tendencies to the prognostic state
     cadence: every time step
     after: [{routine: interface_iconam_aes, call: aes_phy_main}]
+    steps:
+      # Not the module.routine spelling of dyn2phy, see the report
+      routine: mo_interface_iconam_aes.interface_iconam_aes
+      ranges:
+        - {id: vn, name: Update of vn, start: '! Update the prognostic state with the physics tendencies'}
+        - {id: w, name: Update of w, start: 'IF \(aes_phy_tc\(jg\)%dt_vdf > dt_zero .AND. aes_vdf_config\(jg\)%turb == 2\) THEN'}
+        - {id: tracers, name: Update of tracers, start: '!\$OMP DO PRIVATE\(jb, jt, jk, jc, jcs, jce\)'}
+        - {id: thermodynamics, name: 'Update of temperature, exner and theta_v', start: '! new temperature'}
+        - {id: halo, name: Halo exchange of the new state, start: '! Synchronize the prognostic state'}
 
   - id: column
     name: Column integrals
@@ -333,6 +418,15 @@ processes:
     cadence: before and after the physics
     repeats: last
     enter: [diagnose_(uvd|uvp|qvi|tcw|clwvi|qall|ivt|ivt_div|mse|mse_transport)]
+    steps:
+      routine: mo_nh_stepping.integrate_nh
+      ranges:
+        - {id: energy_dynamics, name: Internal energy after dynamics, start: 'diagnose_uvd \)'}
+        - {id: tracer_paths, name: Tracer paths, start: 'diagnose_qvi \)'}
+        - {id: energy_physics, name: Internal energy after physics, start: 'diagnose_uvp \)'}
+        - {id: water, name: 'Total water, cloud condensate and hydrometeors', start: 'diagnose_tcw \)'}
+        - {id: vapour_transport, name: Water vapour transport, start: '! Compute IVT diagnostics if requested'}
+        - {id: moist_static_energy, name: Moist static energy and its transport, start: '! Compute MSE diagnostics if requested'}
 
   - id: global_means
     name: Global means

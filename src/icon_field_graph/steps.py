@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field, replace
+from fnmatch import fnmatchcase
 from pathlib import Path
 from typing import Any
 
@@ -26,18 +27,69 @@ class Step:
     start: int = 0
     repeats: str = ""
     events: list[tuple[int, Event]] = field(default_factory=list)
+    process: str = ""
+
+    @property
+    def id(self) -> str:
+        return f"{self.process}.{self.slug}"
 
 
-def add(graph: dict[str, Any], events: list[Event], names: FieldNames, config: dict, root: Path) -> None:
-    """Add steps, their edges and the arrays passed between steps to the graph."""
+def add(
+    graph: dict[str, Any],
+    events: list[Event],
+    names: FieldNames,
+    config: dict,
+    root: Path,
+    corrections: dict | None = None,
+) -> None:
+    """Add steps, their edges and the arrays passed between steps to the graph.
+
+    `corrections` are those of the process graph, see `corrections.yaml`: removed reads leave the steps too, and
+    added edges with a `step` join it.
+    """
+    corrections = corrections or {}
     definitions = {p["id"]: p["steps"] for p in config["processes"] if "steps" in p}
+    parents = {p["id"]: p.get("parent") for p in config["processes"]}
     graph["steps"], graph["step_edges"] = [], []
+    # Processes that split the same routine, like the two passes of the dycore, share its local arrays
+    groups: dict[str, list[str]] = {}
     for process in graph["processes"]:
-        if process["id"] not in definitions:
+        if (id_ := process["id"]) in definitions:
+            parent, routine = parents[id_], definitions[id_].get("routine")
+            groups.setdefault((parent, routine) if parent and routine else id_, []).append(id_)
+    for members in groups.values():
+        shared = {parents[m] for m in members}
+        scope = shared.pop() if len(members) > 1 and len(shared) == 1 and None not in shared else members[0]
+        steps: list[Step] = []
+        for process in members:
+            own = [(i, e) for i, e in enumerate(events) if e.process == process]
+            split, depth = _split(own, definitions[process], root)
+            for step in split:
+                step.process = process
+            steps += split
+        _connect(graph, scope, steps, depth, names, root, corrections.get("remove_edges", []))
+    known = {s["id"] for s in graph["steps"]}
+    for added in corrections.get("add_edges", []):
+        if "step" not in added:
             continue
-        own = [(i, e) for i, e in enumerate(events) if e.process == process["id"]]
-        steps, depth = _split(own, definitions[process["id"]], root)
-        _connect(graph, process["id"], steps, depth, names, root)
+        if added["step"] not in known:
+            raise ValueError(f"Corrections: step {added['step']} does not exist")
+        place = {"place": added["place"], "routine": ""}
+        for kind in added["kind"].split("+"):
+            if any(
+                e["step"] == added["step"] and e["field"] == added["field"] and e["kind"] == kind
+                for e in graph["step_edges"]
+            ):
+                continue
+            graph["step_edges"].append(
+                {
+                    "step": added["step"],
+                    "field": added["field"],
+                    "kind": kind,
+                    "places": [place],
+                    "status": "manual",
+                }
+            )
 
 
 def _split(own: list[tuple[int, Event]], definition: dict, root: Path) -> tuple[list[Step], int]:
@@ -175,9 +227,15 @@ def _source(root: Path, path: str) -> list[str]:
 
 
 def _connect(
-    graph: dict[str, Any], process: str, steps: list[Step], depth: int, names: FieldNames, root: Path
+    graph: dict[str, Any],
+    scope: str,
+    steps: list[Step],
+    depth: int,
+    names: FieldNames,
+    root: Path,
+    removed: list[dict],
 ) -> None:
-    """Add the step edges of a process, with the local arrays one step passes to a later one."""
+    """Add the step edges of a group of steps, with the local arrays one step passes to a later one."""
     order = {id(s): n for n, s in enumerate(steps)}
     timeline = sorted(((i, e, s) for s in steps for i, e in s.events), key=lambda t: t[0])
     last_write: dict[Any, int] = {}
@@ -191,17 +249,23 @@ def _connect(
                 continue
         touches.append((step, e))
 
-    process_edges = {(e["field"], e["kind"]) for e in graph["edges"] if e["process"] == process}
+    process_edges = {(e["process"], e["field"], e["kind"]) for e in graph["edges"]}
     fields = {f for f, v in graph["fields"].items() if not v.get("scope")}
     owners: dict[tuple, Routine] = {}
     local_steps: dict[tuple, dict[str, set[int]]] = {}
     edges: dict[tuple[str, str, str], dict] = {}
-    halo_steps: dict[str, Step] = {}
+    halo_steps: dict[tuple[str, str], Step] = {}
 
     def edge(step: Step, field_id: str, e: Event) -> None:
         item = edges.setdefault(
-            (step.slug, field_id, e.kind),
-            {"step": f"{process}.{step.slug}", "field": field_id, "kind": e.kind, "places": [], "status": "uncertain"},
+            (step.id, field_id, e.kind),
+            {
+                "step": step.id,
+                "field": field_id,
+                "kind": e.kind,
+                "places": [],
+                "status": "uncertain",
+            },
         )
         entry = {"place": f"{e.path}:{e.line}", "routine": e.routine}
         if entry not in item["places"] and len(item["places"]) < _MAX_PLACES:
@@ -212,11 +276,14 @@ def _connect(
     locals_seen: list[tuple[Step, Event, tuple]] = []
     for step, e in touches:
         if e.kind == "halo":
-            halo_steps[f"{e.path}:{e.line}"] = step
+            halo_steps[(step.process, f"{e.path}:{e.line}")] = step
         if e.location.path[0] == LOCAL:
             key = (*e.location.path[1:], e.location.species)
             # Arrays of the routines inside a step are new in each call, helpers are reported where called
-            owner = next((r for r, _ in e.context[: depth + 1] if (r.module, r.name) == key[:2]), None)
+            owner = next(
+                (r for r, _ in e.context[: depth + 1] if (r.module, r.name) == key[:2]),
+                None,
+            )
             if owner is None:
                 continue
             owners.setdefault(key, owner)
@@ -227,19 +294,17 @@ def _connect(
             # The graph has these halo exchanges already
             continue
         for field_id in names.resolve(e):
-            known = (field_id, e.kind) in process_edges or (e.kind == "read" and (field_id, "write") in process_edges)
+            known = (step.process, field_id, e.kind) in process_edges or (
+                e.kind == "read" and (step.process, field_id, "write") in process_edges
+            )
             if field_id in fields and known:
                 edge(step, field_id, e)
 
-    passed = {
-        key
-        for key, kinds in local_steps.items()
-        if any(r > w for r in kinds["read"] for w in kinds["write"])
-    }
+    passed = {key for key, kinds in local_steps.items() if any(r > w for r in kinds["read"] for w in kinds["write"])}
     short = {key: f"{key[2]}[{','.join(key[3])}]" if key[3] else key[2] for key in passed}
     clashes = {label for label in short.values() if list(short.values()).count(label) > 1}
     labels = {
-        key: f"{process}/{key[1]}.{label}" if label in clashes else f"{process}/{label}" for key, label in short.items()
+        key: f"{scope}/{key[1]}.{label}" if label in clashes else f"{scope}/{label}" for key, label in short.items()
     }
     reads: dict[str, list[Event]] = {}
     for step in steps:
@@ -258,7 +323,7 @@ def _connect(
             description = f"Computed in {made_in.name} from {_listing(sources)}"
         graph["fields"][labels[key]] = {
             "state": "local",
-            "scope": process,
+            "scope": scope,
             "label": short[key],
             "aliases": [],
             "units": "",
@@ -270,7 +335,7 @@ def _connect(
             "shares_memory_with": "",
             "routine": owner.name,
             "description": description,
-            "made_in": f"{process}.{made_in.slug}" if made_in else "",
+            "made_in": made_in.id if made_in else "",
             "copy_of": copy_of,
         }
     local_halos: dict[str, dict] = {}
@@ -281,8 +346,14 @@ def _connect(
             place = f"{e.path}:{e.line}"
             halo = local_halos.setdefault(
                 place,
-                {"id": f"halo:{process}:{step.slug}:{len(local_halos) + 1}", "process": process, "place": place,
-                 "routine": e.routine, "fields": [], "step": f"{process}.{step.slug}"},
+                {
+                    "id": f"halo:{step.process}:{step.slug}:{len(local_halos) + 1}",
+                    "process": step.process,
+                    "place": place,
+                    "routine": e.routine,
+                    "fields": [],
+                    "step": step.id,
+                },
             )
             if {"field": labels[key], "time": None} not in halo["fields"]:
                 halo["fields"].append({"field": labels[key], "time": None})
@@ -292,15 +363,40 @@ def _connect(
     graph["halos"].extend(local_halos.values())
 
     for halo in graph["halos"]:
-        if halo["process"] == process and halo["place"] in halo_steps:
-            halo["step"] = f"{process}.{halo_steps[halo['place']].slug}"
+        if (halo["process"], halo["place"]) in halo_steps:
+            halo["step"] = halo_steps[(halo["process"], halo["place"])].id
+    # A read the corrections remove from the process is wrong for its steps too, unless an earlier step wrote it
+    # and the correction does not say that the value comes from the same step
+    position = {s.id: n for n, s in enumerate(steps)}
+    process_of = {s.id: s.process for s in steps}
+    for step_id, field_id, kind in list(edges):
+        matches = [
+            r
+            for r in removed
+            if r["process"] == process_of[step_id]
+            and "read" in r["kind"]
+            and (field_id == r["field"] or "*" in r["field"] and fnmatchcase(field_id, r["field"]))
+        ]
+        if kind != "read" or not matches:
+            continue
+        if any(r.get("same_step") for r in matches) or not any(
+            k == "write" and f == field_id and process_of[s] == process_of[step_id] and position[s] < position[step_id]
+            for s, f, k in edges
+        ):
+            del edges[(step_id, field_id, kind)]
     used = {e["step"] for e in edges.values()} | {h.get("step") for h in graph["halos"]}
-    for step in steps:
-        step_id = f"{process}.{step.slug}"
-        if step_id in used:
-            graph["steps"].append(
-                {"id": step_id, "process": process, "name": step.name, "place": step.place, "repeats": step.repeats}
-            )
+    graph["steps"] += [
+        {
+            "id": s.id,
+            "process": s.process,
+            "scope": scope,
+            "name": s.name,
+            "place": s.place,
+            "repeats": s.repeats,
+        }
+        for s in steps
+        if s.id in used
+    ]
     graph["step_edges"].extend(edges.values())
 
 
@@ -320,17 +416,15 @@ def _origin(
 ) -> tuple[Step | None, str, list[str]]:
     """Where a local array gets its values: the step, the field it copies, the fields it is computed from.
 
-    Only assignments in the routine that declares the array count, constants left out.
+    The first step that computes all of it from memory counts, else the first that sets it at all.
     """
-    made_in: Step | None = None
-    writes: list[Event] = []
-    for step, e, other in seen:
-        if other != key or e.kind != "write" or not e.sources or e.context[-1][0] is not owner:
-            continue
-        if made_in is None:
-            made_in = step
-        if step is made_in:
-            writes.append(e)
+    mine = [(step, e) for step, e, other in seen if other == key and e.kind == "write"]
+    computed = [(step, e) for step, e in mine if e.sources]
+    made_in = next(
+        (step for step, e in computed if e.whole),
+        computed[0][0] if computed else mine[0][0] if mine else None,
+    )
+    writes = [e for step, e in computed if step is made_in]
     sources: dict[str, None] = {}
     inside_helper = False
     for e in writes:
@@ -338,7 +432,10 @@ def _origin(
         for location in e.sources:
             if location.path[0] != LOCAL:
                 # The read on the same line knows where a redirected pointer pointed
-                read = next((r for r in at if r.location == location), replace(e, location=location, pointee=None))
+                read = next(
+                    (r for r in at if r.location == location),
+                    replace(e, location=location, pointee=None),
+                )
                 sources.update(dict.fromkeys(names.resolve(read)))
             elif location.path[1:3] != (owner.module, owner.name):
                 # Work array of a helper: what the helper reads is where the values come from

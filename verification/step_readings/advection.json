@@ -1,0 +1,100 @@
+{
+  "advection.prepare": {
+    "reads": {},
+    "writes": {},
+    "halos": [
+      {
+        "place": "src/advection/mo_advection_stepping.f90:229",
+        "fields": [
+          "transport.mass_flx_ic"
+        ]
+      }
+    ],
+    "notes": "Process taken as step_advection and its callees (both call sites in mo_nh_stepping pass the same arguments; the operational one is mo_nh_stepping.f90:2376). Vertical-nesting sync of mass_flx_ic and q_ubc (line 222) skipped: needs p_patch%nshift > 0, i.e. a nested domain. IAU branch (lines 246-268, writing local rhodz_aux from diag.airmass_now and diag.rho_incr) skipped: no IAU, so rhodz_ast just points to diag.airmass_now (p_rhodz_now) and is reported under that name in the steps. The halo exchange of mass_flx_ic is listed only as a halo, not as a read/write. Local arrays passed between steps: none. No local array goes from one step to another. rhodz_ast2 is written and read within vertical_first or within horizontal_first (only one of them runs per call). rhodz_aux would go from prepare to the transport steps, but only under IAU, which is off; without IAU rhodz_ast is a pointer to diag.airmass_now. Arrays inside vert_adv/hor_adv and their callees (z_fluxdiv_c, zq_ubc, z_lsq_coeff, z_cflfrac, ...) are new in each call."
+  },
+  "advection.vertical_first": {
+    "reads": {
+      "diag.airmass_now": "src/advection/mo_advection_stepping.f90:306",
+      "transport.mass_flx_ic": "src/advection/mo_advection_stepping.f90:307",
+      "prog.tracer[all]": "src/advection/mo_advection_stepping.f90:771",
+      "transport.q_ubc": "src/advection/mo_advection_vflux.f90:636",
+      "diag.airmass_new": "src/advection/mo_advection_stepping.f90:966",
+      "transport.mass_flx_me": "src/advection/mo_advection_hflux.f90:905",
+      "transport.vn_traj": "src/advection/mo_advection_traj.f90:260"
+    },
+    "writes": {
+      "diag.vfl_tracer": "src/advection/mo_advection_vflux.f90:944",
+      "prog.tracer[all]": "src/advection/mo_advection_stepping.f90:964",
+      "diag.hfl_tracer": "src/advection/mo_advection_hflux.f90:880"
+    },
+    "halos": [],
+    "notes": "prog.tracer is read at time level now (p_tracer_now in vert_adv) and written at time level new; hor_adv then reads back p_tracer_new that vert_adv of this step just wrote (all cells from refin_ctrl 2 incl. halos), which is not a new read. transport.q_ubc is only copied into local zq_ubc (vflux:636, or :327 for first-order upwind); its value is used only if iubc_adv == iparent_flx, which needs vertical nesting, so with one domain the read is formal. q_int (transport.q_int) is INTENT(OUT) but only written under lvert_nest .AND. nshift_child > 0 (vflux:224-252), needs a child nest, so not listed. Fluxes vfl_tracer/hfl_tracer are computed in the step before being used (vert_adv:772, hor_adv:952), so no read of their old values. Local rhodz_ast2 is written (306) and read (vert_adv/hor_adv) inside this step only. Write lines for hfl_tracer/vfl_tracer depend on the scheme (MIURA hflux:880/902/925, MIURA3 :1835ff, FFSL :2384, PPM vflux:944/1035, upwind vflux up)."
+  },
+  "advection.horizontal_first": {
+    "reads": {
+      "diag.airmass_new": "src/advection/mo_advection_stepping.f90:381",
+      "transport.mass_flx_ic": "src/advection/mo_advection_stepping.f90:383",
+      "prog.tracer[all]": "src/advection/mo_advection_stepping.f90:965",
+      "diag.airmass_now": "src/advection/mo_advection_stepping.f90:965",
+      "transport.mass_flx_me": "src/advection/mo_advection_hflux.f90:905",
+      "transport.vn_traj": "src/advection/mo_advection_traj.f90:260",
+      "transport.q_ubc": "src/advection/mo_advection_vflux.f90:636"
+    },
+    "writes": {
+      "diag.hfl_tracer": "src/advection/mo_advection_hflux.f90:880",
+      "prog.tracer[all]": "src/advection/mo_advection_stepping.f90:964",
+      "diag.vfl_tracer": "src/advection/mo_advection_vflux.f90:944"
+    },
+    "halos": [],
+    "notes": "Mirror of vertical_first for odd steps: hor_adv reads p_tracer_now (time level now) and rhodz_ast (= diag.airmass_now), vert_adv then reads back the p_tracer_new hor_adv just wrote (same column, same cell range grf_bdywidth_c+1..min_rlcell_int), so no extra read. Local rhodz_ast2 written at 381 and read by both hor_adv and vert_adv inside this step only. Same remarks on q_ubc (formal copy) and q_int (not written without vertical nesting) as in vertical_first."
+  },
+  "advection.not_advected": {
+    "reads": {
+      "prog.tracer[all]": "src/advection/mo_advection_stepping.f90:464"
+    },
+    "writes": {
+      "prog.tracer[all]": "src/advection/mo_advection_stepping.f90:464"
+    },
+    "halos": [],
+    "notes": "Only tracers in trNotAdvect are copied from time level now to new (line 464); which species these are depends on the namelist, so given as [all]. The lateral-boundary update of nested/limited-area domains (lines 480-518, reading diag.grf_tend_tracer) is skipped: needs l_limited_area or p_patch%id > 1."
+  },
+  "advection.tendencies": {
+    "reads": {
+      "prog.tracer[all]": "src/advection/mo_advection_stepping.f90:593"
+    },
+    "writes": {
+      "diag.ddt_tracer_adv": "src/advection/mo_advection_stepping.f90:592"
+    },
+    "halos": [
+      {
+        "place": "src/advection/mo_advection_stepping.f90:527",
+        "fields": [
+          "prog.tracer[all]"
+        ]
+      },
+      {
+        "place": "src/advection/mo_advection_stepping.f90:606",
+        "fields": [
+          "diag.ddt_tracer_adv"
+        ]
+      }
+    ],
+    "notes": "iforcing = iaes, so both syncs (iforcing /= inwp) run and the tendency is stored for all advected tracers (ELSE branch, 590-595); the NWP branch (qv/TKE only, 563-583) is not taken. The tendency reads both p_tracer_new (written by earlier steps, so a read for this step) and p_tracer_now. ddt_tracer_adv is only partly written (levels iadv_slev..nlev, interior cells, advected tracers) but its old value is not used, only exchanged."
+  },
+  "advection.clipping": {
+    "reads": {
+      "prog.tracer[all]": "src/advection/mo_advection_stepping.f90:617"
+    },
+    "writes": {
+      "prog.tracer[all]": "src/advection/mo_advection_stepping.f90:617"
+    },
+    "halos": [],
+    "notes": "Under lclip_tracer, negative2zero(p_tracer_new) sets negative values to zero (read and write). Its body is in mo_fortran_tools, which is not in the source cache, so the call line is given."
+  },
+  "advection.finish": {
+    "reads": {},
+    "writes": {},
+    "halos": [],
+    "notes": "After the clipping only ACC WAIT/END DATA, the timer stop and !$ser serialization comments (lines 623-633), which are not compiled in the standard build. Nothing of the process runs after step_advection returns (ComIn off; aerosol_2D_advection in mo_nh_stepping is NWP-only and not treated as part of this process)."
+  }
+}

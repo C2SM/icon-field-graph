@@ -53,7 +53,7 @@ def extract(icon: Path, tag: str | None = None) -> tuple[dict[str, Any], list[st
         lambda field: graph.describe_field(field, names, config),
     )
     levels.mark(result)
-    steps.add(result, tracer.events, names, config, icon)
+    steps.add(result, tracer.events, names, config, icon, _load("corrections.yaml"))
     links = {prefix: url.format(tag=tag or source["tag"]) for prefix, url in source["links"].items()}
     result = {"release": tag or source["tag"], "commit": _commit(icon), "links": links, **result}
     return result, stale, sorted(tracer.unresolved)

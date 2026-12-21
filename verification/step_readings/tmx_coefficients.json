@@ -1,0 +1,179 @@
+{
+  "tmx_coefficients.prepare": {
+    "reads": {
+      "phys.frac_tile": "src/atm_phy_aes/tmx/mo_vdf.f90:323"
+    },
+    "writes": {
+      "tmx_atmo.inputs.fract_ice": "src/atm_phy_aes/tmx/mo_vdf.f90:323"
+    },
+    "halos": [
+      {"place": "src/atm_phy_aes/tmx/mo_vdf.f90:325", "fields": ["tmx_atmo.inputs.fract_ice"]}
+    ],
+    "notes": "Process taken as vdf%Compute_diagnostics (mo_vdf.f90:228), the 'sfc and atmo exchange coefficients' call. Prepare = its code before the atmo split routine (vdf processes are atmo first, then sfc): the fract_ice copy from frac_tile runs every step when use_louis_ice is false. The fract_land copy (mo_vdf.f90:315/317) and Smagorinsky_init (mo_vdf_atmo.f90:231, writes mix_len_sq and louis_factor) only run when is_initial_time, i.e. not in a later time step, so they are left out. The rest of compute_diagnostics before line 339 only sets pointers (Get_ptr_* has no side effects). No local arrays: Compute_diagnostics declares only pointers into tmx memory, so nothing local passes between steps."
+  },
+  "tmx_coefficients.stability": {
+    "reads": {
+      "phys.ta": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:831",
+      "diag.tempv": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1134",
+      "diag.pres": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1134",
+      "prog.rho": "src/atm_dyn_iconam/mo_nh_vert_interp_les.f90:177"
+    },
+    "writes": {
+      "tmx_atmo.diagnostics.ghf": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:902",
+      "phys.cptgz": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:831",
+      "tmx_atmo.diagnostics.theta_v": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1134",
+      "tmx_atmo.diagnostics.rho_ic": "src/atm_dyn_iconam/mo_nh_vert_interp_les.f90:177",
+      "tmx_atmo.diagnostics.bruvais": "src/atm_dyn_iconam/mo_nh_vert_interp_les.f90:367"
+    },
+    "halos": [],
+    "notes": "inputs%temp_c is bound to 'theta_v' at nnow, i.e. prm_field%ta (phys.ta); temp_virt_c to 'tempv' (diag.tempv); pres_c to 'pres' (diag.pres); rho_c to 'rho' at nnew (prm_field%rho => prog(nnew)%rho, given as prog.rho); diagnostics%ctgz to 'cptgz' (phys.cptgz). zf/zh are metrics (z_mc, z_ifc), skipped. ghf and theta_v are read back in this step over the same range they were written (rl 3..min_rlcell_int), so not reads."
+  },
+  "tmx_coefficients.winds": {
+    "reads": {
+      "diag.u": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1177",
+      "diag.v": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1177",
+      "phys.wa": "externals/iconmath/src/interpolation/mo_lib_interpolation_scalar.F90:1058"
+    },
+    "writes": {
+      "tmx_atmo.diagnostics.vn": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1185",
+      "tmx_atmo.diagnostics.u_vert": "src/shr_horizontal/mo_intp_rbf.f90:342",
+      "tmx_atmo.diagnostics.v_vert": "src/shr_horizontal/mo_intp_rbf.f90:342",
+      "tmx_atmo.diagnostics.w_vert": "externals/iconmath/src/interpolation/mo_lib_interpolation_scalar.F90:1058",
+      "tmx_atmo.diagnostics.w_ie": "src/shr_horizontal/mo_icon_interpolation_scalar.f90:240",
+      "tmx_atmo.diagnostics.vn_ie": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1224",
+      "tmx_atmo.diagnostics.vt_ie": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:803"
+    },
+    "halos": [
+      {"place": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:364", "fields": ["diag.u"]},
+      {"place": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:365", "fields": ["diag.v"]},
+      {"place": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:370", "fields": ["tmx_atmo.diagnostics.vn"]},
+      {"place": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:395", "fields": ["tmx_atmo.diagnostics.w_vert", "tmx_atmo.diagnostics.u_vert", "tmx_atmo.diagnostics.v_vert"]}
+    ],
+    "notes": "u_wind_c/v_wind_c are bound to 'u'/'v' (prm_field%ua/va = diag.u/diag.v), w_wind_ic to 'w' at nnow (prm_field%wa, phys.wa). phys.wa is also read by cells2edges_scalar into w_ie (C-bound library, cited at the Fortran call mo_icon_interpolation_scalar.f90:240). u_vert/v_vert/w_vert are also zeroed by init at mo_vdf_atmo.f90:379-381; rbf_vec_interpol_vertex goes into a C-bound library, cited at its Fortran call. The syncs of diag.u/diag.v are listed as halos only, not as writes. vn, vn_ie are consumed within this step after being written."
+  },
+  "tmx_coefficients.strain": {
+    "reads": {
+      "tmx_atmo.diagnostics.u_vert": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1302",
+      "tmx_atmo.diagnostics.v_vert": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1302",
+      "tmx_atmo.diagnostics.w_vert": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1352",
+      "phys.wa": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1345",
+      "tmx_atmo.diagnostics.vn_ie": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1369",
+      "tmx_atmo.diagnostics.vt_ie": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1379",
+      "tmx_atmo.diagnostics.w_ie": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1389"
+    },
+    "writes": {
+      "tmx_atmo.diagnostics.dvn_dn": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1363",
+      "tmx_atmo.diagnostics.dvn_dt": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1365",
+      "tmx_atmo.diagnostics.dvn_dz": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1369",
+      "tmx_atmo.diagnostics.dvt_dn": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1372",
+      "tmx_atmo.diagnostics.dvt_dt": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1375",
+      "tmx_atmo.diagnostics.dvt_dz": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1379",
+      "tmx_atmo.diagnostics.dw_dn": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1382",
+      "tmx_atmo.diagnostics.dw_dt": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1385",
+      "tmx_atmo.diagnostics.dw_dz": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1389",
+      "tmx_atmo.diagnostics.shear": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1464",
+      "tmx_atmo.diagnostics.div_stress": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1471",
+      "tmx_atmo.diagnostics.div_c": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1576",
+      "tmx_atmo.diagnostics.mech_prod": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1626"
+    },
+    "halos": [],
+    "notes": "diags%vel_grad_e(i,j)%ptr point to the tmx diagnostics dvn_dn, dvn_dt, dvn_dz, dvt_dn, dvt_dt, dvt_dz, dw_dn, dw_dt, dw_dz (mo_vdf_atmo_memory.f90:419-427); they, shear and div_stress are read again within this step only. div_c is not used again in this process."
+  },
+  "tmx_coefficients.smagorinsky": {
+    "reads": {
+      "tmx_atmo.diagnostics.mech_prod": "src/atm_phy_aes/tmx/mo_tmx_smagorinsky.f90:263",
+      "tmx_atmo.diagnostics.bruvais": "src/atm_phy_aes/tmx/mo_tmx_smagorinsky.f90:263",
+      "tmx_atmo.diagnostics.rho_ic": "src/atm_phy_aes/tmx/mo_tmx_smagorinsky.f90:271",
+      "tmx_atmo.diagnostics.mix_len_sq": "src/atm_phy_aes/tmx/mo_tmx_smagorinsky.f90:272",
+      "tmx_atmo.diagnostics.louis_factor": "src/atm_phy_aes/tmx/mo_tmx_smagorinsky.f90:266",
+      "tmx_atmo.inputs.fract_land": "src/atm_phy_aes/tmx/mo_tmx_smagorinsky.f90:258",
+      "tmx_atmo.inputs.fract_ice": "src/atm_phy_aes/tmx/mo_tmx_smagorinsky.f90:259"
+    },
+    "writes": {
+      "tmx_atmo.diagnostics.km_iv": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:438",
+      "tmx_atmo.diagnostics.km_c": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:439",
+      "tmx_atmo.diagnostics.km_ie": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:440",
+      "tmx_atmo.diagnostics.kh_ic": "src/atm_phy_aes/tmx/mo_tmx_smagorinsky.f90:275",
+      "tmx_atmo.diagnostics.km_ic": "src/atm_phy_aes/tmx/mo_tmx_smagorinsky.f90:271"
+    },
+    "halos": [
+      {"place": "src/atm_phy_aes/tmx/mo_tmx_smagorinsky.f90:293", "fields": ["tmx_atmo.diagnostics.kh_ic"]},
+      {"place": "src/atm_phy_aes/tmx/mo_tmx_smagorinsky.f90:294", "fields": ["tmx_atmo.diagnostics.km_ic"]}
+    ],
+    "notes": "Both branches of use_km_const followed: Smagorinsky_model (above) and Assign_constant_eddy_viscosity (reads rho_ic, writes km_ic/kh_ic at mo_vdf_atmo.f90:2053/2055, no sync). mix_len_sq and louis_factor are written only by Smagorinsky_init at the initial time, fract_land only at the initial time (mo_vdf.f90:315), so here they are reads of earlier values; fract_ice was written in prepare. km_iv, km_c, km_ie are only zeroed here (init) and filled in the next step."
+  },
+  "tmx_coefficients.interpolation": {
+    "reads": {
+      "tmx_atmo.diagnostics.km_ic": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1683",
+      "tmx_atmo.diagnostics.km_iv": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1727",
+      "tmx_atmo.diagnostics.km_ie": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1767"
+    },
+    "writes": {
+      "tmx_atmo.diagnostics.km_c": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1683",
+      "tmx_atmo.diagnostics.km_iv": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1727",
+      "tmx_atmo.diagnostics.km_ie": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1767"
+    },
+    "halos": [],
+    "notes": "km_iv and km_ie are filled by cells2verts/cells2edges only on part of the domain (rl 5..min_rlvert_int-1, grf_bdywidth_e..min_rledge_int-1), then MAX(km_min, x) runs over the whole array, so the zeros set in the smagorinsky step are read here."
+  },
+  "tmx_coefficients.finish": {
+    "reads": {
+      "phys.frac_tile": "src/atm_phy_aes/tmx/mo_vdf_sfc.f90:1049",
+      "phys.ta": "src/atm_phy_aes/tmx/mo_vdf_diag_smag.f90:222",
+      "diag.tempv": "src/atm_phy_aes/tmx/mo_vdf_diag_smag.f90:223",
+      "diag.pres": "src/atm_phy_aes/tmx/mo_vdf_diag_smag.f90:222",
+      "diag.u": "src/atm_phy_aes/tmx/mo_vdf_diag_smag.f90:178",
+      "diag.v": "src/atm_phy_aes/tmx/mo_vdf_diag_smag.f90:178",
+      "phys.ocean_u": "src/atm_phy_aes/tmx/mo_vdf_diag_smag.f90:174",
+      "phys.ocean_v": "src/atm_phy_aes/tmx/mo_vdf_diag_smag.f90:174",
+      "phys.ice_u": "src/atm_phy_aes/tmx/mo_vdf_diag_smag.f90:176",
+      "phys.ice_v": "src/atm_phy_aes/tmx/mo_vdf_diag_smag.f90:176",
+      "diag.pres_ifc": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:697",
+      "phys.ts_tile": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:697",
+      "phys.qtrc_phy[qv]": "src/atm_phy_aes/tmx/mo_vdf_diag_smag.f90:409",
+      "phys.cfm_tile": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:600",
+      "phys.emissivity": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:455",
+      "phys.rlds": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:455",
+      "phys.rvds_dif": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:524",
+      "phys.rvds_dir": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:525",
+      "phys.rnds_dif": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:526",
+      "phys.rnds_dir": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:527",
+      "phys.albvisdif_tile": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:524",
+      "phys.albvisdir_tile": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:525",
+      "phys.albnirdif_tile": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:526",
+      "phys.albnirdir_tile": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:527",
+      "jsbach.seb_qsat_star": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:717",
+      "jsbach.turb_rough_m": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:626",
+      "jsbach.turb_rough_h": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:627"
+    },
+    "writes": {
+      "tmx_sfc.diagnostics.nvalid": "src/atm_phy_aes/tmx/mo_vdf_sfc.f90:1069",
+      "tmx_sfc.diagnostics.indices": "src/atm_phy_aes/tmx/mo_vdf_sfc.f90:1072",
+      "tmx_sfc.diagnostics.theta_atm": "src/atm_phy_aes/tmx/mo_vdf_diag_smag.f90:222",
+      "tmx_sfc.diagnostics.thetav_atm": "src/atm_phy_aes/tmx/mo_vdf_diag_smag.f90:223",
+      "tmx_sfc.diagnostics.wind_rel_tile": "src/atm_phy_aes/tmx/mo_vdf_diag_smag.f90:174",
+      "tmx_sfc.diagnostics.qsat_tile": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:697",
+      "tmx_sfc.diagnostics.rho_tile": "src/atm_phy_aes/tmx/mo_vdf_diag_smag.f90:109",
+      "tmx_sfc.diagnostics.theta_tile": "src/atm_phy_aes/tmx/mo_vdf_diag_smag.f90:279",
+      "tmx_sfc.diagnostics.thetav_tile": "src/atm_phy_aes/tmx/mo_vdf_diag_smag.f90:280",
+      "tmx_sfc.diagnostics.moist_rich_tile": "src/atm_phy_aes/tmx/mo_vdf_diag_smag.f90:338",
+      "phys.z0m_tile": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:604",
+      "phys.z0h_tile": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:605",
+      "phys.cfm_tile": "src/atm_phy_aes/tmx/mo_vdf_diag_smag.f90:422",
+      "phys.cfh_tile": "src/atm_phy_aes/tmx/mo_vdf_diag_smag.f90:421",
+      "tmx_sfc.diagnostics.interp_fac_2m_tile": "src/atm_phy_aes/tmx/mo_vdf_diag_smag.f90:439",
+      "tmx_sfc.diagnostics.interp_fac_10m_tile": "src/atm_phy_aes/tmx/mo_vdf_diag_smag.f90:448",
+      "phys.evap_tile": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:845",
+      "phys.lhflx_tile": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:846",
+      "phys.shflx_tile": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:847",
+      "phys.u_stress_tile": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:848",
+      "phys.v_stress_tile": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:849",
+      "phys.swflxsfc_tile": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:523",
+      "phys.lwflxsfc_tile": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:455",
+      "phys.z0m": "src/atm_phy_aes/tmx/mo_vdf_sfc.f90:1146",
+      "phys.z0h": "src/atm_phy_aes/tmx/mo_vdf_sfc.f90:1146"
+    },
+    "halos": [],
+    "notes": "Finish = vdf%sfc%Compute_diagnostics (mo_vdf_sfc.f90:599), which the loop at mo_vdf.f90:335 runs after the atmo split routine (processes added atmo, then sfc). If the sfc diagnostics are meant to be a separate process, this whole entry drops out and finish is empty. Bindings from init_tmx: sfc ta='theta_v'@nnow lowest level (phys.ta), qa='tracer'@nnow_rcf level nlev, iqv (phys.qtrc_phy[qv]), tv='tempv', ua/va='u'/'v', pa='pres', psfc='pres_ifc', tsfc_tile='ts_tile', fract_tile='frac_tile', km_tile/kh_tile='cfm_tile'/'cfh_tile', rough_m(_tile)/rough_h(_tile)='z0m(_tile)'/'z0h(_tile)', rlns_tile=lwflxsfc_tile, rsns_tile=swflxsfc_tile, evspsbl/hfls/hfss/tauu/tauv_tile=evap/lhflx/shflx/u_stress/v_stress_tile. zf, zh, dz are metrics, skipped. Not initial time and not restart, so the initial land block (update_land etc.) is skipped. phys.cfm_tile is read (old value, ocean roughness) before compute_sfc_exchange_coefficients overwrites the ocean and ice slices; the land slice of cfm_tile/cfh_tile is not touched. Fluxes, sw/lw net only for the ice tile; isrfc_type==1 branch writes the same flux fields. The jsbach.* names are JSBACH memory fetched with jsbach_get_var for the land tile; there is no field id for them in the table, so their naming is a guess. CUDA-graph branch is OpenACC only, skipped."
+  }
+}

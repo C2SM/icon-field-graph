@@ -1,0 +1,250 @@
+{
+  "tmx_diffusion.prepare": {
+    "reads": {
+      "phys.qtrc_phy[co2]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:190"
+    },
+    "writes": {
+      "tmx_sfc.inputs.co2": "src/atm_phy_aes/mo_interface_aes_tmx.f90:244"
+    },
+    "halos": [],
+    "notes": "Prepare is the code of interface_aes_tmx before CALL vdf%Compute (line 252) plus mo_vdf.Compute up to line 240. I left out vdf%Compute_diagnostics (mo_vdf.f90:225) and vdf%sfc%Compute (mo_vdf.f90:233, surface model incl. JSBACH via update_land) as separate tmx processes; the task did not name them and INSTRUCTIONS.md has no process list. If they belong to tmx_diffusion, prepare gains all their accesses (km_ic, kh_ic, km_ie, km_c, km_iv, vn, div_c, u_vert, ghf, the sfc fluxes, ...). The vdf%...%Update(time_id=...) calls at lines 222-236 only rebind metadata (mo_tmx_var.f90:490), no data access. zco2 is a local array used only here. The iccycle=2/ico2conc=4 branch reads the module scalar ghg_co2mmr, not listed."
+  },
+  "tmx_diffusion.compute_diffusion_hydrometeors": {
+    "reads": {
+      "phys.qtrc_phy[qv]": "src/atm_phy_aes/tmx/mo_tmx_numerics.f90:191",
+      "phys.qtrc_phy[qc]": "src/atm_phy_aes/tmx/mo_vdf.f90:851",
+      "phys.qtrc_phy[qi]": "src/atm_phy_aes/tmx/mo_vdf.f90:884",
+      "phys.qtrc_phy[co2]": "src/atm_phy_aes/tmx/mo_vdf.f90:811",
+      "diag.airmass_new": "src/atm_phy_aes/tmx/mo_vdf.f90:679",
+      "tmx_atmo.diagnostics.kh_ic": "src/atm_phy_aes/tmx/mo_vdf.f90:695",
+      "tmx_atmo.diagnostics.km_ie": "src/atm_phy_aes/tmx/mo_vdf.f90:849",
+      "prog.rho": "src/atm_phy_aes/tmx/mo_vdf.f90:870",
+      "phys.evap": "src/atm_phy_aes/tmx/mo_vdf.f90:719",
+      "tmx_sfc.diagnostics.co2flx": "src/atm_phy_aes/tmx/mo_vdf.f90:731"
+    },
+    "writes": {
+      "tmx_atmo.tendencies[tracer_idx]": "src/atm_phy_aes/tmx/mo_vdf.f90:871",
+      "tmx_atmo.new_states[tracer_idx]": "src/atm_phy_aes/tmx/mo_vdf.f90:884"
+    },
+    "halos": [
+      {"place": "src/atm_phy_aes/tmx/mo_vdf.f90:831", "fields": ["phys.qtrc_phy[qv]", "phys.qtrc_phy[qc]", "phys.qtrc_phy[qi]"]}
+    ],
+    "notes": "The tmx state of the tracers is bound to 'tracer' at nnow_rcf, i.e. prm_field%qtrc_phy (= adv_now%tracer during physics), species iqv, iqc, iqi and ico2 (ico2 only with l_co2; it gets vertical diffusion only and EXITs before the halo exchange). tendencies/new_states[tracer_idx] are tmx-owned memory (4 species, given as one field). evapotrans is bound to 'evspsbl' = prm_field%evap; co2flx is not bound, so tmx-internal. dz_c and inv_dz_ic are metrics (skipped)."
+  },
+  "tmx_diffusion.compute_diffusion_temperature": {
+    "reads": {
+      "phys.ta": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:831",
+      "tmx_atmo.diagnostics.ghf": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:831",
+      "phys.qtrc_phy[qv]": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:962",
+      "phys.qtrc_phy[qc]": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:957",
+      "phys.qtrc_phy[qi]": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:958",
+      "phys.qtrc_phy[qr]": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1022",
+      "phys.qtrc_phy[qs]": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1023",
+      "phys.qtrc_phy[qg]": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1023",
+      "tmx_atmo.new_states[tracer_idx]": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1028",
+      "phys.shflx": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:778",
+      "phys.ufts": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:790",
+      "phys.ufvs": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:790",
+      "diag.airmass_new": "src/atm_phy_aes/tmx/mo_vdf.f90:1029",
+      "tmx_atmo.diagnostics.kh_ic": "src/atm_phy_aes/tmx/mo_vdf.f90:1045",
+      "tmx_atmo.diagnostics.km_ie": "src/atm_phy_aes/tmx/mo_vdf.f90:1133",
+      "prog.rho": "src/atm_phy_aes/tmx/mo_vdf.f90:1154"
+    },
+    "writes": {
+      "tmx_atmo.new_states[temp_idx]": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1025",
+      "tmx_atmo.tendencies[temp_idx]": "src/atm_phy_aes/tmx/mo_vdf.f90:1184"
+    },
+    "halos": [],
+    "notes": "The temperature state is bound to 'theta_v' at nnow, which is prm_field%ta (=> dyn_now%theta_v during physics), so phys.ta. Both energy_type branches followed: type 1 (static energy) reads only phys.ta and ghf; type 2 (internal energy) reads the old tracers qv/qc/qi in temp_to_energy, the new tracers from the hydrometeors step in energy_to_temp, and qr/qs/qg in both. compute_flux_x: type 1 reads shflx ('hfss'), type 2 reads ufts+ufvs. The sync at mo_vdf.f90:1114 is on the local array energy, so it is not listed. Not read although fetched: q_snocpymlt_lnd, rho_ic, dz_c."
+  },
+  "tmx_diffusion.compute_diffusion_hor_wind": {
+    "reads": {
+      "diag.u": "src/atm_phy_aes/tmx/mo_vdf.f90:1575",
+      "diag.v": "src/atm_phy_aes/tmx/mo_vdf.f90:1576",
+      "phys.wa": "src/atm_phy_aes/tmx/mo_vdf.f90:1453",
+      "prog.rho": "src/atm_phy_aes/tmx/mo_vdf.f90:1324",
+      "tmx_atmo.diagnostics.u_vert": "src/atm_phy_aes/tmx/mo_vdf.f90:1360",
+      "tmx_atmo.diagnostics.v_vert": "src/atm_phy_aes/tmx/mo_vdf.f90:1361",
+      "tmx_atmo.diagnostics.km_c": "src/atm_phy_aes/tmx/mo_vdf.f90:1383",
+      "tmx_atmo.diagnostics.div_c": "src/atm_phy_aes/tmx/mo_vdf.f90:1385",
+      "tmx_atmo.diagnostics.vn": "src/atm_phy_aes/tmx/mo_vdf.f90:1391",
+      "tmx_atmo.diagnostics.km_iv": "src/atm_phy_aes/tmx/mo_vdf.f90:1407",
+      "tmx_atmo.diagnostics.km_ie": "src/atm_phy_aes/tmx/mo_vdf.f90:1452",
+      "phys.u_stress": "src/atm_phy_aes/tmx/mo_vdf.f90:1482",
+      "phys.v_stress": "src/atm_phy_aes/tmx/mo_vdf.f90:1483"
+    },
+    "writes": {
+      "tmx_atmo.tendencies[uwind_idx]": "src/atm_phy_aes/tmx/mo_vdf.f90:1567",
+      "tmx_atmo.tendencies[vwind_idx]": "src/atm_phy_aes/tmx/mo_vdf.f90:1567",
+      "tmx_atmo.new_states[uwind_idx]": "src/atm_phy_aes/tmx/mo_vdf.f90:1575",
+      "tmx_atmo.new_states[vwind_idx]": "src/atm_phy_aes/tmx/mo_vdf.f90:1576"
+    },
+    "halos": [
+      {"place": "src/atm_phy_aes/tmx/mo_vdf.f90:1321", "fields": ["prog.rho"]},
+      {"place": "src/atm_phy_aes/tmx/mo_vdf.f90:1926", "fields": ["phys.u_stress", "phys.v_stress"]},
+      {"place": "src/atm_phy_aes/tmx/mo_vdf.f90:1584", "fields": ["tmx_atmo.tendencies[uwind_idx]", "tmx_atmo.tendencies[vwind_idx]"]},
+      {"place": "src/atm_phy_aes/tmx/mo_vdf.f90:1585", "fields": ["tmx_atmo.new_states[uwind_idx]", "tmx_atmo.new_states[vwind_idx]"]}
+    ],
+    "notes": "u/v states and inputs are bound to 'u'/'v' = prm_field%ua/va = diag.u/diag.v. w_wind_ic is bound to 'w' at nnow = prm_field%wa (phys.wa). rho_c is bound to 'rho' at nnew = prm_field%rho (dyn_new%rho), given as prog.rho. ustress/vstress are bound to 'tauu'/'tauv' = prm_field%u_stress/v_stress; their halo exchange runs in sync_uvml_s (called at line 1440). The sync of the local tot_tend (line 1566) is not listed. inv_ddqz_z_full_e/half_e are metrics."
+  },
+  "tmx_diffusion.compute_diffusion_vert_wind": {
+    "reads": {
+      "phys.wa": "src/atm_phy_aes/tmx/mo_tmx_numerics.f90:191",
+      "diag.u": "src/atm_phy_aes/tmx/mo_vdf.f90:1801",
+      "diag.v": "src/atm_phy_aes/tmx/mo_vdf.f90:1802",
+      "tmx_atmo.diagnostics.vn": "src/atm_phy_aes/tmx/mo_vdf.f90:1701",
+      "tmx_atmo.diagnostics.rho_ic": "src/atm_phy_aes/tmx/mo_vdf.f90:1710",
+      "tmx_atmo.diagnostics.km_c": "src/atm_phy_aes/tmx/mo_vdf.f90:1713",
+      "tmx_atmo.diagnostics.div_c": "src/atm_phy_aes/tmx/mo_vdf.f90:1713",
+      "tmx_atmo.diagnostics.km_ic": "src/atm_phy_aes/tmx/mo_vdf.f90:1806",
+      "tmx_atmo.diagnostics.w_vert": "src/atm_phy_aes/tmx/mo_vdf.f90:1808",
+      "tmx_atmo.diagnostics.w_ie": "src/atm_phy_aes/tmx/mo_vdf.f90:1808",
+      "tmx_atmo.diagnostics.u_vert": "src/atm_phy_aes/tmx/mo_vdf.f90:1835",
+      "tmx_atmo.diagnostics.v_vert": "src/atm_phy_aes/tmx/mo_vdf.f90:1836",
+      "tmx_atmo.diagnostics.km_iv": "src/atm_phy_aes/tmx/mo_vdf.f90:1842"
+    },
+    "writes": {
+      "tmx_atmo.tendencies[wwind_idx]": "src/atm_phy_aes/tmx/mo_vdf.f90:1693",
+      "tmx_atmo.new_states[wwind_idx]": "src/atm_phy_aes/tmx/mo_vdf.f90:1900"
+    },
+    "halos": [
+      {"place": "src/atm_phy_aes/tmx/mo_vdf.f90:1908", "fields": ["tmx_atmo.new_states[wwind_idx]"]}
+    ],
+    "notes": "Both the w state (states(wwind_idx), rebound to 'w' at nnow each step) and the input w_wind_ic are prm_field%wa = phys.wa. Fetched but not used: rho_c, z_c, km_ie. inv_dz_c/inv_dz_ic/inv_ddqz_z_half_v are metrics."
+  },
+  "tmx_diffusion.update_energy_tendencies": {
+    "reads": {
+      "tmx_sfc.diagnostics.q_snocpymlt_lnd": "src/atm_phy_aes/tmx/mo_vdf.f90:2003",
+      "diag.airmass_new": "src/atm_phy_aes/tmx/mo_vdf.f90:2015",
+      "diag.u": "src/atm_phy_aes/tmx/mo_vdf.f90:2016",
+      "diag.v": "src/atm_phy_aes/tmx/mo_vdf.f90:2017",
+      "tmx_atmo.new_states[uwind_idx]": "src/atm_phy_aes/tmx/mo_vdf.f90:2016",
+      "tmx_atmo.new_states[vwind_idx]": "src/atm_phy_aes/tmx/mo_vdf.f90:2017",
+      "tmx_atmo.tendencies[temp_idx]": "src/atm_phy_aes/tmx/mo_vdf.f90:2020",
+      "phys.cvair": "src/atm_phy_aes/tmx/mo_vdf.f90:2020",
+      "phys.ta": "src/atm_phy_aes/tmx/mo_vdf.f90:2021"
+    },
+    "writes": {
+      "phys.q_vdf": "src/atm_phy_aes/tmx/mo_vdf.f90:2019",
+      "tmx_atmo.diagnostics.dissip_ke": "src/atm_phy_aes/tmx/mo_vdf.f90:2015",
+      "tmx_atmo.tendencies[temp_idx]": "src/atm_phy_aes/tmx/mo_vdf.f90:2020",
+      "tmx_atmo.new_states[temp_idx]": "src/atm_phy_aes/tmx/mo_vdf.f90:2021"
+    },
+    "halos": [
+      {"place": "src/atm_phy_aes/tmx/mo_vdf.f90:2029", "fields": ["tmx_atmo.new_states[temp_idx]", "tmx_atmo.tendencies[temp_idx]"]}
+    ],
+    "notes": "diags%heating is bound to 'q_vdf' (prm_field%q_vdf, optional, counted as allocated); it is zeroed at line 1995 before being accumulated, so not a read. new_states[temp_idx] from the temperature step is fully overwritten here, not read. dissip_ke is not bound, so tmx-internal. q_snocpymlt_lnd is tmx-internal, written by the surface model."
+  },
+  "tmx_diffusion.finish": {
+    "reads": {
+      "tmx_atmo.new_states[temp_idx]": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:831",
+      "tmx_atmo.diagnostics.ghf": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:831",
+      "prog.rho": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1096",
+      "phys.qtrc_phy[qr]": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1088",
+      "phys.qtrc_phy[qs]": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1089",
+      "phys.qtrc_phy[qg]": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1089",
+      "phys.ta": "src/atm_phy_aes/mo_interface_aes_tmx.f90:280",
+      "phys.qtrc_phy[qv]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:286",
+      "phys.qtrc_phy[qc]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:292",
+      "phys.qtrc_phy[qi]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:298",
+      "phys.qtrc_phy[co2]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:306",
+      "tmx_atmo.new_states[tracer_idx]": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1163",
+      "tmx_atmo.diagnostics.dissip_ke": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:601",
+      "phys.frac_tile": "src/atm_phy_aes/tmx/mo_vdf_sfc.f90:1146",
+      "tmx_sfc.diagnostics.nvalid": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1056",
+      "tmx_sfc.diagnostics.indices": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1057",
+      "phys.cfm_tile": "src/atm_phy_aes/tmx/mo_vdf_sfc.f90:1146",
+      "phys.cfh_tile": "src/atm_phy_aes/tmx/mo_vdf_sfc.f90:1146",
+      "tmx_atmo.new_states[uwind_idx]": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1058",
+      "tmx_atmo.new_states[vwind_idx]": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1059",
+      "tmx_sfc.diagnostics.interp_fac_10m_tile": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1058",
+      "tmx_sfc.new_states[tsfc_idx]": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1103",
+      "tmx_sfc.diagnostics.interp_fac_2m_tile": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1103",
+      "tmx_sfc.diagnostics.interp_fac_tsfc_tile": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1103",
+      "diag.pres": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1162",
+      "diag.pres_ifc": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1164",
+      "tmx_atmo.diagnostics.km_ic": "src/atm_phy_aes/tmx/mo_vdf.f90:542",
+      "tmx_atmo.diagnostics.kh_ic": "src/atm_phy_aes/tmx/mo_vdf.f90:543",
+      "tmx_atmo.tendencies[temp_idx]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:278",
+      "tmx_atmo.tendencies[tracer_idx]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:284",
+      "tmx_atmo.tendencies[uwind_idx]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:310",
+      "tmx_atmo.tendencies[vwind_idx]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:311",
+      "tmx_atmo.tendencies[wwind_idx]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:316",
+      "tmx_sfc.tendencies[tsfc_idx]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:436",
+      "tend.ta_phy": "src/atm_phy_aes/mo_interface_aes_tmx.f90:278",
+      "tend.qtrc_phy[qv]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:284",
+      "tend.qtrc_phy[qc]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:290",
+      "tend.qtrc_phy[qi]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:296",
+      "tend.qtrc_phy[co2]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:304",
+      "tend.ua_phy": "src/atm_phy_aes/mo_interface_aes_tmx.f90:310",
+      "tend.va_phy": "src/atm_phy_aes/mo_interface_aes_tmx.f90:311",
+      "diag.u": "src/atm_phy_aes/mo_interface_aes_tmx.f90:313",
+      "diag.v": "src/atm_phy_aes/mo_interface_aes_tmx.f90:314",
+      "tend.wa_phy": "src/atm_phy_aes/mo_interface_aes_tmx.f90:316",
+      "phys.wa": "src/atm_phy_aes/mo_interface_aes_tmx.f90:318",
+      "phys.rlus": "src/atm_phy_aes/mo_interface_aes_tmx.f90:382",
+      "phys.rlus_rt": "src/atm_phy_aes/mo_interface_aes_tmx.f90:382",
+      "phys.cvair": "src/atm_phy_aes/mo_interface_aes_tmx.f90:392",
+      "phys.q_phy": "src/atm_phy_aes/mo_interface_aes_tmx.f90:400",
+      "phys.q_phy_vi": "src/atm_phy_aes/mo_interface_aes_tmx.f90:403",
+      "phys.ts_tile": "src/atm_phy_aes/mo_interface_aes_tmx.f90:436"
+    },
+    "writes": {
+      "phys.cptgz": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:831",
+      "phys.utmxvi": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1090",
+      "phys.cptgzvi": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:599",
+      "phys.kedisp": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:601",
+      "tend.utmxvi": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:604",
+      "tmx_sfc.diagnostics.km": "src/atm_phy_aes/tmx/mo_vdf_sfc.f90:1146",
+      "tmx_sfc.diagnostics.kh": "src/atm_phy_aes/tmx/mo_vdf_sfc.f90:1146",
+      "tmx_sfc.diagnostics.u10m_tile": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1058",
+      "tmx_sfc.diagnostics.v10m_tile": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1059",
+      "tmx_sfc.diagnostics.wind10m_tile": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1060",
+      "tmx_sfc.diagnostics.t2m_tile": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1103",
+      "tmx_sfc.diagnostics.hus2m_tile": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1167",
+      "tmx_sfc.diagnostics.dew2m_tile": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1168",
+      "tmx_sfc.diagnostics.t2m": "src/atm_phy_aes/tmx/mo_vdf_sfc.f90:1146",
+      "tmx_sfc.diagnostics.hus2m": "src/atm_phy_aes/tmx/mo_vdf_sfc.f90:1146",
+      "tmx_sfc.diagnostics.dew2m": "src/atm_phy_aes/tmx/mo_vdf_sfc.f90:1146",
+      "tmx_sfc.diagnostics.u10m": "src/atm_phy_aes/tmx/mo_vdf_sfc.f90:1146",
+      "tmx_sfc.diagnostics.v10m": "src/atm_phy_aes/tmx/mo_vdf_sfc.f90:1146",
+      "tmx_sfc.diagnostics.wind10m": "src/atm_phy_aes/tmx/mo_vdf_sfc.f90:1146",
+      "phys.cfm": "src/atm_phy_aes/tmx/mo_vdf.f90:542",
+      "phys.cfh": "src/atm_phy_aes/tmx/mo_vdf.f90:543",
+      "tend.ta_phy": "src/atm_phy_aes/mo_interface_aes_tmx.f90:278",
+      "phys.ta": "src/atm_phy_aes/mo_interface_aes_tmx.f90:280",
+      "tend.qtrc_phy[qv]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:284",
+      "phys.qtrc_phy[qv]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:286",
+      "tend.qtrc_phy[qc]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:290",
+      "phys.qtrc_phy[qc]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:292",
+      "tend.qtrc_phy[qi]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:296",
+      "phys.qtrc_phy[qi]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:298",
+      "tend.qtrc_phy[co2]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:304",
+      "phys.qtrc_phy[co2]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:306",
+      "tend.ua_phy": "src/atm_phy_aes/mo_interface_aes_tmx.f90:310",
+      "tend.va_phy": "src/atm_phy_aes/mo_interface_aes_tmx.f90:311",
+      "diag.u": "src/atm_phy_aes/mo_interface_aes_tmx.f90:313",
+      "diag.v": "src/atm_phy_aes/mo_interface_aes_tmx.f90:314",
+      "tend.wa_phy": "src/atm_phy_aes/mo_interface_aes_tmx.f90:316",
+      "phys.wa": "src/atm_phy_aes/mo_interface_aes_tmx.f90:318",
+      "tend.ta_vdf": "src/atm_phy_aes/mo_interface_aes_tmx.f90:328",
+      "tend.ua_vdf": "src/atm_phy_aes/mo_interface_aes_tmx.f90:338",
+      "tend.va_vdf": "src/atm_phy_aes/mo_interface_aes_tmx.f90:348",
+      "tend.qtrc_vdf[qv]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:358",
+      "tend.qtrc_vdf[qc]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:359",
+      "tend.qtrc_vdf[qi]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:360",
+      "tend.qtrc_vdf[co2]": "src/atm_phy_aes/mo_interface_aes_tmx.f90:361",
+      "tend.wa_vdf": "src/atm_phy_aes/mo_interface_aes_tmx.f90:373",
+      "phys.q_rlw_impl": "src/atm_phy_aes/mo_interface_aes_tmx.f90:388",
+      "tend.ta_rlw_impl": "src/atm_phy_aes/mo_interface_aes_tmx.f90:395",
+      "phys.q_phy": "src/atm_phy_aes/mo_interface_aes_tmx.f90:400",
+      "phys.q_phy_vi": "src/atm_phy_aes/mo_interface_aes_tmx.f90:403",
+      "phys.ts_tile": "src/atm_phy_aes/mo_interface_aes_tmx.f90:436"
+    },
+    "halos": [],
+    "notes": "Finish is this%Update_diagnostics() at the end of mo_vdf.Compute (atmo, then sfc sub-process Update_diagnostics, then the vdf one) plus interface_aes_tmx after vdf%Compute. Bindings: diags ctgz->'cptgz', km->'cfm', kh->'cfh', ctgzvi->'cptgzvi', dissip_ke_vi->'kedisp', int_energy_vi->'utmxvi', int_energy_vi_tend->'tend_utmxvi' (tend%utmxvi), sfc km_tile/kh_tile->'cfm_tile'/'cfh_tile', fract_tile->'frac_tile', pa->'pres' (pfull), psfc->'pres_ifc' (phalf). sfc grid-mean km/kh, the 2 m/10 m diagnostics and nvalid/indices are not bound, so tmx-internal. tmx_sfc.diagnostics.km/kh are written in sfc Update_diagnostics before the vdf one reads them (mo_vdf.f90:558-559), so not a read. ghf and the static energy feed phys.cptgz. phys.ts_tile is read in the frac_tile>0 branch and set to cdimissval otherwise. Only the tracer tendencies of qv, qc, qi and co2 are applied to qtrc_phy/tend%qtrc_phy (co2 only with l_co2 and iccycle/=2)."
+  },
+  "local_arrays_between_steps": {
+    "notes": "None. The steps hand data on only through tmx memory registered with the memory manager (tendencies/new_states of each state, diagnostics%dissip_ke), listed above as tmx_atmo.* fields: new_states[tracer_idx] (hydrometeors -> temperature, finish), tendencies[temp_idx] and new_states[temp_idx] (temperature -> update_energy_tendencies), new_states[uwind_idx]/[vwind_idx] (hor_wind -> update_energy_tendencies, finish). The step routines' own arrays (energy, a, b, c, rhs, nabla2_e, tot_tend, ...) are new in each call. The interface_aes_tmx locals zco2 (prepare only) and q_rlw_impl/tend_ta_rlw_impl (finish only) stay within one part."
+  }
+}

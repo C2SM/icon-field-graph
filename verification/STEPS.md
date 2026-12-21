@@ -29,7 +29,13 @@ step of the same process reads. Name them `<process>/<name>`, where the name is
 that of the variable that owns the memory (the local array of the routine that
 declares it, not the dummy argument it is passed as). For example an array
 `zqv` declared in `cloud_mig` and passed to a routine as `qv` is `mig/zqv`.
-Leave out arrays that are only used inside one step.
+Leave out arrays that are only used inside one step. Arrays of a routine
+called inside a step are new in each call, so they never go from one step to
+another.
+
+The predictor and corrector run the same lines of `solve_nh`, the predictor
+first, in one call. Arrays that a predictor step writes and a corrector step
+reads count as well. Name the arrays of `solve_nh` `solve_nh/<name>` in both.
 
 ## Output
 

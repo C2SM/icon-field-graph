@@ -46,6 +46,9 @@ def step_mismatches(
     result = {}
     for path in sorted(readings.glob("*.json")):
         for step, reading in json.loads(path.read_text()).items():
+            if "." not in step:
+                # Notes about the whole process
+                continue
             ours = {
                 (e["kind"], e["field"]): e["places"][0]["place"]
                 for e in graph["step_edges"]

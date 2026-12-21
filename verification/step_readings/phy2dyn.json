@@ -1,0 +1,91 @@
+{
+  "phy2dyn.prepare": {
+    "reads": {},
+    "writes": {},
+    "halos": [],
+    "notes": "Between aes_phy_main (line 401) and the first step (line 414) only jsbach_finish_timestep runs (line 405, ljsb on). It touches only JSBACH-internal memory (carbon/SEB checks, HD lateral flow, global diagnostics; interface_hd_ocean returns because the run is not coupled), no ICON model field, so nothing is listed. The timer_phy2dyn also only starts at line 410, after it."
+  },
+  "phy2dyn.vn": {
+    "reads": {
+      "tend.ua_phy": "src/atm_phy_aes/mo_interface_iconam_aes.f90:438",
+      "tend.va_phy": "src/atm_phy_aes/mo_interface_iconam_aes.f90:439",
+      "prog.vn": "src/atm_phy_aes/mo_interface_iconam_aes.f90:449"
+    },
+    "writes": {
+      "prog.vn": "src/atm_phy_aes/mo_interface_iconam_aes.f90:449",
+      "diag.ddt_vn_phy": "src/atm_phy_aes/mo_interface_iconam_aes.f90:452"
+    },
+    "halos": [
+      {"place": "src/atm_phy_aes/mo_interface_iconam_aes.f90:421", "fields": ["tend.ua_phy", "tend.va_phy"]}
+    ],
+    "notes": "Whole step is under IF (dt_vdf > dt_zero), which is taken because tmx (use_tmx) runs under that same condition in aes_phy_main. prog.vn is dyn_new%vn."
+  },
+  "phy2dyn.w": {
+    "reads": {
+      "prog.w": "src/atm_phy_aes/mo_interface_iconam_aes.f90:480",
+      "tend.wa_phy": "src/atm_phy_aes/mo_interface_iconam_aes.f90:480"
+    },
+    "writes": {
+      "prog.w": "src/atm_phy_aes/mo_interface_iconam_aes.f90:480"
+    },
+    "halos": [],
+    "notes": "Taken since dt_vdf > 0 and turb == 2. prog.w is dyn_new%w (not dyn_now%w, which is phys.wa)."
+  },
+  "phy2dyn.tracers": {
+    "reads": {
+      "prog.tracer[all]": "src/atm_phy_aes/mo_interface_iconam_aes.f90:506",
+      "tend.qtrc_phy[all]": "src/atm_phy_aes/mo_interface_iconam_aes.f90:506",
+      "phys.pfull": "src/atm_phy_aes/mo_interface_iconam_aes.f90:518"
+    },
+    "writes": {
+      "prog.tracer[all]": "src/atm_phy_aes/mo_interface_iconam_aes.f90:506",
+      "tend.qtrc_phy[all]": "src/atm_phy_aes/mo_interface_iconam_aes.f90:525"
+    },
+    "halos": [],
+    "notes": "prog.tracer is adv_new%tracer. tend.qtrc_phy is written only for iqneg_p2d = 2 or 3 and negative tracer values. phys.pfull (AES diag ref to 'pres') is only printed under iqneg_p2d = 1 or 3, non-OpenACC; counted as a read since any branch counts. f%clon/f%clat printed there too but are static grid copies."
+  },
+  "phy2dyn.thermodynamics": {
+    "reads": {
+      "diag.temp": "src/atm_phy_aes/mo_interface_iconam_aes.f90:542",
+      "tend.ta_phy": "src/atm_phy_aes/mo_interface_iconam_aes.f90:542",
+      "prog.tracer[qv]": "src/atm_phy_aes/mo_interface_iconam_aes.f90:545",
+      "prog.tracer[qc]": "src/atm_phy_aes/mo_interface_iconam_aes.f90:546",
+      "prog.tracer[qi]": "src/atm_phy_aes/mo_interface_iconam_aes.f90:546",
+      "prog.tracer[qr]": "src/atm_phy_aes/mo_interface_iconam_aes.f90:546",
+      "prog.tracer[qs]": "src/atm_phy_aes/mo_interface_iconam_aes.f90:546",
+      "prog.tracer[qg]": "src/atm_phy_aes/mo_interface_iconam_aes.f90:546",
+      "prog.exner": "src/atm_phy_aes/mo_interface_iconam_aes.f90:549",
+      "prog.rho": "src/atm_phy_aes/mo_interface_iconam_aes.f90:552",
+      "diag.exner_pr": "src/atm_phy_aes/mo_interface_iconam_aes.f90:555"
+    },
+    "writes": {
+      "diag.temp": "src/atm_phy_aes/mo_interface_iconam_aes.f90:542",
+      "diag.tempv": "src/atm_phy_aes/mo_interface_iconam_aes.f90:545",
+      "prog.exner": "src/atm_phy_aes/mo_interface_iconam_aes.f90:552",
+      "diag.exner_pr": "src/atm_phy_aes/mo_interface_iconam_aes.f90:555",
+      "prog.theta_v": "src/atm_phy_aes/mo_interface_iconam_aes.f90:557",
+      "diag.ddt_exner_phy": "src/atm_phy_aes/mo_interface_iconam_aes.f90:560",
+      "diag.exner_dyn_incr": "src/atm_phy_aes/mo_interface_iconam_aes.f90:563"
+    },
+    "halos": [],
+    "notes": "The step starts inside the jb loop opened in the tracers step (line 541 is in the same block loop), so it reads prog.tracer as left by the tracers step; that is a read of the value before this step. Hydrometeors are trHydroMass_list = tracers created with create_tracer_metadata_hydro (qc qi qr qs qg). prog.exner covers both dyn_now%exner (written at 549 with the provisional dyn_new value, then read back at 555) and dyn_new%exner (read at 549, rewritten at 552). diag.tempv is written at 545 and only read back in this step, so not a read. prog.rho is dyn_new%rho; prog.theta_v written is dyn_new%theta_v."
+  },
+  "phy2dyn.halo": {
+    "reads": {},
+    "writes": {},
+    "halos": [
+      {"place": "src/atm_phy_aes/mo_interface_iconam_aes.f90:580", "fields": ["prog.vn"]},
+      {"place": "src/atm_phy_aes/mo_interface_iconam_aes.f90:582", "fields": ["prog.w", "prog.rho", "prog.exner", "prog.theta_v", "diag.exner_pr", "prog.tracer[all]"]}
+    ],
+    "notes": "The step runs to the end of interface_iconam_aes. The rest (line 593 f%ta => diag%temp, NULLIFY, datetime deallocation, timers) is pointer/bookkeeping only, no field data access."
+  },
+  "phy2dyn.finish": {
+    "reads": {},
+    "writes": {},
+    "halos": [],
+    "notes": "The last step (halo) runs to the end of the routine, so nothing is left for finish."
+  },
+  "local_arrays": {
+    "notes": "None. interface_iconam_aes declares no local arrays used by these steps, only scalars (vn1, vn2, tend_vn_phy, inv_dt, loop indices); all data passed between steps goes through model fields (prog.tracer from tracers to thermodynamics, prog.* to halo)."
+  }
+}

@@ -111,6 +111,8 @@ const schemeOf = id => processes.get(id).parent ?? id;
 const STEPS = G.steps ?? [], STEP_EDGES = G.step_edges ?? [];
 const steps = new Map(STEPS.map(s => [s.id, s]));
 const stepsOf = id => STEPS.filter(s => s.process === id);
+// Position of a step in its own process, from 1
+const number = id => stepsOf(steps.get(id).process).findIndex(s => s.id === id) + 1;
 // Local arrays that start as a copy of a field, by field
 const copies = new Map();
 for (const [id, f] of Object.entries(G.fields)) if (f.copy_of) copies.set(f.copy_of, [...(copies.get(f.copy_of) ?? []), id]);
@@ -238,8 +240,11 @@ function showField(id) {
 }
 
 // Where the values of a process's steps come from and go to, by position of the step
+// Steps of a process or of the processes sharing local arrays (scope), like predictor and corrector
 function flows(process) {
-  const list = stepsOf(process), at = new Map(list.map((s, i) => [s.id, i]));
+  const scope = STEPS.find(s => s.process === process || s.scope === process)?.scope;
+  const group = STEPS.filter(s => s.scope === scope), list = group.filter(s => s.scope === process || s.process === process);
+  const at = new Map(group.map((s, i) => [s.id, i]));
   const edges = STEP_EDGES.filter(e => at.has(e.step));
   const writers = new Map(), readers = new Map();
   for (const e of edges) {
@@ -250,10 +255,12 @@ function flows(process) {
     const before = (writers.get(e.field) ?? []).filter(j => j < at.get(e.step));
     return before.length ? Math.max(...before) : null;
   };
-  const to = e => (readers.get(e.field) ?? []).filter(j => j > at.get(e.step) && from({ field: e.field, step: list[j].id }) === at.get(e.step));
+  const to = e => (readers.get(e.field) ?? []).filter(j => j > at.get(e.step) && from({ field: e.field, step: group[j].id }) === at.get(e.step));
+  // Steps of another process carry its name
+  const label = (j, e) => `${group[j].process === steps.get(e.step).process ? "" : `${processes.get(group[j].process).name} `}${number(group[j].id)}`;
   const note = e => {
     const source = e.kind === "read" ? from(e) : null, later = e.kind === "write" ? to(e) : [];
-    return source !== null ? `from ${source + 1}` : later.length ? `to ${later.map(j => j + 1).join(", ")}` : "";
+    return source !== null ? `from ${label(source, e)}` : later.length ? `to ${later.map(j => label(j, e)).join(", ")}` : "";
   };
   return { list, at, edges, note };
 }
@@ -268,7 +275,7 @@ function stepCards(process) {
     const f = G.fields[e.field], passed = note(e);
     const twin = cell.some(o => o !== e && fieldName(o.field) === f.label) ? ` <span class="muted">${escape(e.field.split(".")[0])}</span>` : "";
     const copy = f.copy_of && e.kind === "write" && e.step === f.made_in ? ` <span class="muted">= ${escape(fieldName(f.copy_of))}</span>` : "";
-    return `<button class="chip ${f.scope ? "local" : ""} ${passed ? "passed" : ""}" data-type="field" data-id="${escape(e.field)}" data-key="${escape(e.field)}" title="${escape([f.scope ? `local array in ${f.routine}` : e.field, f.description, passed && `${e.kind === "read" ? "comes from" : "goes to"} step ${passed.split(" ")[1]}`].filter(Boolean).join("\n"))}">${escape(f.label)}${copy}${twin}${passed ? ` <span class="muted">${passed}</span>` : ""}</button>`;
+    return `<button class="chip ${f.scope ? "local" : ""} ${passed ? "passed" : ""}" data-type="field" data-id="${escape(e.field)}" data-key="${escape(e.field)}" title="${escape([f.scope ? `local array in ${f.routine}` : e.field, f.description, passed && `${e.kind === "read" ? "written by" : "read by"} step ${passed.slice(passed.indexOf(" ") + 1)}`].filter(Boolean).join("\n"))}">${escape(f.label)}${copy}${twin}${passed ? ` <span class="muted">${passed}</span>` : ""}</button>`;
   };
   return `<h3>Steps</h3><p class="muted">In the order they run. "from 2" is a value written by step 2, "to 4" one read by step 4. Grey fields are local arrays of the process, "zta = ta" one that starts as a copy of a field.</p>
     <div class="cards"><div class="card head"><span>reads</span><span>step</span><span>writes</span></div>${list.map((s, i) => {
@@ -285,7 +292,7 @@ function stepTable(edges, subject, note) {
   const how = { read: "reads", write: "writes" };
   const name = e => subject === "step"
     ? `<button data-type="field" data-id="${escape(e.field)}">${escape(fieldName(e.field))}</button> <span class="muted">${escape(stateName(e.field))}</span>`
-    : `<button data-type="step" data-id="${escape(e.step)}">${escape(steps.get(e.step).name)}</button>`;
+    : `<button data-type="step" data-id="${escape(e.step)}">${escape(steps.get(e.step).name)}</button>${steps.get(e.step).process === G.fields[e.field].scope ? "" : ` <span class="muted">${escape(processes.get(steps.get(e.step).process).name)}</span>`}`;
   return `<table data-table="${subject}"><thead><tr><th>${subject === "step" ? "Field" : "Step"}</th><th>Access</th><th>Between steps</th><th>Where</th><th>Note</th></tr></thead><tbody>
     ${edges.map(e => `<tr data-key="${escape(e.step + e.field + e.kind)}"><td>${name(e)}</td><td class="fit">${how[e.kind]}</td><td class="fit">${note(e)}</td>
       <td>${e.places.slice(0, 4).map(p => link(p.place)).join("&nbsp; ")}${e.places.length > 4 ? ` <span class="muted">+${e.places.length - 4}</span>` : ""}</td>
@@ -294,8 +301,8 @@ function stepTable(edges, subject, note) {
 
 function showStep(id) {
   const s = steps.get(id), p = processes.get(s.process), { list, at, edges, note } = flows(s.process);
-  const i = at.get(id), mine = edges.filter(e => e.step === id).sort(byField);
-  const node = e => ({ type: "field", id: e.field, label: fieldName(e.field), sub: note(e) ? `${note(e).split(" ")[0]} step ${note(e).split(" ")[1]}` : stateName(e.field), status: e.status, key: id + e.field + e.kind, title: `${e.field}\n${G.fields[e.field].description}` });
+  const i = list.indexOf(s), mine = edges.filter(e => e.step === id).sort(byField);
+  const node = e => ({ type: "field", id: e.field, label: fieldName(e.field), sub: note(e) ? note(e).replace(" ", " step ") : stateName(e.field), status: e.status, key: id + e.field + e.kind, title: `${e.field}\n${G.fields[e.field].description}` });
   const reads = mine.filter(e => e.kind === "read"), writes = mine.filter(e => e.kind === "write");
   const neighbour = (j, text) => list[j] ? `<button data-type="step" data-id="${escape(list[j].id)}">${text(escape(list[j].name))}</button>` : "";
   view.innerHTML = `<div class="kind">Step ${i + 1} of ${list.length} in <a href="${hash("process", p.id)}">${escape(p.name)}</a></div>
@@ -309,7 +316,7 @@ function showStep(id) {
 function showLocal(id) {
   const f = G.fields[id], p = processes.get(f.scope), { at, note } = flows(f.scope);
   const edges = STEP_EDGES.filter(e => e.field === id).sort((a, b) => at.get(a.step) - at.get(b.step) || (a.kind > b.kind ? -1 : 1));
-  const node = e => ({ type: "step", id: e.step, label: `${at.get(e.step) + 1}. ${steps.get(e.step).name}`, group: p.group, status: e.status, key: e.step + e.field + e.kind });
+  const node = e => ({ type: "step", id: e.step, label: `${steps.get(e.step).process === f.scope ? "" : `${processes.get(steps.get(e.step).process).name} `}${number(e.step)}. ${steps.get(e.step).name}`, group: p.group, status: e.status, key: e.step + e.field + e.kind });
   view.innerHTML = `<div class="kind">Local array of <a href="${hash("process", p.id)}">${escape(p.name)}</a></div>
     <h2>${escape(f.label)}</h2><p class="lead">${f.copy_of
       ? `Copy of <button data-type="field" data-id="${escape(f.copy_of)}">${escape(fieldName(f.copy_of))}</button> <span class="muted">${escape(stateName(f.copy_of))}</span>, made in <button data-type="step" data-id="${escape(f.made_in)}">${escape(steps.get(f.made_in).name)}</button>`
@@ -369,7 +376,7 @@ function showHome() {
     <p class="lead">Fields that change during an ICON time step, for the atmosphere with AES physics. Search for a field, or pick a process on the left. They are listed in the order in which a time step runs them.</p>
     <div class="legend">${Object.entries(GROUPS).map(([g, n]) => `<span>${mark(g)}${n}</span>`).join("")}<span>▢ process</span><span>⬭ field</span><span>◇ halo exchange</span><span>- - - uncertain</span><span>↻ runs several times per step</span></div>
     <p>${models.length} fields, ${G.processes.length} processes, ${G.halos.length} halo exchanges and ${G.edges.length} reads and writes, extracted from <code>${escape(G.release)}</code>.
-    ${STEPS.length ? `${unique(STEPS.map(s => s.process)).map(p => `<a href="${hash("process", p)}">${escape(processes.get(p).name)}</a>`).join(" and ")} are split further into ${STEPS.length} steps.` : ""}</p>
+    ${STEPS.length ? `${unique(STEPS.map(s => s.process)).length} of the processes are split further into ${STEPS.length} steps, listed on their pages.` : ""}</p>
     <p class="muted">Not included: NWP physics, ocean, nesting, time averages, interpolation to pressure or height levels, static fields and prescribed boundary data.
     JSBACH is one process, shown with the fields it exchanges with the atmosphere. A read means that a process needs the value from before it started.</p>
     <h3>Most used fields</h3><table data-table="home"><thead><tr><th>Field</th><th>Used by</th><th>Description</th></tr></thead><tbody>${models.map(f => [f, unique(G.edges.filter(e => e.field === f).map(e => schemeOf(e.process))).length]).sort((a, b) => b[1] - a[1]).slice(0, 15)

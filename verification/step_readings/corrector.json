@@ -1,0 +1,175 @@
+{
+  "corrector.prepare": {
+    "reads": {},
+    "writes": {},
+    "halos": [],
+    "notes": "Lines 422-427 hold only the DO statement and !$ser verbatim serialization comments, which are not compiled."
+  },
+  "corrector.velocity": {
+    "reads": {
+      "prog.w": "src/atm_dyn_iconam/mo_velocity_advection.f90:494",
+      "prog.vn": "src/shr_horizontal/mo_math_divrot.f90:1324",
+      "diag.vn_ie": "src/atm_dyn_iconam/mo_velocity_advection.f90:358",
+      "diag.vt": "src/atm_dyn_iconam/mo_velocity_advection.f90:708",
+      "diag.w_concorr_c": "src/atm_dyn_iconam/mo_velocity_advection.f90:512",
+      "diag.max_vcfl_dyn": "src/atm_dyn_iconam/mo_velocity_advection.f90:865",
+      "solve_nh/z_vt_ie": "src/atm_dyn_iconam/mo_velocity_advection.f90:360",
+      "solve_nh/z_kin_hor_e": "src/atm_dyn_iconam/mo_velocity_advection.f90:704"
+    },
+    "writes": {
+      "diag.ddt_w_adv_pc": "src/atm_dyn_iconam/mo_velocity_advection.f90:594",
+      "diag.ddt_vn_apc_pc": "src/atm_dyn_iconam/mo_velocity_advection.f90:704",
+      "diag.ddt_vn_cor_pc": "src/atm_dyn_iconam/mo_velocity_advection.f90:724",
+      "diag.max_vcfl_dyn": "src/atm_dyn_iconam/mo_velocity_advection.f90:868"
+    },
+    "halos": [],
+    "notes": "velocity_tendencies with istep=2, lvn_only=.FALSE., ntnd=nnew on prog(nnew). z_vt_ie and z_kin_hor_e are read as the predictor left them (predictor fluxes step, solve_nh:1895-1898); z_w_concorr_me is passed but not used when istep=2. lextra_diffu branches followed (default .TRUE.): they only read prog.w/prog.vn and update ddt_w_adv_pc/ddt_vn_apc_pc already written in this step. ldeepatmo off. diag.max_vcfl_dyn is a scalar component of t_nh_diag, not a 3D field."
+  },
+  "corrector.cells": {
+    "reads": {
+      "prog.w": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:710",
+      "diag.w_concorr_c": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:710",
+      "prog.rho": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:725",
+      "prog.theta_v": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:727",
+      "diag.exner_pr": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:755"
+    },
+    "writes": {
+      "diag.rho_ic": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:731",
+      "diag.theta_v_ic": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:749",
+      "solve_nh/z_th_ddz_exner_c": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:754"
+    },
+    "halos": [],
+    "notes": "Only the istep=2 branch (lines 698-777) runs: rho and theta_v of both nnow and nvar=nnew, w of nnew. rho_ic and theta_v_ic are written on levels 2..nlev only; theta_v_ic(nlevp1) keeps the predictor value. diag.exner_pr was written by the predictor cells step."
+  },
+  "corrector.edges": {
+    "reads": {
+      "solve_nh/z_graddiv_vn": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1092",
+      "solve_nh/z_dwdz_dd": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1094"
+    },
+    "writes": {
+      "solve_nh/z_graddiv_vn": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1092"
+    },
+    "halos": [],
+    "notes": "Only the branch istep == 2 .AND. divdamp_type >= 3 runs (3D divergence damping), followed as one of every branch of divdamp_type. z_graddiv_vn comes from the predictor fluxes step (line 1733) and z_dwdz_dd from the predictor vertical step (line 2526, synced at 2792)."
+  },
+  "corrector.pressure_gradient": {
+    "reads": {},
+    "writes": {},
+    "halos": [],
+    "notes": "Everything between lines 1104 and 1349 is under IF (istep == 1)."
+  },
+  "corrector.vn": {
+    "reads": {
+      "diag.ddt_vn_apc_pc": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1369",
+      "solve_nh/z_theta_v_e": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1371",
+      "solve_nh/z_gradh_exner": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1371",
+      "diag.ddt_vn_phy": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1375",
+      "prog.vn": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1377",
+      "diag.ddt_vn_cor_pc": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1381",
+      "diag.ddt_vn_adv": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1385",
+      "diag.ddt_vn_cor": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1389",
+      "diag.ddt_vn_pgr": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1395",
+      "diag.ddt_vn_phd": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1399",
+      "diag.ddt_vn_dyn": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1403",
+      "solve_nh/z_graddiv_vn": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1445",
+      "diag.ddt_vn_dmp": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1474",
+      "diag.ddt_vn_ray": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1589"
+    },
+    "writes": {
+      "prog.vn": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1377",
+      "diag.ddt_vn_adv": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1385",
+      "diag.ddt_vn_cor": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1389",
+      "diag.ddt_vn_pgr": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1395",
+      "diag.ddt_vn_phd": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1399",
+      "diag.ddt_vn_dyn": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1403",
+      "diag.ddt_vn_dmp": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1474",
+      "diag.ddt_vn_ray": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1589"
+    },
+    "halos": [
+      {"place": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1682", "fields": ["prog.vn"]}
+    ],
+    "notes": "prog.vn is read at nnow and written at nnew. ddt_vn_apc_pc and ddt_vn_cor_pc are read at both nnow (predictor velocity) and nnew (corrector velocity). z_theta_v_e and z_gradh_exner come from the predictor edges and pressure_gradient steps. The classic Rayleigh branch also reads p_nh%ref%vn_ref (1582), a fixed reference state, left out as static. IAU branch (vn_incr, ddt_vn_iau) off: no IAU. Nest boundary update and grf_bdy_mflx are istep==1 / nested only."
+  },
+  "corrector.fluxes": {
+    "reads": {
+      "prog.vn": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1763",
+      "solve_nh/z_rho_e": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1813",
+      "solve_nh/z_theta_v_e": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1816",
+      "transport.vn_traj": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1859",
+      "transport.mass_flx_me": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1860"
+    },
+    "writes": {
+      "diag.vt": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1770",
+      "diag.mass_fl_e": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1813",
+      "solve_nh/z_theta_v_fl_e": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1815",
+      "transport.vn_traj": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1859",
+      "transport.mass_flx_me": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1860",
+      "solve_nh/z_w_concorr_me": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:1874"
+    },
+    "halos": [],
+    "notes": "Both itime_scheme branches followed: vt and z_w_concorr_me only for itime_scheme >= 5; z_w_concorr_me then reads vt that this step has just written, so vt is not a read. lprep_adv followed; vn_traj and mass_flx_me are read unless lclean_mflx zeroes them first. lsave_mflx is .FALSE. with no child domain (mass_fl_e_sv not written); the grf_bdy_mflx nest block is jg > 1 only."
+  },
+  "corrector.w_concorr": {
+    "reads": {
+      "solve_nh/z_w_concorr_me": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2090"
+    },
+    "writes": {
+      "diag.w_concorr_c": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2101"
+    },
+    "halos": [],
+    "notes": "Runs only for itime_scheme >= 5 in the corrector (otherwise empty). Lines from the non-OpenACC branch. z_w_concorr_me is from the corrector fluxes step (same itime_scheme condition)."
+  },
+  "corrector.vertical": {
+    "reads": {
+      "diag.mass_fl_e": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2164",
+      "solve_nh/z_theta_v_fl_e": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2169",
+      "prog.w": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2214",
+      "diag.ddt_w_adv_pc": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2216",
+      "solve_nh/z_th_ddz_exner_c": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2217",
+      "diag.rho_ic": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2220",
+      "diag.w_concorr_c": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2222",
+      "prog.exner": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2255",
+      "prog.rho": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2256",
+      "prog.theta_v": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2256",
+      "diag.theta_v_ic": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2260",
+      "diag.exner_pr": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2355",
+      "diag.ddt_exner_phy": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2361"
+    },
+    "writes": {
+      "solve_nh/z_contr_w_fl_l": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2220",
+      "prog.w": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2399",
+      "prog.rho": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2460",
+      "prog.exner": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2469",
+      "prog.theta_v": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2477"
+    },
+    "halos": [],
+    "notes": "prog.w/rho/exner/theta_v read at nnow, written at nnew. ddt_w_adv_pc read at nnow and nnew. l_vert_nested is .FALSE. (no nesting). IAU increments (rho_incr, exner_incr) off. Rayleigh: Klemp reads only w(nnew) written here; classic reads p_nh%ref%w_ref (2444), a fixed reference state, left out as static. z_contr_w_fl_l is a per-block local (nproma,nlevp1) that the tracer_fluxes step reads within the same jb loop."
+  },
+  "corrector.tracer_fluxes": {
+    "reads": {
+      "solve_nh/z_contr_w_fl_l": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2551",
+      "diag.rho_ic": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2551",
+      "prog.w": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2552",
+      "transport.mass_flx_ic": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2553",
+      "transport.vol_flx_ic": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2554",
+      "prog.exner": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2594",
+      "diag.exner_dyn_incr": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2595",
+      "diag.ddt_exner_phy": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2595"
+    },
+    "writes": {
+      "transport.mass_flx_ic": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2553",
+      "transport.vol_flx_ic": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2554",
+      "diag.exner_dyn_incr": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2594"
+    },
+    "halos": [],
+    "notes": "lprep_adv followed; mass_flx_ic and vol_flx_ic are read unless lclean_mflx zeroes them first. exner_dyn_incr is updated only when idyn_timestep == ndyn_substeps_var. prog.w and prog.exner are the nnew values just written by the vertical step. l_vert_nested and l_child_vertnest branches off (no nesting)."
+  },
+  "corrector.boundaries": {
+    "reads": {},
+    "writes": {},
+    "halos": [
+      {"place": "src/atm_dyn_iconam/mo_solve_nonhydro.f90:2800", "fields": ["prog.rho", "prog.exner", "prog.w"]}
+    ],
+    "notes": "The boundary update block needs l_limited_area or jg > 1, so it is off. Only the istep=2 halo exchange of rho, exner and w at nnew remains."
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "tmx_screen.prepare": {
+    "reads": {},
+    "writes": {},
+    "halos": [],
+    "notes": "Taken the process to be the call CALL this%Update_diagnostics() at src/atm_phy_aes/tmx/mo_vdf.f90:279 (end of t_vdf%Compute). The code of Compute and interface_aes_tmx before that call belongs to the other tmx processes. Lines 347-412 of Update_diagnostics only declare locals; no field access."
+  },
+  "tmx_screen.energy_integrals": {
+    "reads": {
+      "tmx_atmo.new_states[temp_idx]": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:831",
+      "tmx_atmo.diagnostics.ghf": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:831",
+      "tmx_atmo.new_states[tracer_idx]": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1093",
+      "phys.ta": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1092",
+      "phys.qtrc_phy[qv]": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1093",
+      "phys.qtrc_phy[qc]": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1088",
+      "phys.qtrc_phy[qi]": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1089",
+      "phys.qtrc_phy[qr]": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1088",
+      "phys.qtrc_phy[qs]": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1089",
+      "phys.qtrc_phy[qg]": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1089",
+      "prog.rho": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1096",
+      "tmx_atmo.diagnostics.dissip_ke": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:601",
+      "phys.frac_tile": "src/atm_phy_aes/tmx/mo_vdf_sfc.f90:1146",
+      "tmx_sfc.diagnostics.nvalid": "src/atm_phy_aes/tmx/mo_vdf_sfc.f90:1144",
+      "tmx_sfc.diagnostics.indices": "src/atm_phy_aes/tmx/mo_vdf_sfc.f90:1145",
+      "phys.cfm_tile": "src/atm_phy_aes/tmx/mo_vdf_sfc.f90:1146",
+      "phys.cfh_tile": "src/atm_phy_aes/tmx/mo_vdf_sfc.f90:1146"
+    },
+    "writes": {
+      "phys.cptgz": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:831",
+      "phys.utmxvi": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:1090",
+      "phys.cptgzvi": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:599",
+      "phys.kedisp": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:601",
+      "tend.utmxvi": "src/atm_phy_aes/tmx/mo_vdf_atmo.f90:604",
+      "tmx_sfc.diagnostics.km": "src/atm_phy_aes/tmx/mo_vdf_sfc.f90:1146",
+      "tmx_sfc.diagnostics.kh": "src/atm_phy_aes/tmx/mo_vdf_sfc.f90:1146"
+    },
+    "halos": [],
+    "notes": "Line 413 calls vdf%atmo%Update_diagnostics (mo_vdf_atmo.f90:480) and vdf%sfc%Update_diagnostics (mo_vdf_sfc.f90:960). Bindings from init_tmx: atmo states(temp_idx)='theta_v'(nnow)=phys.ta, states/inputs tracer(nnow_rcf)=phys.qtrc_phy, rho_c='rho'(nnew)=prog.rho (prm_field%rho), ctgz='cptgz', ctgzvi='cptgzvi', dissip_ke_vi='kedisp', int_energy_vi='utmxvi', int_energy_vi_tend='tend_utmxvi' (prm_tend%utmxvi), sfc km_tile='cfm_tile', kh_tile='cfh_tile', fract_tile='frac_tile'. ghf (height above ground, from z_mc/z_ifc) is a tmx diagnostic recomputed each step from metrics; kept as a read but it is effectively static. dz_c (ddqz_z_full) skipped as metric. tmx_sfc.diagnostics.km/kh (grid-mean surface exchange coefficients, not bound to prm_field) are written here and read in tmx_screen.coefficients. utmxvi and cptgz are read back inside the step after being fully written (not reads)."
+  },
+  "tmx_screen.wind_10m": {
+    "reads": {
+      "tmx_atmo.new_states[uwind_idx]": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1058",
+      "tmx_atmo.new_states[vwind_idx]": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1059",
+      "tmx_sfc.diagnostics.interp_fac_10m_tile": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1058",
+      "tmx_sfc.diagnostics.nvalid": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1056",
+      "tmx_sfc.diagnostics.indices": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1057"
+    },
+    "writes": {
+      "phys.uas_tile": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1058",
+      "phys.vas_tile": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1059",
+      "phys.sfcwind_tile": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1060"
+    },
+    "halos": [],
+    "notes": "Inside the DO jtile loop; only the lowest level (nlev) of the new wind states is read. u10m_tile/v10m_tile/wind10m_tile are bound to 'uas_tile'/'vas_tile'/'sfcwind_tile'."
+  },
+  "tmx_screen.temperature_2m": {
+    "reads": {
+      "tmx_atmo.new_states[temp_idx]": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1103",
+      "tmx_sfc.new_states[tsfc_idx]": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1103",
+      "tmx_sfc.diagnostics.interp_fac_2m_tile": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1103",
+      "tmx_sfc.diagnostics.interp_fac_tsfc_tile": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1103",
+      "tmx_sfc.diagnostics.nvalid": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1101",
+      "tmx_sfc.diagnostics.indices": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1102"
+    },
+    "writes": {
+      "phys.tas_tile": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1103"
+    },
+    "halos": [],
+    "notes": "t2m_tile is bound to 'tas_tile'."
+  },
+  "tmx_screen.humidity_2m": {
+    "reads": {
+      "diag.pres": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1162",
+      "diag.pres_ifc": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1164",
+      "tmx_atmo.new_states[temp_idx]": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1162",
+      "tmx_atmo.new_states[tracer_idx]": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1165",
+      "phys.tas_tile": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1165",
+      "tmx_sfc.diagnostics.nvalid": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1160",
+      "tmx_sfc.diagnostics.indices": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1161"
+    },
+    "writes": {
+      "phys.huss_tile": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1167",
+      "phys.tdps_tile": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:1168"
+    },
+    "halos": [],
+    "notes": "pa/psfc are sfc inputs bound to 'pres' (level nlev) and 'pres_ifc' (level nlevp1), i.e. diag.pres = prm_field%pfull and diag.pres_ifc = prm_field%phalf. qv, qc, qi of the new tracer state at level nlev are read. tas_tile comes from tmx_screen.temperature_2m (same jtile iteration)."
+  },
+  "tmx_screen.grid_means": {
+    "reads": {
+      "phys.frac_tile": "src/atm_phy_aes/tmx/mo_vdf_sfc.f90:1146",
+      "tmx_sfc.diagnostics.nvalid": "src/atm_phy_aes/tmx/mo_vdf_sfc.f90:1144",
+      "tmx_sfc.diagnostics.indices": "src/atm_phy_aes/tmx/mo_vdf_sfc.f90:1145",
+      "phys.tas_tile": "src/atm_phy_aes/tmx/mo_vdf_sfc.f90:1146",
+      "phys.huss_tile": "src/atm_phy_aes/tmx/mo_vdf_sfc.f90:1146",
+      "phys.tdps_tile": "src/atm_phy_aes/tmx/mo_vdf_sfc.f90:1146",
+      "phys.uas_tile": "src/atm_phy_aes/tmx/mo_vdf_sfc.f90:1146",
+      "phys.vas_tile": "src/atm_phy_aes/tmx/mo_vdf_sfc.f90:1146",
+      "phys.sfcwind_tile": "src/atm_phy_aes/tmx/mo_vdf_sfc.f90:1146"
+    },
+    "writes": {
+      "phys.tas": "src/atm_phy_aes/tmx/mo_vdf_sfc.f90:1146",
+      "phys.huss": "src/atm_phy_aes/tmx/mo_vdf_sfc.f90:1146",
+      "phys.tdps": "src/atm_phy_aes/tmx/mo_vdf_sfc.f90:1146",
+      "phys.uas": "src/atm_phy_aes/tmx/mo_vdf_sfc.f90:1146",
+      "phys.vas": "src/atm_phy_aes/tmx/mo_vdf_sfc.f90:1146",
+      "phys.sfcwind": "src/atm_phy_aes/tmx/mo_vdf_sfc.f90:1146"
+    },
+    "halos": [],
+    "notes": "average_tiles zeroes var_out first (or copies when ntiles==1), so the grid means are full writes."
+  },
+  "tmx_screen.coefficients": {
+    "reads": {
+      "tmx_atmo.diagnostics.km_ic": "src/atm_phy_aes/tmx/mo_vdf.f90:542",
+      "tmx_atmo.diagnostics.kh_ic": "src/atm_phy_aes/tmx/mo_vdf.f90:543",
+      "tmx_sfc.diagnostics.km": "src/atm_phy_aes/tmx/mo_vdf.f90:558",
+      "tmx_sfc.diagnostics.kh": "src/atm_phy_aes/tmx/mo_vdf.f90:559"
+    },
+    "writes": {
+      "phys.cfm": "src/atm_phy_aes/tmx/mo_vdf.f90:542",
+      "phys.cfh": "src/atm_phy_aes/tmx/mo_vdf.f90:543"
+    },
+    "halos": [],
+    "notes": "km/kh bound to 'cfm'/'cfh'. km_sfc/kh_sfc are read only in the ELSE branch of IF (use_km_const); they were written in tmx_screen.energy_integrals by vdf%sfc%Update_diagnostics."
+  },
+  "tmx_screen.finish": {
+    "reads": {},
+    "writes": {},
+    "halos": [],
+    "notes": "After the loop only END ASSOCIATE, the timer and this%is_initial_time = .FALSE. (a flag); Update_diagnostics is the last statement of Compute. No field access."
+  },
+  "local_arrays": {
+    "notes": "None. Update_diagnostics in mo_vdf.f90 declares only pointers into tmx/model fields and a scalar aggregator object; the one local array, int_energy_vi_old in vdf_atmo Update_diagnostics, lives within tmx_screen.energy_integrals. Data handed between steps goes through model/tmx fields (tas_tile, huss_tile, ..., tmx_sfc.diagnostics.km/kh)."
+  }
+}

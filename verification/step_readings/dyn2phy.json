@@ -1,0 +1,70 @@
+{
+  "dyn2phy.prepare": {
+    "reads": {},
+    "writes": {},
+    "halos": [],
+    "notes": "Lines 95-263 of interface_iconam_aes only compute index ranges, inv_dt and set pointers (f%rho => dyn_new%rho, f%qtrc_dyn => adv_new%tracer, f%qtrc_phy => adv_now%tracer, f%ta => dyn_now%theta_v, f%wa => dyn_now%w); no field values are accessed."
+  },
+  "dyn2phy.temperature_w": {
+    "reads": {
+      "diag.temp": "src/atm_phy_aes/mo_interface_iconam_aes.f90:279",
+      "prog.w": "src/atm_phy_aes/mo_interface_iconam_aes.f90:296"
+    },
+    "writes": {
+      "phys.ta": "src/atm_phy_aes/mo_interface_iconam_aes.f90:279",
+      "tend.ua_phy": "src/atm_phy_aes/mo_interface_iconam_aes.f90:282",
+      "tend.va_phy": "src/atm_phy_aes/mo_interface_iconam_aes.f90:283",
+      "tend.ta_phy": "src/atm_phy_aes/mo_interface_iconam_aes.f90:284",
+      "phys.wa": "src/atm_phy_aes/mo_interface_iconam_aes.f90:296",
+      "tend.wa_phy": "src/atm_phy_aes/mo_interface_iconam_aes.f90:299"
+    },
+    "halos": [],
+    "notes": "phys.ta is f%ta => dyn_now%theta_v (old time level memory), phys.wa is f%wa => dyn_now%w; prog.w is dyn_new%w."
+  },
+  "dyn2phy.tracers": {
+    "reads": {
+      "prog.tracer[all]": "src/atm_phy_aes/mo_interface_iconam_aes.f90:314",
+      "diag.ddt_tracer_adv": "src/atm_phy_aes/mo_interface_iconam_aes.f90:329",
+      "diag.pres": "src/atm_phy_aes/mo_interface_iconam_aes.f90:322"
+    },
+    "writes": {
+      "diag.ddt_tracer_adv": "src/atm_phy_aes/mo_interface_iconam_aes.f90:329",
+      "prog.tracer[all]": "src/atm_phy_aes/mo_interface_iconam_aes.f90:330",
+      "phys.qtrc_phy[all]": "src/atm_phy_aes/mo_interface_iconam_aes.f90:336",
+      "tend.qtrc_phy[all]": "src/atm_phy_aes/mo_interface_iconam_aes.f90:339"
+    },
+    "halos": [],
+    "notes": "prog.tracer is adv_new%tracer (new time level); phys.qtrc_phy is f%qtrc_phy => adv_now%tracer. prog.tracer write (set negatives to 0) and diag.ddt_tracer_adv read/write only with iqneg_d2p = 2 or 3; diag.pres (f%pfull) is only read in the print branch (iqneg_d2p = 1 or 3, non-OpenACC). f%clon/f%clat in the print are static and skipped."
+  },
+  "dyn2phy.winds": {
+    "reads": {
+      "prog.vn": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:146",
+      "phys.ts_tile": "src/atm_phy_aes/mo_aes_phy_bcs.f90:200",
+      "phys.seaice": "src/atm_phy_aes/mo_aes_phy_bcs.f90:236",
+      "phys.siced": "src/atm_phy_aes/mo_aes_phy_bcs.f90:237"
+    },
+    "writes": {
+      "diag.u": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:145",
+      "diag.v": "externals/iconmath/src/interpolation/mo_lib_intp_rbf.F90:155",
+      "phys.ts_tile": "src/atm_phy_bcs/mo_bc_sst_sic.f90:315",
+      "phys.seaice": "src/atm_phy_bcs/mo_bc_sst_sic.f90:283",
+      "phys.siced": "src/atm_phy_bcs/mo_bc_sst_sic.f90:329",
+      "phys.conc": "src/atm_phy_aes/mo_aes_phy_bcs.f90:236",
+      "phys.hi": "src/atm_phy_aes/mo_aes_phy_bcs.f90:237",
+      "phys.cosmu0": "src/shared/mo_solar_parameters.f90:155",
+      "phys.daylght_frc": "src/shared/mo_solar_parameters.f90:166",
+      "phys.fco2ant": "src/atm_phy_bcs/mo_bc_anthro_emission.f90:232"
+    },
+    "halos": [
+      {"place": "src/atm_phy_aes/mo_interface_iconam_aes.f90:356", "fields": ["prog.vn"]},
+      {"place": "src/atm_phy_aes/mo_interface_iconam_aes.f90:371", "fields": ["prog.rho", "diag.u", "diag.v", "phys.wa"]}
+    ],
+    "notes": "The step as given runs up to the aes_phy_main call, so it also contains aes_phy_bcs (line 387) and jsbach_start_timestep (line 397), which lie outside timer_dyn2phy (stopped at line 380) and under their own comment '! Prepare the physics boundary conditions'. Everything except prog.vn, diag.u, diag.v and the two halos comes from aes_phy_bcs (phys.ts_tile/seaice/siced/conc/hi via the lamip branch, cosmu0/daylght_frc via solar_parameters, fco2ant via bc_anthro_emission_time_interpolation); drop those if aes_phy_bcs is its own process. ts_tile is only the iwtr tile; it is read at bcs:200 in the lsstice branch after the masked write at bcs:179. seaice/siced reads at bcs:236-237 count because their writes sit under IF (iwtr<=nsfc_type .OR. iice<=nsfc_type) without ELSE. Not listed: external BC data written by aes_phy_bcs (ext_ozone o3_plev, Kinne/volcanic aerosol, greenhouse gases, solar irradiance ssi_radt, sst_dat/sic_dat, ext_sea, ext_emis) and the static sftof mask; JSBACH memory touched by jsbach_start_timestep (land use, harvest, fertiliser, N/P deposition reads into JSBACH variables), which has no prm_field/p_nh_state accesses. f%ua/f%va are diag.u/diag.v, f%rho is prog.rho (dyn_new)."
+  },
+  "dyn2phy.finish": {
+    "reads": {},
+    "writes": {},
+    "halos": [],
+    "notes": "dyn2phy ends at the aes_phy_main call; nothing follows. Local arrays passed between steps: none. The routine has no local arrays; inv_dt, jbs_c/jbe_c etc. are scalars set in prepare."
+  }
+}

@@ -54,3 +54,320 @@ mig.prepare:
   "write cloud_mig_input.*": A copy inside the interface, not a field of the graph
 mig.graupel_run:
   "read phys.dz": Not written during the time step, so not a field of the graph
+predictor.velocity:
+  "write diag.ddt_w_adv_pc": Only in the first time step or for itime_scheme >= 6
+predictor.vn:
+  "read ref.vn_ref": Reference state, constant in time, so not a field of the graph
+predictor.vertical:
+  "read ref.w_ref": Reference state, constant in time, so not a field of the graph
+  "write solve_nh/z_contr_w_fl_l": Written, but the corrector writes it again before reading it
+  "write solve_nh/z_q": Wrong in the graph, z_q(jk-1) is read in the loop that writes z_q(jk)
+corrector.fluxes:
+  "write diag.vt": Only for itime_scheme >= 5, the graph assumes the default 4
+  "write solve_nh/z_w_concorr_me": Only for itime_scheme >= 5, the graph assumes the default 4
+corrector.w_concorr:
+  "read solve_nh/z_w_concorr_me": Only for itime_scheme >= 5, the graph assumes the default 4
+  "write diag.w_concorr_c": Only for itime_scheme >= 5, the graph assumes the default 4
+corrector.vertical:
+  "read solve_nh/z_q": Wrong in the graph, z_q(jk-1) is read in the loop that writes z_q(jk)
+  "write solve_nh/z_q": Wrong in the graph, z_q(jk-1) is read in the loop that writes z_q(jk)
+phy2dyn.tracers:
+  "read diag.pres": Debug print of negative tracers
+phy2dyn.thermodynamics:
+  "read prog.tracer[co2]": Wrong in the graph, trHydroMass_list holds only the hydrometeors
+dyn2phy.tracers:
+  "read diag.pres": Debug print of negative tracers
+dyn2phy.winds:
+  "read phys.seaice": In aes_phy_bcs, which is the hidden boundary process, not dyn2phy
+  "read phys.siced": In aes_phy_bcs, which is the hidden boundary process, not dyn2phy
+  "read phys.ts_tile": In aes_phy_bcs, which is the hidden boundary process, not dyn2phy
+  "write phys.conc": In aes_phy_bcs, which is the hidden boundary process, not dyn2phy
+  "write phys.cosmu0": In aes_phy_bcs, which is the hidden boundary process, not dyn2phy
+  "write phys.daylght_frc": In aes_phy_bcs, which is the hidden boundary process, not dyn2phy
+  "write phys.fco2ant": In aes_phy_bcs, which is the hidden boundary process, not dyn2phy
+  "write phys.hi": In aes_phy_bcs, which is the hidden boundary process, not dyn2phy
+  "write phys.seaice": In aes_phy_bcs, which is the hidden boundary process, not dyn2phy
+  "write phys.siced": In aes_phy_bcs, which is the hidden boundary process, not dyn2phy
+  "write phys.ts_tile": In aes_phy_bcs, which is the hidden boundary process, not dyn2phy
+advection.vertical_first:
+  "read transport.q_ubc": Zero without vertical nesting
+advection.horizontal_first:
+  "read transport.q_ubc": Zero without vertical nesting
+tmx_screen.energy_integrals:
+  "read phys.cfh_tile": In mo_vdf_sfc.update_diagnostics, which is the surface process, not tmx_screen
+  "read phys.cfm_tile": In mo_vdf_sfc.update_diagnostics, which is the surface process, not tmx_screen
+  "read phys.frac_tile": In mo_vdf_sfc.update_diagnostics, which is the surface process, not tmx_screen
+  "read tmx_sfc.diagnostics.indices": In mo_vdf_sfc.update_diagnostics, which is the surface process, not tmx_screen
+  "read tmx_sfc.diagnostics.nvalid": In mo_vdf_sfc.update_diagnostics, which is the surface process, not tmx_screen
+  "write tmx_sfc.diagnostics.kh": In mo_vdf_sfc.update_diagnostics, which is the surface process, not tmx_screen
+  "write tmx_sfc.diagnostics.km": In mo_vdf_sfc.update_diagnostics, which is the surface process, not tmx_screen
+energy.start_of_step:
+  "halo prog.vn": diagnose_pres_temp, the vn halo exchange and rbf_vec_interpol_cell here belong to the diag_state process
+  "read prog.exner": diagnose_pres_temp, the vn halo exchange and rbf_vec_interpol_cell here belong to the diag_state process
+  "read prog.theta_v": diagnose_pres_temp, the vn halo exchange and rbf_vec_interpol_cell here belong to the diag_state process
+  "read prog.vn": diagnose_pres_temp, the vn halo exchange and rbf_vec_interpol_cell here belong to the diag_state process
+  "write diag.dpres_mc": diagnose_pres_temp, the vn halo exchange and rbf_vec_interpol_cell here belong to the diag_state process
+  "write diag.pres": diagnose_pres_temp, the vn halo exchange and rbf_vec_interpol_cell here belong to the diag_state process
+  "write diag.pres_ifc": diagnose_pres_temp, the vn halo exchange and rbf_vec_interpol_cell here belong to the diag_state process
+  "write diag.pres_sfc": diagnose_pres_temp, the vn halo exchange and rbf_vec_interpol_cell here belong to the diag_state process
+  "write diag.temp": diagnose_pres_temp, the vn halo exchange and rbf_vec_interpol_cell here belong to the diag_state process
+  "write diag.tempv": diagnose_pres_temp, the vn halo exchange and rbf_vec_interpol_cell here belong to the diag_state process
+  "write diag.u": diagnose_pres_temp, the vn halo exchange and rbf_vec_interpol_cell here belong to the diag_state process
+  "write diag.v": diagnose_pres_temp, the vn halo exchange and rbf_vec_interpol_cell here belong to the diag_state process
+  "read diag.temp": Written just before by diag_state, a process of its own
+  "read diag.u": Written just before by diag_state, a process of its own
+  "read diag.v": Written just before by diag_state, a process of its own
+energy.after_dynamics:
+  "halo prog.vn": diagnose_pres_temp, the vn halo exchange and rbf_vec_interpol_cell here belong to the diag_state process
+  "read prog.exner": diagnose_pres_temp, the vn halo exchange and rbf_vec_interpol_cell here belong to the diag_state process
+  "read prog.theta_v": diagnose_pres_temp, the vn halo exchange and rbf_vec_interpol_cell here belong to the diag_state process
+  "read prog.vn": diagnose_pres_temp, the vn halo exchange and rbf_vec_interpol_cell here belong to the diag_state process
+  "write diag.dpres_mc": diagnose_pres_temp, the vn halo exchange and rbf_vec_interpol_cell here belong to the diag_state process
+  "write diag.pres": diagnose_pres_temp, the vn halo exchange and rbf_vec_interpol_cell here belong to the diag_state process
+  "write diag.pres_ifc": diagnose_pres_temp, the vn halo exchange and rbf_vec_interpol_cell here belong to the diag_state process
+  "write diag.pres_sfc": diagnose_pres_temp, the vn halo exchange and rbf_vec_interpol_cell here belong to the diag_state process
+  "write diag.temp": diagnose_pres_temp, the vn halo exchange and rbf_vec_interpol_cell here belong to the diag_state process
+  "write diag.tempv": diagnose_pres_temp, the vn halo exchange and rbf_vec_interpol_cell here belong to the diag_state process
+  "write diag.u": diagnose_pres_temp, the vn halo exchange and rbf_vec_interpol_cell here belong to the diag_state process
+  "write diag.v": diagnose_pres_temp, the vn halo exchange and rbf_vec_interpol_cell here belong to the diag_state process
+  "read diag.temp": Written just before by diag_state, a process of its own
+  "read diag.u": Written just before by diag_state, a process of its own
+  "read diag.v": Written just before by diag_state, a process of its own
+energy.physics_schemes:
+  "read energy.egp1ti": Wrong in the graph, horizontal_sum writes the global integral through xgi(1), which the extraction takes for a partial write
+  "read energy.egp2ti": Wrong in the graph, horizontal_sum writes the global integral through xgi(1), which the extraction takes for a partial write
+  "read energy.ein1ti": Wrong in the graph, horizontal_sum writes the global integral through xgi(1), which the extraction takes for a partial write
+  "read energy.ein2ti": Wrong in the graph, horizontal_sum writes the global integral through xgi(1), which the extraction takes for a partial write
+  "read energy.ekh1ti": Wrong in the graph, horizontal_sum writes the global integral through xgi(1), which the extraction takes for a partial write
+  "read energy.ekh2ti": Wrong in the graph, horizontal_sum writes the global integral through xgi(1), which the extraction takes for a partial write
+  "read energy.ekv1ti": Wrong in the graph, horizontal_sum writes the global integral through xgi(1), which the extraction takes for a partial write
+  "read energy.ekv2ti": Wrong in the graph, horizontal_sum writes the global integral through xgi(1), which the extraction takes for a partial write
+  "read energy.eto1ti": Wrong in the graph, horizontal_sum writes the global integral through xgi(1), which the extraction takes for a partial write
+  "read energy.eto2ti": Wrong in the graph, horizontal_sum writes the global integral through xgi(1), which the extraction takes for a partial write
+energy.after_physics:
+  "halo prog.vn": diagnose_pres_temp, the vn halo exchange and rbf_vec_interpol_cell here belong to the diag_state process
+  "read prog.exner": diagnose_pres_temp, the vn halo exchange and rbf_vec_interpol_cell here belong to the diag_state process
+  "read prog.theta_v": diagnose_pres_temp, the vn halo exchange and rbf_vec_interpol_cell here belong to the diag_state process
+  "read prog.vn": diagnose_pres_temp, the vn halo exchange and rbf_vec_interpol_cell here belong to the diag_state process
+  "write diag.dpres_mc": diagnose_pres_temp, the vn halo exchange and rbf_vec_interpol_cell here belong to the diag_state process
+  "write diag.pres": diagnose_pres_temp, the vn halo exchange and rbf_vec_interpol_cell here belong to the diag_state process
+  "write diag.pres_ifc": diagnose_pres_temp, the vn halo exchange and rbf_vec_interpol_cell here belong to the diag_state process
+  "write diag.pres_sfc": diagnose_pres_temp, the vn halo exchange and rbf_vec_interpol_cell here belong to the diag_state process
+  "write diag.temp": diagnose_pres_temp, the vn halo exchange and rbf_vec_interpol_cell here belong to the diag_state process
+  "write diag.tempv": diagnose_pres_temp, the vn halo exchange and rbf_vec_interpol_cell here belong to the diag_state process
+  "write diag.u": diagnose_pres_temp, the vn halo exchange and rbf_vec_interpol_cell here belong to the diag_state process
+  "write diag.v": diagnose_pres_temp, the vn halo exchange and rbf_vec_interpol_cell here belong to the diag_state process
+  "read diag.temp": Written just before by diag_state, a process of its own
+  "read diag.u": Written just before by diag_state, a process of its own
+  "read diag.v": Written just before by diag_state, a process of its own
+  "read energy.egp2ti": Wrong in the graph, horizontal_sum writes the global integral through xgi(1), which the extraction takes for a partial write
+  "read energy.ein2ti": Wrong in the graph, horizontal_sum writes the global integral through xgi(1), which the extraction takes for a partial write
+  "read energy.ekh2ti": Wrong in the graph, horizontal_sum writes the global integral through xgi(1), which the extraction takes for a partial write
+  "read energy.ekv2ti": Wrong in the graph, horizontal_sum writes the global integral through xgi(1), which the extraction takes for a partial write
+  "read energy.eto2ti": Wrong in the graph, horizontal_sum writes the global integral through xgi(1), which the extraction takes for a partial write
+tmx_coefficients.strain:
+  "write tmx_atmo.diagnostics.dvn_dn": The nine components of vel_grad_e, one field here
+  "write tmx_atmo.diagnostics.dvn_dt": The nine components of vel_grad_e, one field here
+  "write tmx_atmo.diagnostics.dvn_dz": The nine components of vel_grad_e, one field here
+  "write tmx_atmo.diagnostics.dvt_dn": The nine components of vel_grad_e, one field here
+  "write tmx_atmo.diagnostics.dvt_dt": The nine components of vel_grad_e, one field here
+  "write tmx_atmo.diagnostics.dvt_dz": The nine components of vel_grad_e, one field here
+  "write tmx_atmo.diagnostics.dw_dn": The nine components of vel_grad_e, one field here
+  "write tmx_atmo.diagnostics.dw_dt": The nine components of vel_grad_e, one field here
+  "write tmx_atmo.diagnostics.dw_dz": The nine components of vel_grad_e, one field here
+  "write tmx_atmo.diagnostics.vel_grad_e": The nine components of vel_grad_e, one field here
+tmx_coefficients.smagorinsky:
+  "read tmx_atmo.diagnostics.louis_factor": Set once in the first time step
+  "read tmx_atmo.diagnostics.mix_len_sq": Set once in the first time step
+  "read tmx_atmo.inputs.fract_land": Set once in the first time step
+tmx_coefficients.interpolation:
+  "read tmx_atmo.diagnostics.km_ie": Only the zeros the smagorinsky step left where the interpolation does not reach, the extraction takes the fill for a full write
+  "read tmx_atmo.diagnostics.km_iv": Only the zeros the smagorinsky step left where the interpolation does not reach, the extraction takes the fill for a full write
+tmx_coefficients.finish:
+  "read diag.pres": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "read diag.pres_ifc": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "read diag.tempv": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "read diag.u": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "read diag.v": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "read jsbach.seb_qsat_star": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "read jsbach.turb_rough_h": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "read jsbach.turb_rough_m": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "read phys.albnirdif_tile": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "read phys.albnirdir_tile": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "read phys.albvisdif_tile": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "read phys.albvisdir_tile": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "read phys.cfm_tile": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "read phys.emissivity": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "read phys.frac_tile": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "read phys.ice_u": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "read phys.ice_v": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "read phys.ocean_u": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "read phys.ocean_v": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "read phys.qtrc_phy[qv]": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "read phys.rlds": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "read phys.rnds_dif": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "read phys.rnds_dir": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "read phys.rvds_dif": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "read phys.rvds_dir": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "read phys.ta": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "read phys.ts_tile": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "write phys.cfh_tile": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "write phys.cfm_tile": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "write phys.evap_tile": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "write phys.lhflx_tile": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "write phys.lwflxsfc_tile": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "write phys.shflx_tile": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "write phys.swflxsfc_tile": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "write phys.u_stress_tile": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "write phys.v_stress_tile": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "write phys.z0h": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "write phys.z0h_tile": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "write phys.z0m": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "write phys.z0m_tile": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "write tmx_sfc.diagnostics.indices": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "write tmx_sfc.diagnostics.interp_fac_10m_tile": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "write tmx_sfc.diagnostics.interp_fac_2m_tile": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "write tmx_sfc.diagnostics.moist_rich_tile": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "write tmx_sfc.diagnostics.nvalid": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "write tmx_sfc.diagnostics.qsat_tile": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "write tmx_sfc.diagnostics.rho_tile": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "write tmx_sfc.diagnostics.theta_atm": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "write tmx_sfc.diagnostics.theta_tile": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "write tmx_sfc.diagnostics.thetav_atm": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "write tmx_sfc.diagnostics.thetav_tile": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+  "write tmx_sfc.diagnostics.wind_rel_tile": In mo_vdf_sfc.compute_diagnostics, which is the surface process
+surface.compute_diagnostics:
+  "read phys.ice_u": Zero without an ocean model
+  "read phys.ice_v": Zero without an ocean model
+  "read phys.ocean_u": Zero without an ocean model
+  "read phys.ocean_v": Zero without an ocean model
+  "read phys.emissivity": Set once at the start
+  "read phys.cfh_tile": Open, the extraction has the ice-tile fluxes read kh before this step recomputes it, the reading does not
+surface.compute:
+  "read phys.fco2ant": Prescribed, listed as input of the process
+  "read phys.hi": Prescribed, listed as input of the process
+  "read phys.ice_u": Zero without an ocean model
+  "read phys.ice_v": Zero without an ocean model
+  "read phys.ocean_u": Zero without an ocean model
+  "read phys.ocean_v": Zero without an ocean model
+  "read phys.emissivity": Set once at the start
+  "read phys.rpds_dif": In update_land, which is the jsbach process
+  "read phys.rpds_dir": In update_land, which is the jsbach process
+  "read phys.rsfl": In update_land, which is the jsbach process
+  "write phys.cfh_tile": In update_land, which is the jsbach process
+  "write phys.cfm_tile": In update_land, which is the jsbach process
+  "write phys.co2_flux_tile": In update_land, which is the jsbach process
+  "write tmx_sfc.diagnostics.interp_fac_10m_tile": In update_land, which is the jsbach process
+  "write tmx_sfc.diagnostics.interp_fac_2m_tile": In update_land, which is the jsbach process
+  "write tmx_sfc.diagnostics.q_snocpymlt_lnd": In update_land, which is the jsbach process
+  "read phys.albnirdif_tile": Read in compute_sw_rad_net, which compute calls for all tiles
+  "read phys.albnirdir_tile": Read in compute_sw_rad_net, which compute calls for all tiles
+  "read phys.albvisdif_tile": Read in compute_sw_rad_net, which compute calls for all tiles
+  "read phys.albvisdir_tile": Read in compute_sw_rad_net, which compute calls for all tiles
+  "read phys.co2_flux_tile": Written by JSBACH in update_land, then averaged over the tiles in compute
+  "read tmx_sfc.new_states[tsfc_idx]": Computed in compute_diagnostics for ocean and ice, used in compute
+tmx_diffusion.prepare:
+  "read phys.qtrc_phy[co2]": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write tmx_sfc.inputs.co2": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+tmx_diffusion.finish:
+  "read diag.pres": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read diag.pres_ifc": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read diag.u": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read diag.v": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read phys.cfh_tile": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read phys.cfm_tile": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read phys.cvair": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read phys.frac_tile": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read phys.q_phy": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read phys.q_phy_vi": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read phys.qtrc_phy[co2]": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read phys.qtrc_phy[qc]": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read phys.qtrc_phy[qg]": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read phys.qtrc_phy[qi]": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read phys.qtrc_phy[qr]": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read phys.qtrc_phy[qs]": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read phys.qtrc_phy[qv]": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read phys.rlus": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read phys.rlus_rt": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read phys.ta": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read phys.ts_tile": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read phys.wa": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read prog.rho": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read tend.qtrc_phy[co2]": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read tend.qtrc_phy[qc]": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read tend.qtrc_phy[qi]": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read tend.qtrc_phy[qv]": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read tend.ta_phy": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read tend.ua_phy": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read tend.va_phy": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read tend.wa_phy": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read tmx_atmo.diagnostics.dissip_ke": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read tmx_atmo.diagnostics.ghf": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read tmx_atmo.diagnostics.kh_ic": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read tmx_atmo.diagnostics.km_ic": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read tmx_atmo.new_states[temp_idx]": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read tmx_atmo.new_states[tracer_idx]": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read tmx_atmo.new_states[uwind_idx]": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read tmx_atmo.new_states[vwind_idx]": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read tmx_atmo.tendencies[temp_idx]": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read tmx_atmo.tendencies[tracer_idx]": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read tmx_atmo.tendencies[uwind_idx]": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read tmx_atmo.tendencies[vwind_idx]": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read tmx_atmo.tendencies[wwind_idx]": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read tmx_sfc.diagnostics.indices": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read tmx_sfc.diagnostics.interp_fac_10m_tile": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read tmx_sfc.diagnostics.interp_fac_2m_tile": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read tmx_sfc.diagnostics.interp_fac_tsfc_tile": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read tmx_sfc.diagnostics.nvalid": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read tmx_sfc.new_states[tsfc_idx]": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "read tmx_sfc.tendencies[tsfc_idx]": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write diag.u": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write diag.v": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write phys.cfh": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write phys.cfm": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write phys.cptgz": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write phys.cptgzvi": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write phys.kedisp": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write phys.q_phy": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write phys.q_phy_vi": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write phys.q_rlw_impl": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write phys.qtrc_phy[co2]": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write phys.qtrc_phy[qc]": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write phys.qtrc_phy[qi]": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write phys.qtrc_phy[qv]": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write phys.ta": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write phys.ts_tile": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write phys.utmxvi": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write phys.wa": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write tend.qtrc_phy[co2]": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write tend.qtrc_phy[qc]": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write tend.qtrc_phy[qi]": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write tend.qtrc_phy[qv]": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write tend.qtrc_vdf[co2]": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write tend.qtrc_vdf[qc]": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write tend.qtrc_vdf[qi]": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write tend.qtrc_vdf[qv]": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write tend.ta_phy": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write tend.ta_rlw_impl": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write tend.ta_vdf": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write tend.ua_phy": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write tend.ua_vdf": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write tend.utmxvi": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write tend.va_phy": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write tend.va_vdf": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write tend.wa_phy": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write tend.wa_vdf": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write tmx_sfc.diagnostics.dew2m": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write tmx_sfc.diagnostics.dew2m_tile": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write tmx_sfc.diagnostics.hus2m": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write tmx_sfc.diagnostics.hus2m_tile": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write tmx_sfc.diagnostics.kh": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write tmx_sfc.diagnostics.km": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write tmx_sfc.diagnostics.t2m": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write tmx_sfc.diagnostics.t2m_tile": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write tmx_sfc.diagnostics.u10m": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write tmx_sfc.diagnostics.u10m_tile": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write tmx_sfc.diagnostics.v10m": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write tmx_sfc.diagnostics.v10m_tile": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write tmx_sfc.diagnostics.wind10m": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
+  "write tmx_sfc.diagnostics.wind10m_tile": Outside the calls of mo_vdf.compute that make tmx_diffusion, so the tmx, tmx_screen or surface process
