@@ -242,7 +242,6 @@ surface.compute_diagnostics:
   "read phys.ocean_u": Zero without an ocean model
   "read phys.ocean_v": Zero without an ocean model
   "read phys.emissivity": Set once at the start
-  "read phys.cfh_tile": Open, the extraction has the ice-tile fluxes read kh before this step recomputes it, the reading does not
 surface.compute:
   "read phys.fco2ant": Prescribed, listed as input of the process
   "read phys.hi": Prescribed, listed as input of the process

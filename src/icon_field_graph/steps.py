@@ -366,7 +366,7 @@ def _connect(
         if (halo["process"], halo["place"]) in halo_steps:
             halo["step"] = halo_steps[(halo["process"], halo["place"])].id
     # A read the corrections remove from the process is wrong for its steps too, unless an earlier step wrote it
-    # and the correction does not say that the value comes from the same step
+    # and the correction does not say that the value comes from the same step. One naming a step touches only that.
     position = {s.id: n for n, s in enumerate(steps)}
     process_of = {s.id: s.process for s in steps}
     for step_id, field_id, kind in list(edges):
@@ -374,12 +374,13 @@ def _connect(
             r
             for r in removed
             if r["process"] == process_of[step_id]
+            and r.get("step", step_id) == step_id
             and "read" in r["kind"]
             and (field_id == r["field"] or "*" in r["field"] and fnmatchcase(field_id, r["field"]))
         ]
         if kind != "read" or not matches:
             continue
-        if any(r.get("same_step") for r in matches) or not any(
+        if any(r.get("same_step") or "step" in r for r in matches) or not any(
             k == "write" and f == field_id and process_of[s] == process_of[step_id] and position[s] < position[step_id]
             for s, f, k in edges
         ):

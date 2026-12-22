@@ -1,5 +1,7 @@
 """Check how processes are split into steps on a small program."""
 
+import copy
+
 from icon_field_graph import steps
 from icon_field_graph.source import SourceTree
 from icon_field_graph.trace import Tracer
@@ -105,7 +107,13 @@ def test_steps(tmp_path):
         "edges": edges,
         "halos": [],
     }
+    corrected = copy.deepcopy(graph)
     steps.add(graph, tracer.events, Names(), config, tmp_path)
+    removed = {"process": "auto", "step": "auto.first", "field": "state.a", "kind": "read"}
+    steps.add(corrected, tracer.events, Names(), config, tmp_path, {"remove_edges": [removed]})
+    # A removal that names a step leaves the other steps alone
+    reads = {e["step"] for e in corrected["step_edges"] if e["field"] == "state.a" and e["kind"] == "read"}
+    assert reads == {"auto.prepare", "hand.one"}
 
     assert [(s["id"], s["name"]) for s in graph["steps"]] == [
         ("auto.prepare", "Prepare"),

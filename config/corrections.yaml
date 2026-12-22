@@ -1,7 +1,7 @@
 # Changes to the extracted graph. A rebuild reports entries that no longer match the code.
 # Fields may contain `*`, kinds are read, write or read+write. A removed read also leaves the steps of
-# the process, but stays where an earlier step wrote the field, unless `same_step` says otherwise. An added
-# edge of a process with steps names its `step`.
+# the process, but stays where an earlier step wrote the field, unless `same_step` says otherwise. One that
+# names a `step` removes the read from that step only. An added edge of a process with steps names its `step`.
 
 # The extraction keeps a read if it cannot prove that the process overwrote the whole field before.
 # These are cases where the code does
@@ -10,6 +10,8 @@ remove_edges:
   - {process: diag_state, field: diag.pres_ifc, kind: read, reason: Integrated upward from the surface value set just before}
   - {process: output_dyn, field: diag.pres_ifc, kind: read, reason: Integrated upward from the surface value set just before}
   - {process: advection, field: diag.vfl_tracer, kind: read, same_step: true, reason: Flux computed in the same call}
+  # The tracer cannot tie the ice-only flux branch to the non-land branch that sets kh just before
+  - {process: surface, step: surface.compute_diagnostics, field: phys.cfh_tile, kind: read, reason: 'Set for ocean and ice in compute_sfc_exchange_coefficients (mo_vdf_sfc.f90:891) just before the ice fluxes read it (:905)'}
   - {process: advection, field: diag.hfl_tracer, kind: read, same_step: true, reason: Flux computed in the same call}
   - {process: radiation, field: 'phys.qtrc_phy[qr]', kind: read, reason: Copied to a local array but never used}
   - {process: radiation, field: 'phys.qtrc_phy[qs]', kind: read, reason: Copied to a local array but never used}

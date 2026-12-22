@@ -36062,30 +36062,6 @@
   },
   {
    "step": "surface.compute_diagnostics",
-   "field": "phys.cfh_tile",
-   "kind": "read",
-   "places": [
-    {
-     "place": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:837",
-     "routine": "compute_sfc_fluxes"
-    },
-    {
-     "place": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:840",
-     "routine": "compute_sfc_fluxes"
-    },
-    {
-     "place": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:845",
-     "routine": "compute_sfc_fluxes"
-    },
-    {
-     "place": "src/atm_phy_aes/tmx/mo_tmx_surface.f90:847",
-     "routine": "compute_sfc_fluxes"
-    }
-   ],
-   "status": "extracted"
-  },
-  {
-   "step": "surface.compute_diagnostics",
    "field": "phys.swflxsfc_tile",
    "kind": "write",
    "places": [

@@ -19,6 +19,9 @@ def apply(
     processes = {p["id"]: p for p in graph["processes"]}
 
     for item in corrections.get("remove_edges") or ():
+        if "step" in item:
+            # Only for the steps, see `steps.add`
+            continue
         matches = [k for k in edges if _matches(k, item)]
         if not matches:
             stale.append(f"remove_edges: nothing to remove for {_label(item)}")
